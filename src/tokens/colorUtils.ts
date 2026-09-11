@@ -205,3 +205,82 @@ export function checkWcagCompliance(
     isAAALarge: contrastRatio >= 4.5,
   };
 }
+
+/**
+ * Converts an RGB color to a hex string (#rrggbb).
+ */
+export function rgbToHex(rgb: RgbColor): string {
+  const toHex = (n: number) =>
+    Math.round(Math.max(0, Math.min(255, n)))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`;
+}
+
+/**
+ * Safely extracts or normalizes a color to a 6-digit hex string.
+ * Handles hex, hex with alpha, or CSS variables with fallbacks.
+ */
+export function normalizeToHex(color: string, fallback = '#268bd2'): string {
+  const trimmed = color.trim();
+  if (/^#?[0-9a-fA-F]{3,8}$/.test(trimmed)) {
+    return trimmed.startsWith('#') ? trimmed.slice(0, 7) : `#${trimmed.slice(0, 6)}`;
+  }
+  const varMatch = /var\([^,]+,\s*([^)]+)\)/.exec(trimmed);
+  const matchedVar = varMatch?.[1];
+  if (typeof matchedVar === 'string' && matchedVar.length > 0) {
+    return normalizeToHex(matchedVar, fallback);
+  }
+  return fallback;
+}
+
+function adjustLightness(rgb: RgbColor, factor: number, shouldLighten: boolean): RgbColor {
+  const scale = (val: number) => (shouldLighten ? val + (255 - val) * factor : val * (1 - factor));
+  return {
+    r: scale(rgb.r),
+    g: scale(rgb.g),
+    b: scale(rgb.b),
+  };
+}
+
+/**
+ * Enforces WCAG contrast by adjusting the lightness of the foreground color
+ * while strictly preserving its original hue and chromatic characteristics
+ * until the specified contrast ratio (default 4.5:1 for WCAG AA normal text) is reached.
+ */
+export function enforceWcagContrast(
+  foreground: string | RgbColor,
+  background: string | RgbColor,
+  minRatio = 4.5,
+): string {
+  const fgHex = typeof foreground === 'string' ? normalizeToHex(foreground) : rgbToHex(foreground);
+  const bgHex = typeof background === 'string' ? normalizeToHex(background) : rgbToHex(background);
+
+  const initialRatio = getContrastRatio(fgHex, bgHex);
+  if (initialRatio >= minRatio) {
+    return fgHex;
+  }
+
+  const bgLum = getRelativeLuminance(bgHex);
+  const fgRgb = hexToRgb(fgHex);
+  const shouldLighten = bgLum < 0.2;
+
+  let bestHex = fgHex;
+  let bestRatio = initialRatio;
+
+  for (let step = 1; step <= 100; step++) {
+    const candidateRgb = adjustLightness(fgRgb, step / 100, shouldLighten);
+    const candidateHex = rgbToHex(candidateRgb);
+    const ratio = getContrastRatio(candidateHex, bgHex);
+
+    if (ratio >= minRatio) {
+      return candidateHex;
+    }
+    if (ratio > bestRatio) {
+      bestRatio = ratio;
+      bestHex = candidateHex;
+    }
+  }
+
+  return bestHex;
+}

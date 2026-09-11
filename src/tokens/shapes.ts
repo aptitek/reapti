@@ -273,6 +273,7 @@ export const SHAPE_SCALE_RADIUS_MAP: Record<string, string> = {
   'extra-extra-large': M3_SHAPE_CORNER_STRINGS.extraExtraLarge,
   full: M3_SHAPE_CORNER_STRINGS.full,
   circular: M3_SHAPE_CORNER_STRINGS.circular,
+  circle: M3_SHAPE_CORNER_STRINGS.circular,
   pill: M3_SHAPE_CORNER_STRINGS.full,
   square: M3_SHAPE_CORNER_STRINGS.none,
   cut: '14px 2px 14px 2px',
@@ -303,6 +304,11 @@ export function resolveShapeStyle(
     return { borderRadius: `${shape}px` };
   }
 
+  const scaleRad = SHAPE_SCALE_RADIUS_MAP[shape];
+  if (scaleRad !== undefined && scaleRad !== '') {
+    return { borderRadius: scaleRad };
+  }
+
   const expressiveDef = EXPRESSIVE_SHAPE_CATALOG[shape];
   if (expressiveDef !== undefined) {
     return {
@@ -310,11 +316,6 @@ export function resolveShapeStyle(
       clipPath: expressiveDef.clipPath,
       pathData: expressiveDef.pathData,
     };
-  }
-
-  const scaleRad = SHAPE_SCALE_RADIUS_MAP[shape];
-  if (scaleRad !== undefined && scaleRad !== '') {
-    return { borderRadius: scaleRad };
   }
 
   return { borderRadius: shape };

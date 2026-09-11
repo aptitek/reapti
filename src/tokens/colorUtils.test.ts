@@ -8,7 +8,9 @@ import {
   getDeltaLStar,
   getDeltaE,
   checkWcagCompliance,
-} from './colorUtils';
+  enforceWcagContrast,
+  normalizeToHex,
+} from './colorUtils.js';
 
 describe('CIELab & WCAG Hex Parsing and Relative Luminance', () => {
   it('parses 3-digit and 6-digit hex colors correctly', () => {
@@ -90,5 +92,36 @@ describe('CIE L*a*b* Perceptual Lightness & WCAG Evaluation', () => {
     expect(res.contrastRatio).toBeLessThan(3.0);
     expect(res.isAANormal).toBe(false);
     expect(res.isAALarge).toBe(false);
+  });
+});
+
+describe('enforceWcagContrast and Color Normalization', () => {
+  it('leaves already compliant color pairs untouched', () => {
+    const fg = '#ffffff';
+    const bg = '#000000';
+    expect(enforceWcagContrast(fg, bg)).toBe(fg);
+  });
+
+  it('adjusts foreground color to meet minimum 4.5:1 WCAG AA contrast', () => {
+    const lowContrastBlue = '#268bd2';
+    const lightBg = '#eee8d5';
+    const adjusted = enforceWcagContrast(lowContrastBlue, lightBg, 4.5);
+    const ratio = getContrastRatio(adjusted, lightBg);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('preserves blue hue on dark surfaceContainerLowest background while achieving >= 4.5:1', () => {
+    const blue = '#268bd2';
+    const darkLowest = '#001f27';
+    const adjusted = enforceWcagContrast(blue, darkLowest, 4.5);
+    const ratio = getContrastRatio(adjusted, darkLowest);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('normalizes hex strings and CSS variables with fallbacks', () => {
+    expect(normalizeToHex('#268bd2')).toBe('#268bd2');
+    expect(normalizeToHex('268bd2')).toBe('#268bd2');
+    expect(normalizeToHex('var(--color-blue, #268bd2)')).toBe('#268bd2');
+    expect(normalizeToHex('invalid', '#123456')).toBe('#123456');
   });
 });

@@ -33,6 +33,10 @@ const translations = {
         sampleDoc: 'Composants',
       },
     },
+    map: {
+      webglUnavailable:
+        'L’accélération matérielle WebGL est indisponible pour afficher la carte interactive.',
+    },
   },
   en: {
     common: {
@@ -58,6 +62,9 @@ const translations = {
         docs: 'Documentation',
         sampleDoc: 'Components',
       },
+    },
+    map: {
+      webglUnavailable: 'WebGL hardware acceleration is unavailable to render the interactive map.',
     },
   },
 } as const;

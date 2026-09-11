@@ -15,7 +15,6 @@
   "ignoreDependencies": [
     "@sonar/scan",
     "@mui/x-date-pickers",
-    "@mui/icons-material",
     "react-material-expressive",
     "@typescript-eslint/parser",
     "sirv-cli"
