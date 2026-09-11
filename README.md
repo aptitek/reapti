@@ -1,75 +1,29 @@
-# React + TypeScript + Vite
+# ReApti
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Material Design 3 React Component Library with strict design token enforcement and quality pipelines.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Material Design 3 Design Tokens**: System and reference tokens for color, shape, motion, typography, and elevation.
+- **Strict ESLint Guardrails**:
+  - Enforced usage of theme tokens (no raw hex/rgb colors, no arbitrary inline styles).
+  - Native element restrictions requiring semantic components or design system primitives.
+  - Strict a11y (WCAG 2.1 AA) and i18n rules preventing hardcoded customer-facing copy.
+  - CSS AST linting via `@eslint/css`.
+- **Component Development & Testing**:
+  - Storybook with Vite and interaction testing.
+  - Vitest test suite for unit, tokens, and storybook tests.
+  - Strict TypeScript typechecking.
+- **Quality Tooling**:
+  - Prettier, Knip, Markdownlint, SonarQube configuration, Husky pre-commit hooks, and Wireit caching.
 
-## React Compiler
+## Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+pnpm run dev          # Start local Vite preview app
+pnpm run build        # Build component library and Storybook via Wireit
+pnpm run storybook    # Launch Storybook environment
+pnpm run lint         # Run all lint checks (eslint, prettier, markdown, knip, typecheck, sonar)
+pnpm run test         # Run unit and Storybook test suites
+pnpm run format       # Format codebase with Prettier
 ```

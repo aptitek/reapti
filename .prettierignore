@@ -1,0 +1,9 @@
+dist
+storybook-static
+node_modules
+coverage
+test-results
+.wireit
+pnpm-lock.yaml
+.agents
+public

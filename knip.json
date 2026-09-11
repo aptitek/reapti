@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@5/overview/config.schema.json",
+  "entry": [
+    "src/index.ts",
+    "src/tokens/index.ts",
+    "src/**/*.stories.{ts,tsx}",
+    "scripts/**/*.{js,ts}"
+  ],
+  "project": [
+    "src/**/*.{js,jsx,ts,tsx}",
+    "tests/**/*.{js,ts}",
+    "scripts/**/*.{js,ts}",
+    ".storybook/**/*.{ts,tsx}"
+  ],
+  "ignoreDependencies": [
+    "@sonar/scan",
+    "@mui/x-date-pickers",
+    "@mui/icons-material",
+    "react-material-expressive",
+    "@typescript-eslint/parser",
+    "sirv-cli"
+  ],
+  "rules": {
+    "duplicates": "off",
+    "exports": "error",
+    "types": "error"
+  }
+}
