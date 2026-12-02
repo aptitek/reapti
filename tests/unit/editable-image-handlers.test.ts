@@ -230,6 +230,59 @@ describe('editableImageHandlers', () => {
     // Reset button
     h.onReset();
     expect(state.src).toBe('https://cdn.test/init.png');
+
+    // Pencil edit reveal, keyboard Enter/Escape, confirm & cancel
+    h.onEnterEdit();
+    expect(state.editing).toBe(true);
+    h.onUrlInput({ currentTarget: { value: 'https://cdn.test/enter.png' } });
+    const preventEnterKey = vi.fn();
+    h.onUrlKeyDown({ key: 'Enter', preventDefault: preventEnterKey });
+    expect(preventEnterKey).toHaveBeenCalledTimes(1);
+    expect(state.editing).toBe(false);
+    expect(state.src).toBe('https://cdn.test/enter.png');
+
+    h.onEnterEdit();
+    h.onUrlInput({ currentTarget: { value: 'javascript:bad' } });
+    const preventEsc = vi.fn();
+    h.onUrlKeyDown({ key: 'Escape', preventDefault: preventEsc });
+    expect(preventEsc).toHaveBeenCalledTimes(1);
+    expect(state.editing).toBe(false);
+    expect(state.errorKey).toBeNull();
+
+    const preventOther = vi.fn();
+    h.onUrlKeyDown({ key: 'a', preventDefault: preventOther });
+    expect(preventOther).not.toHaveBeenCalled();
+
+    h.onEnterEdit();
+    h.onConfirmEdit();
+    expect(state.editing).toBe(false);
+    h.onEnterEdit();
+    h.onCancelEdit();
+    expect(state.editing).toBe(false);
+
+    // Controlled src prop overrides internal state on enter/cancel/Escape
+    let ctrlSt = editableImageState.createInitialState({
+      src: 'https://cdn.test/controlled.png',
+    });
+    const ctrlH = editableImageHandlers.createImageHandlers(
+      { src: 'https://cdn.test/controlled.png' },
+      {
+        setState: (u) => {
+          ctrlSt = typeof u === 'function' ? u(ctrlSt) : u;
+        },
+        openBrowse: vi.fn(),
+      }
+    );
+    ctrlSt = { ...ctrlSt, src: 'https://cdn.test/stale.png', urlInput: '' };
+    ctrlH.onEnterEdit();
+    expect(ctrlSt.urlInput).toBe('https://cdn.test/controlled.png');
+    ctrlSt = { ...ctrlSt, urlInput: 'https://cdn.test/temp.png' };
+    ctrlH.onUrlKeyDown({ key: 'Escape', preventDefault: vi.fn() });
+    expect(ctrlSt.urlInput).toBe('https://cdn.test/controlled.png');
+    ctrlH.onEnterEdit();
+    ctrlSt = { ...ctrlSt, urlInput: 'https://cdn.test/temp2.png' };
+    ctrlH.onCancelEdit();
+    expect(ctrlSt.urlInput).toBe('https://cdn.test/controlled.png');
   });
 
   it('ignores interactive events when readOnly or disabled', () => {

@@ -111,6 +111,7 @@ describe('editableImageState', () => {
   it('creates initial state and resolves display mode (loading, image, fallback)', () => {
     const empty = editableImageState.createInitialState({});
     expect(empty).toEqual({
+      editing: false,
       src: '',
       urlInput: '',
       dragging: false,
@@ -185,6 +186,7 @@ describe('editableImageState', () => {
       '  https://cdn.test/new.png  '
     );
     expect(safe).toEqual({
+      editing: false,
       src: 'https://cdn.test/new.png',
       urlInput: 'https://cdn.test/new.png',
       dragging: false,
@@ -224,6 +226,7 @@ describe('editableImageState', () => {
       createUrl: () => 'blob:https://local/avatar-1',
     });
     expect(goodRes).toEqual({
+      editing: false,
       src: 'blob:https://local/avatar-1',
       urlInput: 'blob:https://local/avatar-1',
       dragging: false,
@@ -238,18 +241,59 @@ describe('editableImageState', () => {
 
     const reset = editableImageState.applyReset(props);
     expect(reset).toEqual({
+      editing: false,
       src: 'https://cdn.test/default.png',
       urlInput: 'https://cdn.test/default.png',
       dragging: false,
       failed: false,
       errorKey: null,
     });
+    expect(editableImageState.applyReset(props, true).editing).toBe(true);
+
+    // Enter, cancel, and confirm edit transitions
+    const entered = editableImageState.applyEnterEdit(
+      props,
+      initial,
+      'https://cdn.test/live.png'
+    );
+    expect(entered.editing).toBe(true);
+    expect(entered.urlInput).toBe('https://cdn.test/live.png');
+    expect(
+      editableImageState.applyEnterEdit({ readOnly: true }, initial, 'x')
+        .editing
+    ).toBe(false);
+
+    const cancelled = editableImageState.applyCancelEdit(
+      {
+        ...entered,
+        urlInput: 'javascript:bad',
+        errorKey: 'editableImageErrUnsafeUrl',
+      },
+      'https://cdn.test/live.png'
+    );
+    expect(cancelled.editing).toBe(false);
+    expect(cancelled.urlInput).toBe('https://cdn.test/live.png');
+    expect(cancelled.errorKey).toBeNull();
+
+    const badConfirm = editableImageState.applyConfirmEdit(props, {
+      ...entered,
+      urlInput: 'javascript:bad',
+    });
+    expect(badConfirm.editing).toBe(true);
+    expect(badConfirm.errorKey).toBe('editableImageErrUnsafeUrl');
+
+    const okConfirm = editableImageState.applyConfirmEdit(props, {
+      ...entered,
+      urlInput: 'https://cdn.test/confirmed.png',
+    });
+    expect(okConfirm.editing).toBe(false);
+    expect(okConfirm.src).toBe('https://cdn.test/confirmed.png');
     expect(onChange).toHaveBeenCalledWith('https://cdn.test/default.png', {
       url: 'https://cdn.test/default.png',
       source: 'reset',
       file: null,
     });
-    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onReset).toHaveBeenCalledTimes(2);
 
     expect(
       editableImageState.resolveResetTarget({

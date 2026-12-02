@@ -5,7 +5,7 @@ import { EditableImageControls } from '../../src/components/atoms/editable-image
 describe('EditableImageControls Atom', () => {
   const noop = () => undefined;
 
-  it('renders universal URL input and outlined reset button reusing editable field action styles', () => {
+  it('renders universal URL input in animated popover and outlined reset button in corner when editing', () => {
     const html = renderToStaticMarkup(
       <EditableImageControls
         inputId="e1-url"
@@ -19,6 +19,14 @@ describe('EditableImageControls Atom', () => {
         onReset={noop}
       />
     );
+    expect(html).toContain('data-testid="e1-pencil"');
+    expect(html).toContain('etf_actions');
+    expect(html).toContain('etf_icon_btn etf_edit_btn eimg_reset_btn');
+    expect(html).toContain('data-testid="e1-reset-btn"');
+    expect(html).toContain('aria-label="Restore default picture"');
+    expect(html).toContain('data-testid="e1-popover"');
+    expect(html).toContain('data-open="true"');
+    expect(html).toContain('tabindex="0"');
     expect(html).toContain('data-testid="e1-controls"');
     expect(html).toContain('data-testid="e1-url-input"');
     expect(html).toContain('type="text"');
@@ -27,16 +35,11 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('value="https://cdn.test/pic.png"');
     expect(html).toContain('placeholder="Paste address, drop or pick file"');
     expect(html).toContain('aria-label="Source address or paste graphic"');
-    expect(html).toContain('etf_actions');
-    expect(html).toContain('etf_icon_btn etf_edit_btn eimg_reset_btn');
-    expect(html).toContain('data-testid="e1-reset-btn"');
-    expect(html).toContain('aria-label="Restore default picture"');
-    expect(html).not.toContain('disabled=""');
     expect(html).not.toContain('type="file"');
     expect(html).not.toContain('role="alert"');
   });
 
-  it('supports custom placeholder, French i18n, disabled reset, file input, and error alert', () => {
+  it('supports custom placeholder, French i18n, hidden file input, collapsed mode, disabled reset, and error alert', () => {
     const html = renderToStaticMarkup(
       <EditableImageControls
         inputId="e2-url"
@@ -60,55 +63,6 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('class="eimg_file_input"');
     expect(html).toContain('data-testid="e2-file-input"');
     expect(html).toContain('placeholder="Lien personnalisé"');
-
-    const treeDisabled = EditableImageControls({
-      inputId: 'u',
-      errorId: 'e',
-      testId: 't',
-      urlValue: '',
-      canReset: false,
-      errorKey: null,
-      onUrlInput: noop,
-      onPaste: noop,
-      onReset: noop,
-    });
-    const treeEnabled = EditableImageControls({
-      inputId: 'u',
-      errorId: 'e',
-      testId: 't',
-      urlValue: 'https://a.test/x.png',
-      canReset: true,
-      errorKey: null,
-      onUrlInput: noop,
-      onPaste: noop,
-      onReset: noop,
-    });
-    const getResetDisabled = (t: ReturnType<typeof EditableImageControls>) => {
-      const box = (
-        t.props as {
-          readonly children: readonly [
-            unknown,
-            {
-              readonly props: {
-                readonly children: readonly [
-                  unknown,
-                  {
-                    readonly props: {
-                      readonly children: {
-                        readonly props: { readonly disabled: boolean };
-                      };
-                    };
-                  },
-                ];
-              };
-            },
-          ];
-        }
-      ).children[1];
-      return box.props.children[1].props.children.props.disabled;
-    };
-    expect(getResetDisabled(treeDisabled)).toBe(true);
-    expect(getResetDisabled(treeEnabled)).toBe(false);
     expect(html).toContain('aria-label="Adresse web ou coller un visuel"');
     expect(html).toContain('aria-label="Rétablir le visuel initial"');
     expect(html).toContain('aria-invalid="true"');
@@ -116,5 +70,77 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('data-testid="e2-error"');
     expect(html).toContain('role="alert"');
     expect(html).toContain('Protocole de lien non autorisé');
+
+    const getResetDisabled = (t: ReturnType<typeof EditableImageControls>) =>
+      (
+        t.props as {
+          readonly children: readonly [
+            {
+              readonly props: {
+                readonly children: {
+                  readonly props: { readonly disabled: boolean };
+                };
+              };
+            },
+            unknown,
+            unknown,
+          ];
+        }
+      ).children[0].props.children.props.disabled;
+
+    expect(
+      getResetDisabled(
+        EditableImageControls({
+          inputId: 'u',
+          errorId: 'e',
+          testId: 't',
+          urlValue: '',
+          canReset: false,
+          errorKey: null,
+          onUrlInput: noop,
+          onPaste: noop,
+          onReset: noop,
+        })
+      )
+    ).toBe(true);
+    expect(
+      getResetDisabled(
+        EditableImageControls({
+          inputId: 'u',
+          errorId: 'e',
+          testId: 't',
+          urlValue: 'https://a.test/x.png',
+          canReset: true,
+          errorKey: null,
+          onUrlInput: noop,
+          onPaste: noop,
+          onReset: noop,
+        })
+      )
+    ).toBe(false);
+
+    const collapsedHtml = renderToStaticMarkup(
+      <EditableImageControls
+        inputId="c-url"
+        fileId="c-file"
+        errorId="c-err"
+        testId="c"
+        editing={false}
+        urlValue=""
+        canReset
+        errorKey={null}
+        onUrlInput={noop}
+        onPaste={noop}
+        onReset={noop}
+      />
+    );
+    expect(collapsedHtml).toContain('data-testid="c-file-input"');
+    expect(collapsedHtml).toContain(
+      'data-open="false" aria-hidden="true" data-testid="c-popover"'
+    );
+    expect(collapsedHtml).toContain(
+      'id="c-url" type="text" inputMode="url" tabindex="-1"'
+    );
+    expect(collapsedHtml).not.toContain('data-testid="c-reset-btn"');
   });
 });

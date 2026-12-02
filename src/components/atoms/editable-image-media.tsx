@@ -104,16 +104,6 @@ const wrapShape = (
     </Box>
   );
 
-const renderBadge = (p: EditableImageMediaProps): ReactElement => (
-  <Box
-    className="eimg_badge etf_edit_btn"
-    aria-hidden="true"
-    data-testid={`${p.testId}-badge`}
-  >
-    <M3eIcon name="photo_camera" aria-hidden="true" />
-  </Box>
-);
-
 const renderEditStage = (
   props: EditableImageMediaProps,
   media: ReactElement
@@ -132,7 +122,6 @@ const renderEditStage = (
     onPaste={props.onPaste}
   >
     {media}
-    {renderBadge(props)}
   </Box>
 );
 

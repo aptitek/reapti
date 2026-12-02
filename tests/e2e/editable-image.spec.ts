@@ -70,18 +70,54 @@ test.describe('EditableImage Visual, MD3 Shapes, Interactions & WCAG 2.2 AA E2E'
       );
       const root = page.locator('[data-testid="editable-avatar"]');
       const stage = page.locator('[data-testid="editable-avatar-stage"]');
+      const editBtn = page.locator('[data-testid="editable-avatar-edit-btn"]');
       const urlInput = page.locator(
         '[data-testid="editable-avatar-url-input"]'
       );
       const resetBtn = page.locator(
         '[data-testid="editable-avatar-reset-btn"]'
       );
+      const confirmBtn = page.locator(
+        '[data-testid="editable-avatar-confirm-btn"]'
+      );
       const img = page.locator('[data-testid="editable-avatar-img"]');
 
       await expect(root).toBeVisible();
+      await expect(root).toHaveAttribute('data-editing', 'false');
+      const popover = page.locator('[data-testid="editable-avatar-popover"]');
+      await expect(popover).toHaveAttribute('data-open', 'false');
+      await expect(popover).toBeHidden();
+      await expect(editBtn).toBeVisible();
+      await expect(resetBtn).toHaveCount(0);
+
+      // Popover has MD3 spring open/close transition configured
+      const popTransition = await popover.evaluate(
+        (el) => getComputedStyle(el).transitionDuration
+      );
+      expect(popTransition).not.toBe('0s');
+
+      // Compact footprint: root height matches stage height when not editing
+      const rootBox = await root.boundingBox();
+      const stageBox = await stage.boundingBox();
+      expect(
+        Math.abs((rootBox?.height ?? 0) - (stageBox?.height ?? 0))
+      ).toBeLessThanOrEqual(2);
+
+      const initialSrc = (await img.getAttribute('src')) ?? '';
+      expect(initialSrc.startsWith('data:image/svg+xml')).toBe(true);
+
+      // Click EditableFieldActions pencil -> animates open floating universal URL bar and reveals outlined Reset in corner
+      await editBtn.click();
+      await expect(root).toHaveAttribute('data-editing', 'true');
+      await expect(editBtn).toHaveCount(0);
+      await expect(resetBtn).toBeVisible();
       await expect(resetBtn).toHaveAttribute('variant', 'outlined');
-      const initialSrc = await img.getAttribute('src');
-      expect(initialSrc?.startsWith('data:image/svg+xml')).toBe(true);
+      await expect(popover).toHaveAttribute('data-open', 'true');
+      await expect(urlInput).toBeVisible();
+      const ctrlBox = await page
+        .locator('[data-testid="editable-avatar-controls"]')
+        .boundingBox();
+      expect(ctrlBox?.width ?? 0).toBeGreaterThanOrEqual(280);
 
       // 1. Click image surface -> opens native file chooser -> fills URL with local blob: URL
       const [chooser] = await Promise.all([
@@ -98,7 +134,7 @@ test.describe('EditableImage Visual, MD3 Shapes, Interactions & WCAG 2.2 AA E2E'
 
       // 2. Outlined reset button restores initial image
       await resetBtn.click();
-      await expect(img).toHaveAttribute('src', initialSrc ?? '');
+      await expect(img).toHaveAttribute('src', initialSrc);
 
       // 3. Rejects unsafe URL scheme with accessible alert
       await urlInput.fill('javascript:alert(1)');
@@ -141,6 +177,12 @@ test.describe('EditableImage Visual, MD3 Shapes, Interactions & WCAG 2.2 AA E2E'
       await expect(urlInput).toHaveValue(/^blob:/);
 
       await expectZeroWcagViolations(page);
+
+      // Confirm via EditableFieldActions animates closing floating URL bar back to compact state
+      await confirmBtn.click();
+      await expect(root).toHaveAttribute('data-editing', 'false');
+      await expect(popover).toHaveAttribute('data-open', 'false');
+      await expect(popover).toBeHidden();
     } finally {
       server.close();
     }

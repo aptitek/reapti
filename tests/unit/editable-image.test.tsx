@@ -20,7 +20,7 @@ function renderWithState(props: EditableImageProps, state: EditableImageState) {
 }
 
 describe('EditableImage Molecule', () => {
-  it('renders a single masked image in readOnly mode without input or reset controls', () => {
+  it('renders a single masked image in readOnly mode without corner actions or controls', () => {
     const html = renderToStaticMarkup(
       <EditableImage
         id="avatar-ro"
@@ -39,14 +39,17 @@ describe('EditableImage Molecule', () => {
     expect(html).toContain('data-aspect="1/1"');
     expect(html).toContain('data-size="md"');
     expect(html).toContain('data-editable="false"');
+    expect(html).toContain('data-editing="false"');
     expect(html).toContain('data-readonly="true"');
     expect(html).toContain('data-shape="7-sided-cookie"');
     expect(html).toContain('src="https://cdn.test/user.png"');
+    expect(html).not.toContain('data-testid="av-ro-pencil"');
+    expect(html).not.toContain('data-testid="av-ro-reset-btn"');
     expect(html).not.toContain('data-testid="av-ro-controls"');
     expect(html).not.toContain('data-testid="av-ro-file-input"');
   });
 
-  it('renders editable illustration with universal URL field, file browser input, and outlined reset button', () => {
+  it('shows only EditableFieldActions pencil at bottom-right when not editing (reset hidden)', () => {
     const html = renderToStaticMarkup(
       <EditableImage
         variant="illustration"
@@ -65,12 +68,12 @@ describe('EditableImage Molecule', () => {
     expect(html).toContain('data-aspect="4/3"');
     expect(html).toContain('data-size="lg"');
     expect(html).toContain('data-editable="true"');
+    expect(html).toContain('data-editing="false"');
     expect(html).toContain('data-testid="cover-file-input"');
-    expect(html).toContain('accept="image/*"');
-    expect(html).toContain('data-testid="cover-controls"');
-    expect(html).toContain('data-testid="cover-url-input"');
-    expect(html).toContain('value="https://cdn.test/banner.png"');
-    expect(html).toContain('data-testid="cover-reset-btn"');
+    expect(html).toContain('data-testid="cover-pencil"');
+    expect(html).toContain('data-testid="cover-edit-btn"');
+    expect(html).not.toContain('data-testid="cover-reset-btn"');
+    expect(html).toContain('data-open="false"');
   });
 
   it('renders loading skeleton, avatar fallback, illustration fallback, and disabled state', () => {
@@ -85,7 +88,7 @@ describe('EditableImage Molecule', () => {
     );
     expect(fbAvatar).toContain('data-testid="e-av-fallback"');
     expect(fbAvatar).toContain('data-disabled="true"');
-    expect(fbAvatar).not.toContain('data-testid="e-av-controls"');
+    expect(fbAvatar).not.toContain('data-testid="e-av-pencil"');
 
     const fbIllu = renderToStaticMarkup(
       <EditableImage
@@ -100,26 +103,9 @@ describe('EditableImage Molecule', () => {
     expect(fbIllu).toContain('accept="image/png"');
   });
 
-  it('wires browse handler, controlled/uncontrolled urlValue, and reset state cleanly', () => {
+  it('passes editing, canReset, urlValue, and browse handler cleanly across states', () => {
     const browseSpy = vi.fn();
-    const { tree, setState } = renderWithState(
-      {
-        id: 'wire-id',
-        src: 'https://cdn.test/ctrl.png',
-        defaultSrc: 'https://cdn.test/ctrl.png',
-        dataTestId: 'wire-tid',
-      },
-      {
-        src: 'https://cdn.test/ctrl.png',
-        urlInput: 'javascript:bad',
-        dragging: true,
-        failed: false,
-        errorKey: 'editableImageErrUnsafeUrl',
-      }
-    );
-    const props = tree.props as {
-      readonly 'data-dragging': string;
-      readonly 'data-invalid': string;
+    type FrameProps = {
       readonly children: readonly [
         {
           readonly props: {
@@ -129,17 +115,46 @@ describe('EditableImage Molecule', () => {
         },
         {
           readonly props: {
+            readonly editing: boolean;
             readonly urlValue: string;
             readonly canReset: boolean;
           };
         },
       ];
     };
+    type TreeProps = {
+      readonly 'data-editing': string;
+      readonly 'data-dragging': string;
+      readonly 'data-invalid': string;
+      readonly children: { readonly props: FrameProps };
+    };
+
+    const { tree, setState } = renderWithState(
+      {
+        id: 'wire-id',
+        src: 'https://cdn.test/ctrl.png',
+        defaultSrc: 'https://cdn.test/ctrl.png',
+        locale: 'fr',
+        dataTestId: 'wire-tid',
+      },
+      {
+        editing: true,
+        src: 'https://cdn.test/ctrl.png',
+        urlInput: 'javascript:bad',
+        dragging: true,
+        failed: false,
+        errorKey: 'editableImageErrUnsafeUrl',
+      }
+    );
+    const props = tree.props as TreeProps;
+    const [media, ctrl] = props.children.props.children;
+    expect(props['data-editing']).toBe('true');
     expect(props['data-dragging']).toBe('true');
     expect(props['data-invalid']).toBe('true');
-    expect(props.children[1].props.urlValue).toBe('javascript:bad');
-    expect(props.children[1].props.canReset).toBe(true);
-    props.children[0].props.onImgLoad();
+    expect(ctrl.props.editing).toBe(true);
+    expect(ctrl.props.urlValue).toBe('javascript:bad');
+    expect(ctrl.props.canReset).toBe(true);
+    media.props.onImgLoad();
     expect(setState).toHaveBeenCalledTimes(1);
 
     const cleanControlled = renderWithState(
@@ -148,6 +163,7 @@ describe('EditableImage Molecule', () => {
         defaultSrc: 'https://cdn.test/ctrl.png',
       },
       {
+        editing: false,
         src: 'https://cdn.test/old.png',
         urlInput: 'https://cdn.test/old.png',
         dragging: false,
@@ -155,25 +171,34 @@ describe('EditableImage Molecule', () => {
         errorKey: null,
       }
     );
-    const ctrlChild = (
-      cleanControlled.tree.props as {
-        readonly children: readonly [
-          unknown,
-          {
-            readonly props: {
-              readonly urlValue: string;
-              readonly canReset: boolean;
-            };
-          },
-        ];
+    const ctrlClean = (cleanControlled.tree.props as TreeProps).children.props
+      .children[1].props;
+    expect(ctrlClean.urlValue).toBe('https://cdn.test/ctrl.png');
+    expect(ctrlClean.canReset).toBe(false);
+
+    const editingControlled = renderWithState(
+      {
+        src: 'https://cdn.test/ctrl.png',
+        defaultSrc: 'https://cdn.test/ctrl.png',
+      },
+      {
+        editing: true,
+        src: 'https://cdn.test/ctrl.png',
+        urlInput: 'https://cdn.test/editing-draft.png',
+        dragging: false,
+        failed: false,
+        errorKey: null,
       }
-    ).children[1].props;
-    expect(ctrlChild.urlValue).toBe('https://cdn.test/ctrl.png');
-    expect(ctrlChild.canReset).toBe(false);
+    );
+    expect(
+      (editingControlled.tree.props as TreeProps).children.props.children[1]
+        .props.urlValue
+    ).toBe('https://cdn.test/editing-draft.png');
 
     const uncontrolled = renderWithState(
       { defaultSrc: 'https://cdn.test/a.png' },
       {
+        editing: false,
         src: 'https://cdn.test/b.png',
         urlInput: 'https://cdn.test/typed-draft.png',
         dragging: false,
@@ -181,28 +206,18 @@ describe('EditableImage Molecule', () => {
         errorKey: null,
       }
     );
-    const uncChild = (
-      uncontrolled.tree.props as {
-        readonly children: readonly [
-          { readonly props: { readonly onBrowse: () => void } },
-          {
-            readonly props: {
-              readonly urlValue: string;
-              readonly canReset: boolean;
-            };
-          },
-        ];
-      }
-    ).children;
-    expect(uncChild[1].props.urlValue).toBe('https://cdn.test/typed-draft.png');
-    expect(uncChild[1].props.canReset).toBe(true);
+    const [uncMedia, uncCtrl] = (uncontrolled.tree.props as TreeProps).children
+      .props.children;
+    expect(uncCtrl.props.urlValue).toBe('https://cdn.test/typed-draft.png');
+    expect(uncCtrl.props.canReset).toBe(true);
+
     const prevDoc = globalThis.document;
     Object.defineProperty(globalThis, 'document', {
       configurable: true,
       value: { getElementById: () => ({ click: browseSpy }) },
     });
     try {
-      uncChild[0].props.onBrowse();
+      uncMedia.props.onBrowse();
       expect(browseSpy).toHaveBeenCalledTimes(1);
     } finally {
       Object.defineProperty(globalThis, 'document', {

@@ -190,18 +190,50 @@ const whenEditable =
     if (ctx.editable) fn(ctx, ev);
   };
 
+const handleUrlKeyDown = (ctx: Ctx, e: EditableImageKeyEvent) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    ctx.rt.setState((prev) => editableImageState.applyConfirmEdit(ctx.p, prev));
+    return;
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    ctx.rt.setState((prev) =>
+      editableImageState.applyCancelEdit(prev, ctx.p.src ?? prev.src)
+    );
+  }
+};
+
+const handleEnter = (p: EditableImageProps, rt: Runtime) =>
+  rt.setState((prev) =>
+    editableImageState.applyEnterEdit(p, prev, p.src ?? prev.src)
+  );
+
+const handleConfirm = (p: EditableImageProps, rt: Runtime) =>
+  rt.setState((prev) => editableImageState.applyConfirmEdit(p, prev));
+
+const handleCancel = (p: EditableImageProps, rt: Runtime) =>
+  rt.setState((prev) =>
+    editableImageState.applyCancelEdit(prev, p.src ?? prev.src)
+  );
+
+const handleReset = (ctx: Ctx) =>
+  ctx.rt.setState((prev) => editableImageState.applyReset(ctx.p, prev.editing));
+
 const createImageHandlers = (p: EditableImageProps, rt: Runtime) => {
   const ctx: Ctx = { p, rt, editable: editableImageState.canEditImage(p) };
   return {
+    onEnterEdit: () => handleEnter(p, rt),
+    onConfirmEdit: () => handleConfirm(p, rt),
+    onCancelEdit: () => handleCancel(p, rt),
     onUrlInput: whenEditable(ctx, handleUrlInput),
+    onUrlKeyDown: whenEditable(ctx, handleUrlKeyDown),
     onFileChange: whenEditable(ctx, handleFileChange),
     onPaste: whenEditable(ctx, handlePaste),
     onDragOver: whenEditable(ctx, handleDragOver),
     onDragLeave: () => handleDragLeave(rt),
     onDrop: whenEditable(ctx, handleDrop),
-    onReset: () => {
-      if (ctx.editable) rt.setState(editableImageState.applyReset(p));
-    },
+    onReset: () => (ctx.editable ? handleReset(ctx) : undefined),
     onSurfaceKeyDown: whenEditable(ctx, handleSurfaceKeyDown),
     onImgLoad: () => handleImgLoad(rt),
     onImgError: () => handleImgError(p, rt),

@@ -45,6 +45,7 @@ export type EditableImageProps = {
 };
 
 export type EditableImageState = {
+  readonly editing: boolean;
   readonly src: string;
   readonly urlInput: string;
   readonly dragging: boolean;
@@ -94,7 +95,8 @@ const isSafeImageUrl = (raw: string): boolean => {
   return trimmed.length === 0 || SAFE_URL_RE.test(trimmed);
 };
 
-const makeCleanState = (url: string): EditableImageState => ({
+const makeCleanState = (url: string, editing: boolean): EditableImageState => ({
+  editing,
   src: url,
   urlInput: url,
   dragging: false,
@@ -103,7 +105,34 @@ const makeCleanState = (url: string): EditableImageState => ({
 });
 
 const createInitialState = (p: EditableImageProps): EditableImageState =>
-  makeCleanState(p.src ?? p.defaultSrc ?? '');
+  makeCleanState(p.src ?? p.defaultSrc ?? '', false);
+
+const applyEnterEdit = (
+  p: EditableImageProps,
+  st: EditableImageState,
+  activeSrc: string
+): EditableImageState =>
+  canEditImage(p) ? { ...st, editing: true, urlInput: activeSrc } : st;
+
+const applyCancelEdit = (
+  st: EditableImageState,
+  activeSrc: string
+): EditableImageState => ({
+  ...st,
+  editing: false,
+  urlInput: activeSrc,
+  errorKey: null,
+});
+
+const applyConfirmEdit = (
+  p: EditableImageProps,
+  st: EditableImageState
+): EditableImageState => {
+  const next = applyUrlChange(p, st, st.urlInput);
+  return next.errorKey
+    ? { ...next, editing: true }
+    : { ...next, editing: false };
+};
 
 const resolveResetTarget = (p: EditableImageProps): string =>
   p.resetSrc ?? p.defaultSrc ?? '';
@@ -142,7 +171,7 @@ const applyUrlChange = (
     return { ...st, urlInput: raw, errorKey: 'editableImageErrUnsafeUrl' };
   }
   emitChange(p, { url: trimmed, source: 'url', file: null });
-  return makeCleanState(trimmed);
+  return makeCleanState(trimmed, st.editing);
 };
 
 const applyFileSelection = (
@@ -156,14 +185,17 @@ const applyFileSelection = (
   }
   const url = req.createUrl(req.file);
   emitChange(p, { url, source: req.source, file: req.file });
-  return makeCleanState(url);
+  return makeCleanState(url, st.editing);
 };
 
-const applyReset = (p: EditableImageProps): EditableImageState => {
+const applyReset = (
+  p: EditableImageProps,
+  editing = false
+): EditableImageState => {
   const target = resolveResetTarget(p);
   emitChange(p, { url: target, source: 'reset', file: null });
   p.onReset?.();
-  return makeCleanState(target);
+  return makeCleanState(target, editing);
 };
 
 export const editableImageState = {
@@ -177,6 +209,9 @@ export const editableImageState = {
   createInitialState,
   resolveResetTarget,
   resolveDisplayMode,
+  applyEnterEdit,
+  applyCancelEdit,
+  applyConfirmEdit,
   applyUrlChange,
   applyFileSelection,
   applyReset,

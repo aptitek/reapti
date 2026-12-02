@@ -13,11 +13,9 @@ const meta = {
     errorId: 'story-eimg-error',
     testId: 'editable-image-controls',
     urlValue: 'https://aptispace.fr/assets/course-cover.webp',
-    canReset: true,
     errorKey: null,
     onUrlInput: noop,
     onPaste: noop,
-    onReset: noop,
   },
 } satisfies Meta<typeof EditableImageControls>;
 

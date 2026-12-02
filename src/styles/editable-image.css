@@ -7,8 +7,7 @@
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  inline-size: var(--eimg-size);
+  inline-size: fit-content;
   max-inline-size: 100%;
   color: var(--theme-on-surface);
   font-family: var(--font-body);
@@ -69,7 +68,14 @@
   opacity: 0.6;
 }
 
-/* Media Stage Frame */
+/* Compact Media Wrapper (takes strictly the image footprint) */
+.eimg_frame {
+  position: relative;
+  inline-size: var(--eimg-size);
+  max-inline-size: 100%;
+}
+
+/* Media Stage */
 .eimg_stage {
   position: relative;
   display: flex;
@@ -170,26 +176,19 @@
   --m3e-loading-indicator-active-indicator-size: clamp(28px, 30cqmin, 52px);
 }
 
-/* Hover/Focus Affordance Badge in Editable Mode */
-.eimg_badge {
+/* EditableFieldActions Pencil & Outlined Reset anchored at bottom-right */
+.eimg_pencil {
   position: absolute;
-  inset-block-end: var(--spacing-sm);
-  inset-inline-end: var(--spacing-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
+  inset-block-end: var(--spacing-xs);
+  inset-inline-end: var(--spacing-xs);
+  padding: var(--spacing-xs);
   border-radius: var(--radius-full);
-  background-color: var(--theme-primary-container);
-  color: var(--theme-on-primary-container);
+  background-color: var(--theme-surface-container-lowest);
   box-shadow: var(--elevation-2);
-  pointer-events: none;
 }
 
-.eimg_stage:hover .eimg_badge,
-.eimg_stage:focus-visible .eimg_badge,
-.eimg[data-dragging='true'] .eimg_badge {
+.eimg_frame:hover .eimg_pencil .etf_edit_btn,
+.eimg_frame:focus-within .eimg_pencil .etf_edit_btn {
   opacity: 1;
   transform: scale(1);
 }
@@ -207,7 +206,40 @@
   white-space: nowrap;
 }
 
-/* Universal URL / Paste / Drop Controls Row */
+/* Floating Compact Popover for Universal URL / Paste / Drop Controls */
+.eimg_popover {
+  position: absolute;
+  inset-block-start: calc(100% + var(--spacing-xs));
+  inset-inline-start: 0;
+  z-index: var(--z-pin-chip);
+  display: flex;
+  flex-direction: column;
+  inline-size: max(100%, 300px);
+  max-inline-size: 90vi;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+  transform: translateY(-6px) scale(0.95);
+  transition:
+    opacity var(--motion-spring-fast) var(--motion-expressive-fast-effects),
+    transform var(--motion-spring-fast) var(--motion-expressive-fast-spatial),
+    visibility 0s linear var(--motion-spring-fast);
+}
+
+.eimg_popover[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity var(--motion-spring-default)
+      var(--motion-expressive-default-effects),
+    transform var(--motion-spring-default)
+      var(--motion-expressive-default-spatial),
+    visibility 0s linear 0s;
+}
+
 .eimg_controls {
   display: flex;
   align-items: center;
@@ -216,19 +248,14 @@
   min-inline-size: 0;
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-md);
-  border: var(--border-hairline) solid var(--theme-outline-variant);
+  border: var(--border-focus) solid var(--theme-primary);
   background-color: var(--theme-surface-container-lowest);
+  box-shadow: var(--elevation-2);
   transition:
     border-color var(--motion-spring-default)
       var(--motion-expressive-default-effects),
     box-shadow var(--motion-spring-default)
       var(--motion-expressive-default-effects);
-}
-
-.eimg_controls:focus-within,
-.eimg[data-dragging='true'] .eimg_controls {
-  border-color: var(--theme-primary);
-  box-shadow: var(--elevation-1);
 }
 
 .eimg[data-invalid='true'] .eimg_controls {
@@ -271,7 +298,7 @@
 @media (prefers-reduced-motion: reduce) {
   .eimg_stage,
   .eimg_img,
-  .eimg_badge,
+  .eimg_popover,
   .eimg_controls,
   .eimg_reset_btn {
     transition: none;

@@ -30,10 +30,9 @@ describe('EditableImageMedia Atom', () => {
     expect(html).toContain('alt="Hero illustration"');
     expect(html).not.toContain('m3e-shape');
     expect(html).not.toContain('role="button"');
-    expect(html).not.toContain('data-testid="img-a-badge"');
   });
 
-  it('wraps media in M3eShape when an MD3 shape is provided and shows editable badge', () => {
+  it('wraps media in M3eShape when an MD3 shape is provided in editable mode', () => {
     const onBrowse = vi.fn();
     const html = renderToStaticMarkup(
       <EditableImageMedia
@@ -58,7 +57,6 @@ describe('EditableImageMedia Atom', () => {
     expect(html).toContain('role="button"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('aria-label="Sélectionner un fichier local"');
-    expect(html).toContain('data-testid="av-badge"');
   });
 
   it('renders loading skeleton and fallback icon states cleanly inside shape', () => {

@@ -11,6 +11,7 @@ import {
   type EditableImageProps,
   type EditableImageState,
 } from '../../theme/editable-image-state';
+import { EditableFieldActions } from '../atoms/editable-field-actions';
 import {
   EditableImageControls,
   type EditableImageControlsProps,
@@ -27,15 +28,13 @@ export {
   type EditableImageMediaProps,
 };
 
-type Handlers = ReturnType<typeof editableImageHandlers.createImageHandlers>;
 type Ctx = {
   readonly ids: ReturnType<typeof editableImageState.resolveIds>;
-  readonly state: EditableImageState;
-  readonly activeSrc: string;
-  readonly urlValue: string;
+  readonly st: EditableImageState;
+  readonly src: string;
   readonly canEdit: boolean;
   readonly openBrowse: () => void;
-  readonly h: Handlers;
+  readonly h: ReturnType<typeof editableImageHandlers.createImageHandlers>;
 };
 
 const lbl = (p: EditableImageProps, k: EditableImageStringKey): string =>
@@ -43,14 +42,27 @@ const lbl = (p: EditableImageProps, k: EditableImageStringKey): string =>
 const rootCls = (c?: string): string => (c ? `eimg ${c}` : 'eimg');
 const resolveAlt = (p: EditableImageProps): string =>
   p.alt ?? p.label ?? lbl(p, 'editableImageAlt');
+const isDraft = (st: EditableImageState): boolean =>
+  st.editing || Boolean(st.errorKey);
 const resolveUrl = (
   p: EditableImageProps,
   st: EditableImageState,
   s: string
-) => (p.src === undefined || st.errorKey ? st.urlInput : s);
+) => (p.src === undefined || isDraft(st) ? st.urlInput : s);
 const canResetImg = (p: EditableImageProps, c: Ctx): boolean =>
-  c.activeSrc !== editableImageState.resolveResetTarget(p) ||
-  Boolean(c.state.errorKey);
+  c.src !== editableImageState.resolveResetTarget(p) || Boolean(c.st.errorKey);
+
+const renderActions = (p: EditableImageProps, c: Ctx): ReactElement => (
+  <EditableFieldActions
+    editing={c.st.editing}
+    canEdit={c.canEdit}
+    testId={c.ids.testId}
+    locale={p.locale}
+    onEnterEdit={c.h.onEnterEdit}
+    onConfirm={c.h.onConfirmEdit}
+    onCancel={c.h.onCancelEdit}
+  />
+);
 
 const renderCtrl = (p: EditableImageProps, c: Ctx): ReactElement | null =>
   c.canEdit ? (
@@ -60,12 +72,15 @@ const renderCtrl = (p: EditableImageProps, c: Ctx): ReactElement | null =>
       accept={p.accept}
       errorId={c.ids.errorId}
       testId={c.ids.testId}
-      urlValue={c.urlValue}
+      editing={c.st.editing}
+      urlValue={resolveUrl(p, c.st, c.src)}
       placeholder={p.placeholder}
       locale={p.locale}
       canReset={canResetImg(p, c)}
-      errorKey={c.state.errorKey}
+      errorKey={c.st.errorKey}
+      actionsSlot={renderActions(p, c)}
       onUrlInput={c.h.onUrlInput}
+      onUrlKeyDown={c.h.onUrlKeyDown}
       onFileChange={c.h.onFileChange}
       onPaste={c.h.onPaste}
       onDragOver={c.h.onDragOver}
@@ -78,11 +93,11 @@ const renderCtrl = (p: EditableImageProps, c: Ctx): ReactElement | null =>
 const renderMedia = (p: EditableImageProps, c: Ctx): ReactElement => (
   <EditableImageMedia
     mode={editableImageState.resolveDisplayMode(
-      c.activeSrc,
+      c.src,
       Boolean(p.loading),
-      c.state.failed
+      c.st.failed
     )}
-    src={c.activeSrc}
+    src={c.src}
     alt={resolveAlt(p)}
     shape={editableImageState.resolveShape(p)}
     fallbackIcon={editableImageState.resolveFallbackIcon(p)}
@@ -110,37 +125,31 @@ const renderRoot = (p: EditableImageProps, c: Ctx): ReactElement => (
     data-aspect={editableImageState.resolveAspectRatio(p)}
     data-size={p.size ?? 'md'}
     data-editable={String(c.canEdit)}
-    data-dragging={String(c.state.dragging)}
-    data-invalid={String(Boolean(c.state.errorKey))}
+    data-editing={String(c.st.editing)}
+    data-dragging={String(c.st.dragging)}
+    data-invalid={String(Boolean(c.st.errorKey))}
     data-readonly={String(Boolean(p.readOnly))}
     data-disabled={String(Boolean(p.disabled))}
     data-testid={c.ids.testId}
   >
-    {renderMedia(p, c)}
-    {renderCtrl(p, c)}
+    <Box className="eimg_frame">
+      {renderMedia(p, c)}
+      {renderCtrl(p, c)}
+    </Box>
   </Box>
 );
 
 export function EditableImage(props: EditableImageProps): ReactElement {
-  const [state, setState] = React.useState(() =>
+  const [st, setState] = React.useState(() =>
     editableImageState.createInitialState(props)
   );
   const ids = editableImageState.resolveIds(props);
   const openBrowse = () => editableImageHandlers.triggerFileBrowse(ids.fileId);
-  const activeSrc = props.src === undefined ? state.src : props.src;
+  const src = props.src === undefined ? st.src : props.src;
+  const canEdit = editableImageState.canEditImage(props);
   const h = editableImageHandlers.createImageHandlers(props, {
     setState,
     openBrowse,
   });
-  const canEdit = editableImageState.canEditImage(props);
-  const urlValue = resolveUrl(props, state, activeSrc);
-  return renderRoot(props, {
-    ids,
-    state,
-    activeSrc,
-    urlValue,
-    canEdit,
-    openBrowse,
-    h,
-  });
+  return renderRoot(props, { ids, st, src, canEdit, openBrowse, h });
 }

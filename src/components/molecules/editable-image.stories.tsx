@@ -1,9 +1,6 @@
-import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Box, Flex } from 'styled-system/jsx';
-import { surfaceCard } from 'styled-system/recipes';
+import { Flex } from 'styled-system/jsx';
 import { EditableImage } from '~/components/molecules/editable-image.tsx';
-import type { EditableImageProps } from '~/theme/editable-image-state.ts';
 
 const AVATAR_SVG =
   'data:image/svg+xml,' +
@@ -17,39 +14,10 @@ const ILLUSTRATION_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#268bd2"/><stop offset="100%" stop-color="#6c71c4"/></linearGradient></defs><rect width="320" height="180" fill="url(#b)"/><circle cx="250" cy="52" r="24" fill="#fdf6e3"/><path d="M0 142 L90 74 L172 130 L236 88 L320 148 L320 180 L0 180 Z" fill="#002b36" opacity="0.6"/></svg>'
   );
 
-function Showcase(props: EditableImageProps) {
-  const [lastUrl, setLastUrl] = React.useState(props.defaultSrc ?? '');
-  return (
-    <Box className={surfaceCard({ size: 'md' })}>
-      <EditableImage
-        id={props.id}
-        defaultSrc={props.defaultSrc}
-        resetSrc={props.resetSrc}
-        alt={props.alt}
-        label={props.label}
-        variant={props.variant}
-        shape={props.shape}
-        aspectRatio={props.aspectRatio}
-        size={props.size}
-        fallbackIcon={props.fallbackIcon}
-        loading={props.loading}
-        readOnly={props.readOnly}
-        disabled={props.disabled}
-        locale={props.locale}
-        dataTestId={props.dataTestId}
-        onChange={(url) => setLastUrl(url)}
-      />
-      <Box color="onSurfaceVariant" data-testid="story-image-output">
-        {lastUrl}
-      </Box>
-    </Box>
-  );
-}
-
 const meta = {
   title: 'Molecules/EditableImage',
   component: EditableImage,
-  parameters: { layout: 'padded' },
+  parameters: { layout: 'centered' },
   args: {
     label: 'Profile avatar',
     alt: 'User avatar',
@@ -68,7 +36,6 @@ export const EditableAvatarCookie: Story = {
     id: 'avatar-cookie',
     dataTestId: 'editable-avatar',
   },
-  render: (args) => <Showcase {...args} />,
 };
 
 export const EditableIllustration: Story = {
@@ -82,7 +49,6 @@ export const EditableIllustration: Story = {
     defaultSrc: ILLUSTRATION_SVG,
     dataTestId: 'editable-illustration',
   },
-  render: (args) => <Showcase {...args} />,
 };
 
 export const ReadOnlyMaskedAvatar: Story = {
@@ -94,7 +60,6 @@ export const ReadOnlyMaskedAvatar: Story = {
     readOnly: true,
     dataTestId: 'readonly-avatar',
   },
-  render: (args) => <EditableImage {...args} />,
 };
 
 export const LoadingAndFallbacks: Story = {
