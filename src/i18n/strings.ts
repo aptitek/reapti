@@ -62,6 +62,7 @@ export const A11Y_STRINGS = {
     editableFieldErrFormat: 'Invalid format',
     editableFieldErrTamper:
       'Fixed prefix, separator, or suffix cannot be modified',
+    splitChipLabel: 'Split chip group',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -122,6 +123,7 @@ export const A11Y_STRINGS = {
     editableFieldErrFormat: 'Format invalide',
     editableFieldErrTamper:
       'Le préfixe, séparateur ou suffixe fixe est protégé',
+    splitChipLabel: 'Puce fractionnée',
   },
 } as const;
 

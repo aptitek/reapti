@@ -110,6 +110,18 @@ export type {
 } from './editable-text-field-state';
 export { editableTextFieldState } from './editable-text-field-state';
 export { editableTextFieldHandlers } from './editable-text-field-handlers';
+export type {
+  SplitChipLinkEvent,
+  SplitChipProps,
+  SplitChipSegment,
+  SplitChipSegmentPosition,
+  SplitChipSeparator,
+  SplitChipShape,
+  SplitChipSize,
+  SplitChipTone,
+  SplitChipVariant,
+} from './split-chip-state';
+export { splitChipState } from './split-chip-state';
 export { getThemePaletteHexes, toThemeCssVariables } from './theme-engine';
 export { getThemeDefinition, resolveThemeMode, THEMES } from './theme-engine';
 export { resolveThemeName, solarizedTheme, defineTheme } from './theme-engine';

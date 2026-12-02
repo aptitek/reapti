@@ -278,5 +278,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'editableFieldLabel')).toBe(
       'Champ texte modifiable'
     );
+    expect(resolveA11yString('en', 'splitChipLabel')).toBe('Split chip group');
+    expect(resolveA11yString('fr', 'splitChipLabel')).toBe('Puce fractionnée');
   });
 });

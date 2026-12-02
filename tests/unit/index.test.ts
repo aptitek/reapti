@@ -18,5 +18,6 @@ describe('src/theme barrel index', () => {
     expect(typeof theme.editableTextFieldHandlers.createFieldHandlers).toBe(
       'function'
     );
+    expect(typeof theme.splitChipState.resolveSegmentPosition).toBe('function');
   });
 });

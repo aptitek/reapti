@@ -81,6 +81,9 @@ import {
   SECURITY_ANIMATION_PRESETS,
   solarizedPalette,
   solarizedTheme,
+  SplitChip,
+  SplitChipSegmentItem,
+  splitChipState,
   STANDARD_SEMANTIC_TOKENS,
   stepMeshProgress,
   StrategicSectionBoundary,
@@ -111,6 +114,9 @@ import {
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
     expect(typeof Accordeon).toBe('function');
+    expect(typeof SplitChip).toBe('function');
+    expect(typeof SplitChipSegmentItem).toBe('function');
+    expect(typeof splitChipState.resolveSegmentPosition).toBe('function');
     expect(typeof AnalogClock).toBe('function');
     expect(typeof DigitalClock).toBe('function');
     expect(typeof digitalClockState.resolveState).toBe('function');
