@@ -135,6 +135,10 @@ describe('EditableImageControls Atom', () => {
       />
     );
     expect(collapsedHtml).toContain('data-testid="c-file-input"');
+    expect(collapsedHtml).toContain('<m3e-fab');
+    expect(collapsedHtml).toContain('class="eimg_edit_fab"');
+    expect(collapsedHtml).toContain('aria-label="Edit field"');
+    expect(collapsedHtml).toContain('data-testid="c-edit-btn"');
     expect(collapsedHtml).toContain(
       'data-open="false" aria-hidden="true" data-testid="c-popover"'
     );
@@ -142,5 +146,22 @@ describe('EditableImageControls Atom', () => {
       'id="c-url" type="text" inputMode="url" tabindex="-1"'
     );
     expect(collapsedHtml).not.toContain('data-testid="c-reset-btn"');
+
+    const collapsedFrHtml = renderToStaticMarkup(
+      <EditableImageControls
+        inputId="cf-url"
+        errorId="cf-err"
+        testId="cf"
+        locale="fr"
+        editing={false}
+        urlValue=""
+        canReset={false}
+        errorKey={null}
+        onUrlInput={noop}
+        onPaste={noop}
+        onReset={noop}
+      />
+    );
+    expect(collapsedFrHtml).toContain('aria-label="Modifier le champ"');
   });
 });

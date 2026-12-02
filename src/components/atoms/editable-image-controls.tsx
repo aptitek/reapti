@@ -1,5 +1,6 @@
 import { createElement, type ReactElement } from 'react';
 import { M3eButton } from '@m3e/react/button';
+import { M3eFab } from '@m3e/react/fab';
 import { M3eIcon } from '@m3e/react/icon';
 import { Box } from 'styled-system/jsx';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
@@ -7,6 +8,7 @@ import {
   resolveEditableImageString,
   type EditableImageStringKey,
 } from '../../i18n/editable-image-strings';
+import { resolveA11yString } from '../../i18n/strings';
 import type {
   EditableImageEvent,
   EditableImageKeyEvent,
@@ -33,6 +35,7 @@ export type EditableImageControlsProps = {
   readonly onDragOver?: (e: EditableImageEvent) => void;
   readonly onDragLeave?: () => void;
   readonly onDrop?: (e: EditableImageEvent) => void;
+  readonly onEnterEdit?: () => void;
   readonly onReset?: () => void;
 };
 
@@ -109,12 +112,25 @@ const renderReset = (p: EditableImageControlsProps): ReactElement => (
   </M3eButton>
 );
 
-const renderCorner = (
-  p: EditableImageControlsProps,
-  open: boolean
-): ReactElement => (
+const renderEditFab = (p: EditableImageControlsProps): ReactElement => (
+  <M3eFab
+    size="small"
+    variant="primary-container"
+    className="eimg_edit_fab"
+    aria-label={resolveA11yString(
+      p.locale ?? DEFAULT_LOCALE,
+      'editableFieldEdit'
+    )}
+    data-testid={`${p.testId}-edit-btn`}
+    onClick={p.onEnterEdit}
+  >
+    <M3eIcon name="edit_square" aria-hidden="true" />
+  </M3eFab>
+);
+
+const renderCorner = (p: EditableImageControlsProps, open: boolean) => (
   <Box className="eimg_pencil etf_actions" data-testid={`${p.testId}-pencil`}>
-    {open ? renderReset(p) : p.actionsSlot}
+    {open ? renderReset(p) : renderEditFab(p)}
   </Box>
 );
 

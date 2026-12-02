@@ -71,6 +71,7 @@ describe('EditableImage Molecule', () => {
     expect(html).toContain('data-editing="false"');
     expect(html).toContain('data-testid="cover-file-input"');
     expect(html).toContain('data-testid="cover-pencil"');
+    expect(html).toContain('<m3e-fab');
     expect(html).toContain('data-testid="cover-edit-btn"');
     expect(html).not.toContain('data-testid="cover-reset-btn"');
     expect(html).toContain('data-open="false"');

@@ -13,6 +13,7 @@ export type {
   HoldButtonBorderWidth,
   HoldButtonEvent,
   HoldButtonHost,
+  HoldButtonMode,
   HoldButtonProps,
 } from './hold-button';
 export { HoldButton } from './hold-button';

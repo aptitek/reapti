@@ -49,3 +49,27 @@ export const QuickHoldFrench: Story = {
     locale: 'fr',
   },
 };
+
+export const FloatingActionButtonMode: Story = {
+  args: {
+    mode: 'fab',
+    fabVariant: 'primary-container',
+    size: 'medium',
+    shape: 'rounded',
+    targetShape: '7-sided-cookie',
+    icon: 'edit_square',
+    holdingTime: 800,
+  },
+};
+
+export const ExtendedFabMode: Story = {
+  args: {
+    mode: 'fab',
+    fabVariant: 'secondary-container',
+    size: 'small',
+    lowered: true,
+    extended: true,
+    icon: 'restart_alt',
+    ariaLabel: 'Hold to reset',
+  },
+};

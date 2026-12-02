@@ -86,6 +86,7 @@ const renderCtrl = (p: EditableImageProps, c: Ctx): ReactElement | null =>
       onDragOver={c.h.onDragOver}
       onDragLeave={c.h.onDragLeave}
       onDrop={c.h.onDrop}
+      onEnterEdit={c.h.onEnterEdit}
       onReset={c.h.onReset}
     />
   ) : null;

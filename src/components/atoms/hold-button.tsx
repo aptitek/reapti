@@ -1,8 +1,9 @@
 import { M3eButton } from '@m3e/react/button';
+import { M3eFab, type FabVariant } from '@m3e/react/fab';
 import { M3eIcon } from '@m3e/react/icon';
 import '@m3e/react/shape';
 import type { ShapeName } from '@m3e/react/shape';
-import type { ReactElement, ReactNode } from 'react';
+import { createElement, type ReactElement, type ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
 import { resolveA11yString } from '../../i18n/strings';
 import {
@@ -10,8 +11,9 @@ import {
   type HoldButtonBorderWidth,
   type HoldButtonEvent,
   type HoldButtonHost,
-  resolveHoldBorderPx,
-  syncHoldButtonShadowBase,
+  type HoldButtonMode,
+  createHoldBindings,
+  resolveHoldFabSize,
 } from '../../theme/hold-button-shadow';
 
 export type {
@@ -19,11 +21,16 @@ export type {
   HoldButtonBorderWidth,
   HoldButtonEvent,
   HoldButtonHost,
+  HoldButtonMode,
 };
 
 export type HoldButtonProps = {
   readonly id?: string;
+  readonly mode?: HoldButtonMode;
   readonly variant?: 'elevated' | 'filled' | 'tonal' | 'outlined' | 'text';
+  readonly fabVariant?: FabVariant;
+  readonly lowered?: boolean;
+  readonly extended?: boolean;
   readonly size?: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large';
   readonly shape?: ShapeName | 'rounded';
   readonly targetShape?: ShapeName | 'rounded';
@@ -42,118 +49,67 @@ export type HoldButtonProps = {
   readonly onBriefPress?: () => void;
 };
 
-type MaybeHost = HoldButtonHost | null | undefined;
-type HoldFn = ((host: MaybeHost) => void) & ((event: HoldButtonEvent) => void);
-type HoldElement = ReactElement<Record<string, HoldFn>>;
-
-const TIMERS = new WeakMap<HoldButtonHost, ReturnType<typeof setTimeout>>();
-const shapeOf = (shape?: string, fallback = 'rounded') => shape ?? fallback;
-const holdMs = (props: HoldButtonProps) => props.holdingTime ?? 1000;
-const retractMs = (props: HoldButtonProps) => props.retractDuration ?? 350;
-const borderColorOf = (props: HoldButtonProps) =>
-  props.borderColor ?? 'var(--theme-secondary)';
-const baseOf = (host: HoldButtonHost) =>
-  host.shadowRoot?.querySelector('.base');
-const isHoldKey = (event: HoldButtonEvent) =>
-  !event.repeat && (event.key === 'Enter' || event.key === ' ');
-const resolveAriaLabel = (props: HoldButtonProps) =>
-  props.ariaLabel || resolveA11yString(props.locale, 'holdButtonLabel');
-
-function initHoldButton(
-  host: HoldButtonHost | null,
-  props: HoldButtonProps
-): void {
-  if (!host) return;
-  host.style.setProperty('--hold-duration', `${holdMs(props)}ms`);
-  host.style.setProperty('--hold-retract-duration', `${retractMs(props)}ms`);
-  host.style.setProperty(
-    '--hold-border-width',
-    `${resolveHoldBorderPx(props.borderWidth)}px`
-  );
-  host.style.setProperty('--hold-border-color', borderColorOf(props));
-  syncHoldButtonShadowBase(baseOf(host));
-  void host.updateComplete.then(() => syncHoldButtonShadowBase(baseOf(host)));
-}
-
-function completeHold(host: HoldButtonHost, props: HoldButtonProps): void {
-  host.setAttribute('data-holding', 'false');
-  host.setAttribute('data-completed', 'true');
-  props.onHoldComplete?.();
-}
-
-function startHold(host: MaybeHost, props: HoldButtonProps): void {
-  if (!host || props.disabled) return;
-  clearTimeout(TIMERS.get(host));
-  host.setAttribute('data-shape', shapeOf(props.targetShape, props.shape));
-  host.setAttribute('data-holding', 'true');
-  host.setAttribute('data-completed', 'false');
-  const timer = setTimeout(() => completeHold(host, props), holdMs(props));
-  TIMERS.set(host, timer);
-}
-
-function cancelHold(host: MaybeHost, props: HoldButtonProps): MaybeHost {
-  if (host?.getAttribute('data-holding') !== 'true') return null;
-  clearTimeout(TIMERS.get(host));
-  host.setAttribute('data-holding', 'false');
-  host.setAttribute('data-shape', shapeOf(props.shape));
-  return host;
-}
-
-function releaseHold(host: MaybeHost, props: HoldButtonProps): void {
-  const active = cancelHold(host, props);
-  if (!active) return;
-  active.setAttribute('data-shaking', 'true');
-  setTimeout(() => active.setAttribute('data-shaking', 'false'), 400);
-  props.onBriefPress?.();
-}
-
-function handleHoldKey(
-  props: HoldButtonProps,
-  event: HoldButtonEvent,
-  action: typeof startHold
-): void {
-  if (!isHoldKey(event)) return;
-  event.preventDefault?.();
-  action(event.currentTarget, props);
-}
-
+const resolveAria = (p: HoldButtonProps) =>
+  p.ariaLabel || resolveA11yString(p.locale, 'holdButtonLabel');
 const toIcon = (icon: ReactNode) =>
   typeof icon === 'string' ? <M3eIcon name={icon} /> : icon;
-
 const renderSlot = (icon: ReactNode, slotName: string) =>
   icon ? (
     <Box slot={slotName} data-testid={`hold-button-${slotName}`}>
       {toIcon(icon)}
     </Box>
   ) : null;
+const renderFabLabel = (p: HoldButtonProps) =>
+  p.extended ? <Box slot="label">{p.children || resolveAria(p)}</Box> : null;
+const renderFabIcon = (p: HoldButtonProps) => toIcon(p.icon ?? 'touch_app');
 
-const handlePointerDown = (event: HoldButtonEvent, props: HoldButtonProps) =>
-  void (!event.button && startHold(event.currentTarget, props));
+const buildCommonProps = (p: HoldButtonProps, mode: HoldButtonMode) => {
+  const b = createHoldBindings(p);
+  return {
+    ref: b.bindHost,
+    id: p.id,
+    disabled: Boolean(p.disabled),
+    className: 'hold_button',
+    'aria-label': resolveAria(p),
+    'data-mode': mode,
+    'data-shape': p.shape ?? 'rounded',
+    'data-holding': 'false',
+    'data-disabled': String(Boolean(p.disabled)),
+    'data-testid': p.dataTestId ?? 'me3-hold-button',
+    onPointerDown: b.onPointerDown,
+    onPointerUp: b.onPointerUp,
+    onPointerLeave: b.onPointerLeave,
+    onPointerCancel: b.onPointerCancel,
+    onKeyDown: b.onKeyDown,
+    onKeyUp: b.onKeyUp,
+  };
+};
 
-export function HoldButton(props: HoldButtonProps): HoldElement {
-  return (
-    <M3eButton
-      ref={(el) => initHoldButton(el, props)}
-      id={props.id}
-      variant={props.variant}
-      size={props.size}
-      disabled={Boolean(props.disabled)}
-      className="hold_button"
-      aria-label={resolveAriaLabel(props)}
-      data-shape={shapeOf(props.shape)}
-      data-holding="false"
-      data-disabled={String(Boolean(props.disabled))}
-      data-testid={props.dataTestId ?? 'me3-hold-button'}
-      onPointerDown={(e) => handlePointerDown(e, props)}
-      onPointerUp={(e) => releaseHold(e.currentTarget, props)}
-      onPointerLeave={(e) => cancelHold(e.currentTarget, props)}
-      onPointerCancel={(e) => cancelHold(e.currentTarget, props)}
-      onKeyDown={(e) => handleHoldKey(props, e, startHold)}
-      onKeyUp={(e) => handleHoldKey(props, e, releaseHold)}
-    >
-      {renderSlot(props.icon, 'icon')}
-      {props.children || resolveAriaLabel(props)}
-      {renderSlot(props.trailingIcon, 'trailing-icon')}
-    </M3eButton>
+const renderFab = (props: HoldButtonProps): ReactElement =>
+  createElement(
+    M3eFab,
+    {
+      ...buildCommonProps(props, 'fab'),
+      variant: props.fabVariant ?? 'primary-container',
+      size: resolveHoldFabSize(props.size),
+      lowered: Boolean(props.lowered),
+      extended: Boolean(props.extended),
+    },
+    renderFabIcon(props),
+    renderFabLabel(props)
+  );
+
+export function HoldButton(props: HoldButtonProps): ReactElement {
+  if (props.mode === 'fab') return renderFab(props);
+  return createElement(
+    M3eButton,
+    {
+      ...buildCommonProps(props, 'button'),
+      variant: props.variant,
+      size: props.size,
+    },
+    renderSlot(props.icon, 'icon'),
+    props.children || resolveAria(props),
+    renderSlot(props.trailingIcon, 'trailing-icon')
   );
 }

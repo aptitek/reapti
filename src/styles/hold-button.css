@@ -47,6 +47,82 @@
   --_hold-bg: var(--hold-surface-color, var(--theme-surface));
 }
 
+/* Floating Action Button (FAB) Mode — MD3 Elevation, Squircle Radii & Theme Bridges */
+.hold_button[data-mode='fab'] {
+  --_hold-fab-radius: var(--radius-lg);
+  --_hold-bg: var(--theme-primary-container);
+  --m3e-primary-container-fab-container-color: var(--theme-primary-container);
+  --m3e-primary-container-fab-icon-color: var(--theme-on-primary-container);
+  --m3e-primary-container-fab-label-text-color: var(
+    --theme-on-primary-container
+  );
+  --m3e-primary-fab-container-color: var(--theme-primary);
+  --m3e-primary-fab-icon-color: var(--theme-on-primary);
+  --m3e-primary-fab-label-text-color: var(--theme-on-primary);
+  --m3e-secondary-fab-container-color: var(--theme-secondary);
+  --m3e-secondary-fab-icon-color: var(--theme-on-secondary);
+  --m3e-secondary-fab-label-text-color: var(--theme-on-secondary);
+  --m3e-secondary-container-fab-container-color: var(
+    --theme-secondary-container
+  );
+  --m3e-secondary-container-fab-icon-color: var(--theme-on-secondary-container);
+  --m3e-secondary-container-fab-label-text-color: var(
+    --theme-on-secondary-container
+  );
+  --m3e-tertiary-fab-container-color: var(--theme-tertiary);
+  --m3e-tertiary-fab-icon-color: var(--theme-on-tertiary);
+  --m3e-tertiary-fab-label-text-color: var(--theme-on-tertiary);
+  --m3e-tertiary-container-fab-container-color: var(--theme-tertiary-container);
+  --m3e-tertiary-container-fab-icon-color: var(--theme-on-tertiary-container);
+  --m3e-tertiary-container-fab-label-text-color: var(
+    --theme-on-tertiary-container
+  );
+  --m3e-surface-fab-container-color: var(--theme-surface-container-high);
+  --m3e-surface-fab-icon-color: var(--theme-primary);
+  --m3e-surface-fab-label-text-color: var(--theme-primary);
+  filter: drop-shadow(
+    0 3px 6px color-mix(in srgb, var(--theme-shadow) 26%, transparent)
+  );
+}
+
+.hold_button[data-mode='fab'][size='small'] {
+  --_hold-fab-radius: var(--radius-md);
+}
+
+.hold_button[data-mode='fab'][size='large'] {
+  --_hold-fab-radius: var(--radius-xl);
+}
+
+.hold_button[data-mode='fab'][lowered] {
+  filter: drop-shadow(
+    0 1px 3px color-mix(in srgb, var(--theme-shadow) 20%, transparent)
+  );
+}
+
+.hold_button[data-mode='fab'][variant='primary'] {
+  --_hold-bg: var(--theme-primary);
+}
+
+.hold_button[data-mode='fab'][variant='secondary'] {
+  --_hold-bg: var(--theme-secondary);
+}
+
+.hold_button[data-mode='fab'][variant='secondary-container'] {
+  --_hold-bg: var(--theme-secondary-container);
+}
+
+.hold_button[data-mode='fab'][variant='tertiary'] {
+  --_hold-bg: var(--theme-tertiary);
+}
+
+.hold_button[data-mode='fab'][variant='tertiary-container'] {
+  --_hold-bg: var(--theme-tertiary-container);
+}
+
+.hold_button[data-mode='fab'][variant='surface'] {
+  --_hold-bg: var(--theme-surface-container-high);
+}
+
 .hold_button[data-shaking='true'] {
   animation: hold-button-shake 400ms var(--motion-ease);
 }

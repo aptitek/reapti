@@ -1,9 +1,15 @@
+import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   HoldButton,
   type HoldButtonBase,
   type HoldButtonHost,
 } from '../../src/components/atoms/hold-button.tsx';
+import { resolveHoldFabSize } from '../../src/theme/hold-button-shadow.ts';
+
+const bindShadowRef = (el: ReactElement, host: HoldButtonHost | null): void => {
+  (el.props as { ref?: (h: HoldButtonHost | null) => void }).ref?.(host);
+};
 
 function createMockBase(initialUpgraded = false): {
   readonly element: HoldButtonBase;
@@ -76,11 +82,11 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
 
   it('applies radial cone CSS custom properties and extracts M3eShape polygon clip-paths into `.base` and `.wrapper`', async () => {
     const defaultEl = HoldButton({});
-    defaultEl.props.ref?.(null);
+    bindShadowRef(defaultEl, null);
 
     const mockBase = createMockBase(false);
     const mockHost = createShadowHost(mockBase.element);
-    defaultEl.props.ref?.(mockHost.host);
+    bindShadowRef(defaultEl, mockHost.host);
     await mockHost.host.updateComplete;
 
     expect(mockHost.getVars()).toEqual({
@@ -105,6 +111,15 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
     expect(mockBase.getInsertedHtml()).toContain(
       ':host(:not([data-shape="rounded"])) .base{border-radius:0!important}'
     );
+    expect(mockBase.getInsertedHtml()).toContain(
+      ':host([data-mode="fab"][data-shape="rounded"]) .base{border-radius:var(--_hold-fab-radius,var(--radius-lg))!important}'
+    );
+    expect(resolveHoldFabSize()).toBe('medium');
+    expect(resolveHoldFabSize('extra-small')).toBe('small');
+    expect(resolveHoldFabSize('small')).toBe('small');
+    expect(resolveHoldFabSize('medium')).toBe('medium');
+    expect(resolveHoldFabSize('large')).toBe('large');
+    expect(resolveHoldFabSize('extra-large')).toBe('large');
 
     vi.stubGlobal('customElements', {
       get: (tag: string) =>
@@ -129,7 +144,7 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
       borderWidth: 'heavy',
       borderColor: 'var(--theme-error)',
     });
-    customEl.props.ref?.(shapeHost.host);
+    bindShadowRef(customEl, shapeHost.host);
     await shapeHost.host.updateComplete;
 
     expect(shapeHost.getVars()).toEqual({
@@ -144,7 +159,7 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
 
     const alreadyUpgradedBase = createMockBase(true);
     const upgradedHost = createShadowHost(alreadyUpgradedBase.element);
-    customEl.props.ref?.(upgradedHost.host);
+    bindShadowRef(customEl, upgradedHost.host);
     await upgradedHost.host.updateComplete;
     expect(alreadyUpgradedBase.getInsertCount()).toBe(0);
 
@@ -162,7 +177,7 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
       getAttribute: () => null,
       setAttribute: () => undefined,
     };
-    defaultEl.props.ref?.(deferredHost);
+    bindShadowRef(defaultEl, deferredHost);
     expect(deferredBase.getInsertCount()).toBe(0);
     await deferredHost.updateComplete;
     expect(deferredBase.getInsertCount()).toBe(1);
@@ -171,7 +186,7 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
     vi.stubGlobal('customElements', undefined);
     const noCeBase = createMockBase(false);
     const noCeHost = createShadowHost(noCeBase.element);
-    defaultEl.props.ref?.(noCeHost.host);
+    bindShadowRef(defaultEl, noCeHost.host);
     expect(noCeBase.isUpgraded()).toBe(true);
     expect(noCeBase.getInsertCount()).toBe(1);
     expect(noCeBase.getInsertedHtml()).not.toContain(

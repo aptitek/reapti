@@ -58,8 +58,11 @@ export { galaxyRuntime, galaxyWebgl } from './galaxy-runtime';
 export type { GalaxyRendererOptions, GalaxyPointerState } from './galaxy-webgl';
 export type { WebGlShaderContext, GalaxyRenderer } from './galaxy-webgl';
 export type { RgbVec3 } from './galaxy-webgl';
-export { syncHoldButtonShadowBase } from './hold-button-shadow';
-export { resolveHoldBorderPx } from './hold-button-shadow';
+export {
+  createHoldBindings,
+  syncHoldButtonShadowBase,
+} from './hold-button-shadow';
+export { resolveHoldBorderPx, resolveHoldFabSize } from './hold-button-shadow';
 export { mapRuntime, mapState, mapStyle } from './map-runtime';
 export { resolveMapPinCustomAria, resolveMapPinColor } from './map-pin-spatial';
 export { formatMapPinAlignment, hasMapPinCoordinates } from './map-pin-spatial';

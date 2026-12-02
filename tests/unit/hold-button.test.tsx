@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { M3eIcon } from '@m3e/react/icon';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -6,6 +7,33 @@ import {
   type HoldButtonBorderWidth,
   type HoldButtonHost,
 } from '../../src/components/atoms/hold-button.tsx';
+
+interface HoldElementProps {
+  readonly ref?: (host: HoldButtonHost | null) => void;
+  readonly variant?: string;
+  readonly size?: string;
+  readonly lowered?: boolean;
+  readonly extended?: boolean;
+  readonly children?: readonly ReactElement[];
+  readonly onPointerDown?: (ev: {
+    button?: number;
+    currentTarget?: HoldButtonHost;
+  }) => void;
+  readonly onPointerUp?: (ev: { currentTarget?: HoldButtonHost }) => void;
+  readonly onPointerLeave?: (ev: { currentTarget?: HoldButtonHost }) => void;
+  readonly onPointerCancel?: (ev: { currentTarget?: HoldButtonHost }) => void;
+  readonly onKeyDown?: (ev: {
+    key: string;
+    currentTarget?: HoldButtonHost;
+  }) => void;
+  readonly onKeyUp?: (ev: {
+    key: string;
+    currentTarget?: HoldButtonHost;
+  }) => void;
+}
+
+const getProps = (el: ReactElement): HoldElementProps =>
+  el.props as HoldElementProps;
 
 function createMockHoldHost(): {
   readonly host: HoldButtonHost;
@@ -39,7 +67,7 @@ function createMockHoldHost(): {
 function readBorderWidthVar(borderWidth?: HoldButtonBorderWidth): string {
   const el = HoldButton({ borderWidth });
   const mock = createMockHoldHost();
-  el.props.ref?.(mock.host);
+  getProps(el).ref?.(mock.host);
   return mock.getVars()['--hold-border-width'];
 }
 
@@ -60,6 +88,7 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
     const defaultHtml = renderToStaticMarkup(<HoldButton />);
     expect(defaultHtml).toContain('m3e-button');
     expect(defaultHtml).toContain('class="hold_button"');
+    expect(defaultHtml).toContain('data-mode="button"');
     expect(defaultHtml).toContain('data-shape="rounded"');
     expect(defaultHtml).toContain('data-holding="false"');
     expect(defaultHtml).toContain('data-disabled="false"');
@@ -77,14 +106,16 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
       'data-shape="sunny"'
     );
 
-    const morphEl = HoldButton({
-      shape: '4-sided-cookie',
-      targetShape: '4-leaf-clover',
-    });
+    const morphProps = getProps(
+      HoldButton({
+        shape: '4-sided-cookie',
+        targetShape: '4-leaf-clover',
+      })
+    );
     const morphMock = createMockHoldHost();
-    morphEl.props.onPointerDown?.({ button: 0, currentTarget: morphMock.host });
+    morphProps.onPointerDown?.({ button: 0, currentTarget: morphMock.host });
     expect(morphMock.getAttr('data-shape')).toBe('4-leaf-clover');
-    morphEl.props.onPointerUp?.({ currentTarget: morphMock.host });
+    morphProps.onPointerUp?.({ currentTarget: morphMock.host });
     expect(morphMock.getAttr('data-shape')).toBe('4-sided-cookie');
 
     const customFrHtml = renderToStaticMarkup(
@@ -128,5 +159,96 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
     expect(customNodeHtml).toContain('<span>Custom Child Text</span>');
     expect(customNodeHtml).toContain('data-custom="start-lock"');
     expect(customNodeHtml).toContain('data-custom="end-done"');
+  });
+
+  it('supports FloatingActionButton (fab) mode with M3eFab styling, sizes, variants, extended label, and hold behavior', () => {
+    const fabHtml = renderToStaticMarkup(
+      <HoldButton
+        id="fab-hold"
+        mode="fab"
+        fabVariant="secondary"
+        size="extra-small"
+        lowered
+        shape="7-sided-cookie"
+        icon="edit_square"
+        ariaLabel="Hold FAB"
+        dataTestId="fab-hold-tid"
+      />
+    );
+    expect(fabHtml).toContain('<m3e-fab');
+    expect(fabHtml).toContain('id="fab-hold"');
+    expect(fabHtml).toContain('class="hold_button"');
+    expect(fabHtml).toContain('data-mode="fab"');
+    expect(fabHtml).toContain('data-shape="7-sided-cookie"');
+    expect(fabHtml).toContain('data-holding="false"');
+    expect(fabHtml).toContain('data-disabled="false"');
+    expect(fabHtml).toContain('data-testid="fab-hold-tid"');
+    expect(fabHtml).toContain('aria-label="Hold FAB"');
+    expect(fabHtml).toContain('<m3e-icon');
+    expect(fabHtml).not.toContain('slot="label"');
+
+    const extendedFabHtml = renderToStaticMarkup(
+      <HoldButton mode="fab" size="extra-large" extended disabled locale="fr" />
+    );
+    expect(extendedFabHtml).toContain('<m3e-fab');
+    expect(extendedFabHtml).toContain('data-mode="fab"');
+    expect(extendedFabHtml).toContain('data-disabled="true"');
+    expect(extendedFabHtml).toContain('data-testid="me3-hold-button"');
+    expect(extendedFabHtml).toContain('slot="label"');
+    expect(extendedFabHtml).toContain(
+      '>Maintenir pour valider cette opération<'
+    );
+
+    const fabProps = getProps(
+      HoldButton({
+        mode: 'fab',
+        shape: 'rounded',
+        targetShape: 'sunny',
+        extended: true,
+        children: 'Reset now',
+      })
+    );
+    expect(fabProps.variant).toBe('primary-container');
+    expect(fabProps.size).toBe('medium');
+    expect(fabProps.lowered).toBe(false);
+    expect(fabProps.extended).toBe(true);
+    expect(
+      (fabProps.children?.[0]?.props as { readonly name?: string }).name
+    ).toBe('touch_app');
+
+    const customIconFab = getProps(
+      HoldButton({ mode: 'fab', icon: 'edit_square' })
+    );
+    expect(
+      (customIconFab.children?.[0]?.props as { readonly name?: string }).name
+    ).toBe('edit_square');
+  });
+
+  it('handles pointer and keyboard hold interactions in fab mode', () => {
+    const props = getProps(
+      HoldButton({
+        mode: 'fab',
+        shape: 'rounded',
+        targetShape: 'sunny',
+      })
+    );
+    const mock = createMockHoldHost();
+    const call = <T,>(fn: ((ev: T) => void) | undefined, arg: T) => fn?.(arg);
+    call(props.ref, mock.host);
+    call(props.onPointerDown, { button: 0, currentTarget: mock.host });
+    expect(mock.getAttr('data-shape')).toBe('sunny');
+    expect(mock.getAttr('data-holding')).toBe('true');
+    call(props.onPointerLeave, { currentTarget: mock.host });
+    expect(mock.getAttr('data-holding')).toBe('false');
+    call(props.onPointerDown, { button: 0, currentTarget: mock.host });
+    call(props.onPointerCancel, { currentTarget: mock.host });
+    expect(mock.getAttr('data-holding')).toBe('false');
+    call(props.onKeyDown, { key: 'Enter', currentTarget: mock.host });
+    expect(mock.getAttr('data-holding')).toBe('true');
+    call(props.onKeyUp, { key: 'Enter', currentTarget: mock.host });
+    expect(mock.getAttr('data-holding')).toBe('false');
+    call(props.onPointerDown, { button: 0, currentTarget: mock.host });
+    call(props.onPointerUp, { currentTarget: mock.host });
+    expect(mock.getAttr('data-shape')).toBe('rounded');
   });
 });

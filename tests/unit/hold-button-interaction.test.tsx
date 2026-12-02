@@ -1,8 +1,30 @@
+import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HoldButton,
   type HoldButtonHost,
 } from '../../src/components/atoms/hold-button.tsx';
+
+type HoldPointerEv = {
+  button?: number;
+  currentTarget?: HoldButtonHost;
+};
+type HoldKeyEv = {
+  key: string;
+  repeat?: boolean;
+  currentTarget?: HoldButtonHost;
+  preventDefault?: () => void;
+};
+interface HoldHandlers {
+  readonly onPointerDown?: (ev: HoldPointerEv) => void;
+  readonly onPointerUp?: (ev: HoldPointerEv) => void;
+  readonly onPointerLeave?: (ev: HoldPointerEv) => void;
+  readonly onPointerCancel?: (ev: HoldPointerEv) => void;
+  readonly onKeyDown?: (ev: HoldKeyEv) => void;
+  readonly onKeyUp?: (ev: HoldKeyEv) => void;
+}
+const getHandlers = (el: ReactElement): HoldHandlers =>
+  el.props as HoldHandlers;
 
 function createInteractiveHost(): {
   readonly host: HoldButtonHost;
@@ -41,29 +63,31 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     let completedCount = 0;
     let briefCount = 0;
 
-    const el = HoldButton({
-      holdingTime: 800,
-      shape: '4-sided-cookie',
-      targetShape: 'sunny',
-      onHoldComplete: () => {
-        completedCount += 1;
-      },
-      onBriefPress: () => {
-        briefCount += 1;
-      },
-    });
+    const handlers = getHandlers(
+      HoldButton({
+        holdingTime: 800,
+        shape: '4-sided-cookie',
+        targetShape: 'sunny',
+        onHoldComplete: () => {
+          completedCount += 1;
+        },
+        onBriefPress: () => {
+          briefCount += 1;
+        },
+      })
+    );
     const mock = createInteractiveHost();
 
-    el.props.onPointerDown?.({ button: 2, currentTarget: mock.host });
+    handlers.onPointerDown?.({ button: 2, currentTarget: mock.host });
     expect(mock.getAttr('data-holding')).toBe('false');
 
-    el.props.onPointerDown?.({ button: 0, currentTarget: mock.host });
+    handlers.onPointerDown?.({ button: 0, currentTarget: mock.host });
     expect(mock.getAttr('data-shape')).toBe('sunny');
     expect(mock.getAttr('data-holding')).toBe('true');
     expect(mock.getAttr('data-completed')).toBe('false');
 
     vi.advanceTimersByTime(400);
-    el.props.onPointerDown?.({ currentTarget: mock.host });
+    handlers.onPointerDown?.({ currentTarget: mock.host });
     vi.advanceTimersByTime(799);
     expect(completedCount).toBe(0);
     expect(mock.getAttr('data-holding')).toBe('true');
@@ -74,18 +98,19 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     expect(mock.getAttr('data-completed')).toBe('true');
     expect(mock.getAttr('data-shape')).toBe('sunny');
 
-    el.props.onPointerUp?.({ currentTarget: mock.host });
+    handlers.onPointerUp?.({ currentTarget: mock.host });
     expect(briefCount).toBe(0);
     expect(mock.getAttr('data-shaking')).toBe('false');
 
     // Starting a new hold after completion resets data-completed to 'false'
-    el.props.onPointerDown?.({ button: 0, currentTarget: mock.host });
+    handlers.onPointerDown?.({ button: 0, currentTarget: mock.host });
     expect(mock.getAttr('data-completed')).toBe('false');
 
     // Completing a hold without onHoldComplete callback succeeds cleanly
-    const noCbEl = HoldButton({ holdingTime: 200 });
+    const noCbHandlers = getHandlers(HoldButton({ holdingTime: 200 }));
     const noCbHost = createInteractiveHost();
-    noCbEl.props.onPointerDown?.({ button: 0, currentTarget: noCbHost.host });
+    noCbHandlers.onPointerDown?.({ button: 0, currentTarget: noCbHost.host });
+    expect(noCbHost.getAttr('data-shape')).toBe('rounded');
     vi.advanceTimersByTime(200);
     expect(noCbHost.getAttr('data-completed')).toBe('true');
   });
@@ -93,17 +118,19 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
   function createHoldHarness(holdingTime = 500) {
     let completedCount = 0;
     let briefCount = 0;
-    const el = HoldButton({
-      holdingTime,
-      onHoldComplete: () => {
-        completedCount += 1;
-      },
-      onBriefPress: () => {
-        briefCount += 1;
-      },
-    });
+    const handlers = getHandlers(
+      HoldButton({
+        holdingTime,
+        onHoldComplete: () => {
+          completedCount += 1;
+        },
+        onBriefPress: () => {
+          briefCount += 1;
+        },
+      })
+    );
     return {
-      el,
+      handlers,
       mock: createInteractiveHost(),
       getCompleted: () => completedCount,
       getBrief: () => briefCount,
@@ -111,11 +138,11 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
   }
 
   it('retracts border, triggers 400ms shake, and fires onBriefPress when released early', () => {
-    const { el, mock, getCompleted, getBrief } = createHoldHarness(1000);
+    const { handlers, mock, getCompleted, getBrief } = createHoldHarness(1000);
 
-    el.props.onPointerDown?.({ currentTarget: mock.host });
+    handlers.onPointerDown?.({ currentTarget: mock.host });
     vi.advanceTimersByTime(300);
-    el.props.onPointerUp?.({ currentTarget: mock.host });
+    handlers.onPointerUp?.({ currentTarget: mock.host });
 
     expect(mock.getAttr('data-holding')).toBe('false');
     expect(mock.getAttr('data-completed')).toBe('false');
@@ -130,10 +157,10 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
   });
 
   it('cancels hold without shaking on pointerLeave/pointerCancel and ignores interactions when disabled', () => {
-    const { el, mock, getCompleted, getBrief } = createHoldHarness(500);
+    const { handlers, mock, getCompleted, getBrief } = createHoldHarness(500);
 
-    for (const cancel of [el.props.onPointerLeave, el.props.onPointerCancel]) {
-      el.props.onPointerDown?.({ currentTarget: mock.host });
+    for (const cancel of [handlers.onPointerLeave, handlers.onPointerCancel]) {
+      handlers.onPointerDown?.({ currentTarget: mock.host });
       expect(mock.getAttr('data-holding')).toBe('true');
       cancel?.({ currentTarget: mock.host });
       expect(mock.getAttr('data-holding')).toBe('false');
@@ -143,26 +170,26 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
       expect(getBrief()).toBe(0);
     }
 
-    el.props.onPointerDown?.({});
-    el.props.onPointerUp?.({});
-    const disabledEl = HoldButton({ disabled: true });
-    disabledEl.props.onPointerDown?.({ currentTarget: mock.host });
+    handlers.onPointerDown?.({});
+    handlers.onPointerUp?.({});
+    const disabledHandlers = getHandlers(HoldButton({ disabled: true }));
+    disabledHandlers.onPointerDown?.({ currentTarget: mock.host });
     expect(mock.getAttr('data-holding')).toBe('false');
   });
 
   it('supports Enter and Space keyboard hold activation while ignoring key repeat and other keys', () => {
-    const { el, mock, getCompleted, getBrief } = createHoldHarness(500);
+    const { handlers, mock, getCompleted, getBrief } = createHoldHarness(500);
     let prevented = 0;
     const preventDefault = () => {
       prevented += 1;
     };
 
-    el.props.onKeyDown?.({
+    handlers.onKeyDown?.({
       key: 'Tab',
       currentTarget: mock.host,
       preventDefault,
     });
-    el.props.onKeyUp?.({
+    handlers.onKeyUp?.({
       key: 'Tab',
       currentTarget: mock.host,
       preventDefault,
@@ -170,7 +197,7 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     expect(prevented).toBe(0);
     expect(mock.getAttr('data-holding')).toBe('false');
 
-    el.props.onKeyDown?.({
+    handlers.onKeyDown?.({
       key: 'Enter',
       currentTarget: mock.host,
       preventDefault,
@@ -178,7 +205,7 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     expect(prevented).toBe(1);
     expect(mock.getAttr('data-holding')).toBe('true');
 
-    el.props.onKeyDown?.({
+    handlers.onKeyDown?.({
       key: 'Enter',
       repeat: true,
       currentTarget: mock.host,
@@ -186,7 +213,7 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     });
     expect(prevented).toBe(1);
 
-    el.props.onKeyUp?.({
+    handlers.onKeyUp?.({
       key: 'Enter',
       currentTarget: mock.host,
       preventDefault,
@@ -195,7 +222,7 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     expect(getBrief()).toBe(1);
     expect(mock.getAttr('data-holding')).toBe('false');
 
-    el.props.onKeyDown?.({
+    handlers.onKeyDown?.({
       key: ' ',
       currentTarget: mock.host,
       preventDefault,
@@ -203,7 +230,7 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
     expect(prevented).toBe(3);
     vi.advanceTimersByTime(500);
     expect(getCompleted()).toBe(1);
-    el.props.onKeyUp?.({
+    handlers.onKeyUp?.({
       key: ' ',
       currentTarget: mock.host,
       preventDefault,
@@ -213,9 +240,9 @@ describe('HoldButton Atom (Pointer & Keyboard Hold Lifecycle)', () => {
   });
 
   it('handles keyboard events cleanly when preventDefault is omitted', () => {
-    const el = HoldButton({ holdingTime: 500 });
+    const handlers = getHandlers(HoldButton({ holdingTime: 500 }));
     const mock = createInteractiveHost();
-    el.props.onKeyDown?.({ key: 'Enter', currentTarget: mock.host });
+    handlers.onKeyDown?.({ key: 'Enter', currentTarget: mock.host });
     expect(mock.getAttr('data-holding')).toBe('true');
   });
 });

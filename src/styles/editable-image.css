@@ -176,15 +176,16 @@
   --m3e-loading-indicator-active-indicator-size: clamp(28px, 30cqmin, 52px);
 }
 
-/* EditableFieldActions Pencil & Outlined Reset anchored at bottom-right */
+/* Floating Action Button (Edit) & Outlined Reset anchored at bottom-right */
 .eimg_pencil {
   position: absolute;
   inset-block-end: var(--spacing-xs);
   inset-inline-end: var(--spacing-xs);
-  padding: var(--spacing-xs);
-  border-radius: var(--radius-full);
-  background-color: var(--theme-surface-container-lowest);
-  box-shadow: var(--elevation-2);
+}
+
+.eimg_edit_fab {
+  --m3e-primary-container-fab-container-color: var(--theme-primary-container);
+  --m3e-primary-container-fab-icon-color: var(--theme-on-primary-container);
 }
 
 .eimg_frame:hover .eimg_pencil .etf_edit_btn,
@@ -285,8 +286,11 @@
   --m3e-button-container-shape: var(--radius-full);
   --m3e-button-outlined-outline-color: var(--theme-outline-variant);
   --m3e-button-outlined-label-text-color: var(--theme-on-surface);
-  --m3e-button-container-height: 36px;
-  min-inline-size: 36px;
+  --m3e-button-container-height: 40px;
+  min-inline-size: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--theme-surface-container-lowest);
+  box-shadow: var(--elevation-2);
 }
 
 .eimg_controls:hover .eimg_reset_btn,

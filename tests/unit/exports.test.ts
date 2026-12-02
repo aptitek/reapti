@@ -26,6 +26,7 @@ import {
   applyTheme,
   COMMUTE_ANIMATION_PRESETS,
   computeMeshMatrices,
+  createHoldBindings,
   createPaperFoldMeshRenderer,
   createPaperFoldPlaneGeometry,
   debugNeonPalette,
@@ -79,6 +80,7 @@ import {
   resolveA11yString,
   resolveEffectivePaperFoldMode,
   resolveErrorInfo,
+  resolveHoldFabSize,
   resolveLocale,
   resolveMeshThemePalette,
   resolveThemeMode,
@@ -166,6 +168,8 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof FlipCard).toBe('function');
     expect(typeof flipCardMotion.calculateOpticalState).toBe('function');
     expect(typeof HoldButton).toBe('function');
+    expect(typeof createHoldBindings).toBe('function');
+    expect(typeof resolveHoldFabSize).toBe('function');
     expect(typeof HoloDecorator).toBe('function');
     expect(typeof MapPin).toBe('function');
     expect(typeof Switch).toBe('function');

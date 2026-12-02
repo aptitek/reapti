@@ -88,6 +88,8 @@ test.describe('EditableImage Visual, MD3 Shapes, Interactions & WCAG 2.2 AA E2E'
       await expect(popover).toHaveAttribute('data-open', 'false');
       await expect(popover).toBeHidden();
       await expect(editBtn).toBeVisible();
+      const editTag = await editBtn.evaluate((el) => el.tagName.toLowerCase());
+      expect(editTag).toBe('m3e-fab');
       await expect(resetBtn).toHaveCount(0);
 
       // Popover has MD3 spring open/close transition configured
