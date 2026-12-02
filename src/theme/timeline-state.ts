@@ -23,11 +23,15 @@ export type TimelineProps = {
   readonly scrollMode?: TimelineScrollMode;
   readonly labelPlacement?: TimelineLabelPlacement;
   readonly initialIndex?: number;
+  readonly loading?: boolean;
+  readonly hasMore?: boolean;
+  readonly skeletonCount?: number;
   readonly locale?: string;
   readonly ariaLabel?: string;
   readonly className?: string;
   readonly dataTestId?: string;
   readonly onActiveChange?: (index: number, entry: TimelineEntry) => void;
+  readonly onLoadMore?: () => void;
 };
 
 const clampIndex = (index: number, count: number): number =>
@@ -99,6 +103,20 @@ const resolveConfig = (p: TimelineProps) => {
   };
 };
 
+const clampSkelCount = (raw?: number): number =>
+  domUtils.clamp(Math.floor(raw ?? 3), 1, 12);
+
+const resolveSkeletonIds = (p: TimelineProps): readonly string[] => {
+  if (!p.loading && p.entries.length > 0) return [];
+  return Array.from(
+    { length: clampSkelCount(p.skeletonCount) },
+    (_, idx) => `tl-sk-${idx}`
+  );
+};
+
+const canLoadMore = (p: TimelineProps): boolean =>
+  Boolean(p.hasMore && !p.loading && p.onLoadMore);
+
 export { domUtils };
 export const timelineState = {
   clampIndex,
@@ -109,4 +127,6 @@ export const timelineState = {
   lockMs,
   isLocked,
   resolveConfig,
+  resolveSkeletonIds,
+  canLoadMore,
 };

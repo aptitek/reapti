@@ -80,6 +80,16 @@ export type { ScheduleCalendarProps, ScheduleEvent } from './schedule-drag';
 export { scheduleMath, scheduleDrag } from './schedule-drag';
 export type { TimelineProps, TimelineEntry } from './timeline-state';
 export { timelineState, domUtils } from './timeline-state';
+export type {
+  ItemGridConfig,
+  ItemGridElevation,
+  ItemGridEntry,
+  ItemGridOrientation,
+  ItemGridProps,
+  ItemGridShellCtx,
+  ItemGridSpacing,
+} from './item-grid-state';
+export { itemGridState } from './item-grid-state';
 export { getThemePaletteHexes, toThemeCssVariables } from './theme-engine';
 export { getThemeDefinition, resolveThemeMode, THEMES } from './theme-engine';
 export { resolveThemeName, solarizedTheme, defineTheme } from './theme-engine';

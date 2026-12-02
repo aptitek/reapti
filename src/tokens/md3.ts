@@ -102,6 +102,9 @@ export const md3Tokens = {
     medium4: { value: '400ms' },
     long1: { value: '450ms' },
     long2: { value: '500ms' },
+    springFast: { value: '250ms' },
+    springDefault: { value: '420ms' },
+    springSlow: { value: '560ms' },
   },
   easings: {
     standard: { value: 'cubic-bezier(0.2, 0, 0, 1)' },
@@ -109,6 +112,11 @@ export const md3Tokens = {
     standardDecelerate: { value: 'cubic-bezier(0, 0, 0, 1)' },
     emphasizedAccelerate: { value: 'cubic-bezier(0.3, 0, 0.8, 0.15)' },
     emphasizedDecelerate: { value: 'cubic-bezier(0.05, 0.7, 0.1, 1)' },
+    expressiveFastSpatial: { value: 'cubic-bezier(0.42, 1.67, 0.21, 0.9)' },
+    expressiveDefaultSpatial: { value: 'cubic-bezier(0.38, 1.21, 0.22, 1)' },
+    expressiveSlowSpatial: { value: 'cubic-bezier(0.39, 1.29, 0.35, 0.98)' },
+    expressiveFastEffects: { value: 'cubic-bezier(0.31, 0.94, 0.34, 1)' },
+    expressiveDefaultEffects: { value: 'cubic-bezier(0.34, 0.8, 0.34, 1)' },
   },
 } as const;
 

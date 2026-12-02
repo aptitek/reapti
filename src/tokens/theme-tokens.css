@@ -61,11 +61,28 @@
   --radius-xl: 28px;
   --radius-full: 9999px;
 
-  /* Motion (Synchronized with md3Tokens.durations & md3Tokens.easings) */
+  /* Motion (Synchronized with md3Tokens.durations & md3Tokens.easings + M3E Expressive) */
   --motion-fast: 150ms;
   --motion-normal: 250ms;
   --motion-slow: 500ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-spring-fast: 250ms;
+  --motion-spring-default: 420ms;
+  --motion-spring-slow: 560ms;
+  --motion-expressive-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --motion-expressive-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --motion-expressive-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --motion-expressive-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
+  --motion-expressive-default-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
+
+  /* Elevation (Synchronized with md3SemanticTokens.shadows) */
+  --elevation-0: none;
+  --elevation-1: 0px 1px 3px 0px
+    color-mix(in srgb, var(--theme-shadow) 20%, transparent);
+  --elevation-2: 0px 3px 8px 2px
+    color-mix(in srgb, var(--theme-shadow) 24%, transparent);
+  --elevation-3: 0px 6px 14px 3px
+    color-mix(in srgb, var(--theme-shadow) 28%, transparent);
 
   /* Spacing (Synchronized with md3Tokens.spacing 8dp scale) */
   --spacing-xs: 4px;

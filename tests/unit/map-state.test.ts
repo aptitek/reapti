@@ -98,6 +98,9 @@ describe('map-state pure state and style resolution', () => {
     expect(bgColorOf(mapState.resolveStyleSpec(lightGl))).toBe(
       solarizedTheme.modes.light.surface
     );
+    expect(mapState.resolveState({ loading: true, lazy: true }).zoom).toBe(
+      15.2
+    );
     vi.unstubAllGlobals();
   });
 });

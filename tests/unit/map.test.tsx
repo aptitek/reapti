@@ -21,6 +21,7 @@ describe('Map3D Molecule', () => {
       'aria-label="Campus Paris-Saclay — Interactive 3D vector map"'
     );
     expect(html).toContain('data-testid="map-canvas-host"');
+    expect(html).not.toContain('map_lyon_bg');
     expect(html).toContain('data-testid="map-pin-anchor"');
     expect(html).toContain('Campus Paris-Saclay');
     expect(html).toContain('data-testid="map-controls"');
@@ -51,6 +52,7 @@ describe('Map3D Molecule', () => {
       />
     );
     expect(fbHtml).toContain('data-testid="map-fallback"');
+    expect(fbHtml).toContain('map_lyon_bg');
     expect(fbHtml).not.toContain('data-testid="map-controls"');
     expect(fbHtml).toContain('48.8584, 2.2945');
     expect(fbHtml).toContain('Tour Eiffel');
@@ -93,11 +95,7 @@ describe('Map3D Molecule', () => {
               onToggle?: (f: boolean) => void;
               children: {
                 props: {
-                  children: [
-                    unknown,
-                    { props: { ref?: (n: null) => void } },
-                    unknown,
-                  ];
+                  children: [{ props: { ref?: (n: null) => void } }, unknown];
                 };
               };
             };
@@ -116,7 +114,7 @@ describe('Map3D Molecule', () => {
     const mountSpy = vi.spyOn(mapRuntime, 'mountHost');
     const actionSpy = vi.spyOn(mapRuntime, 'runAction');
     acc.props.onToggle?.(false);
-    acc.props.children.props.children[1].props.ref?.(null);
+    acc.props.children.props.children[0].props.ref?.(null);
     controls.props.children[0]?.props.onClick?.({ currentTarget: null });
     expect(mountSpy).toHaveBeenCalledWith(null, expect.any(Object), {
       onFoldChange: expect.any(Function),
@@ -151,5 +149,24 @@ describe('Map3D Molecule', () => {
       }
     ).children;
     noCbAcc.props.onToggle?.(true);
+  });
+
+  it('renders expressive map skeleton while loading or lazy-observing viewport', () => {
+    const loadingHtml = renderToStaticMarkup(<Map3D loading />);
+    expect(loadingHtml).toContain('aria-busy="true"');
+    expect(loadingHtml).toContain('data-testid="map-skeleton"');
+    expect(loadingHtml).toContain('data-variant="map"');
+    expect(loadingHtml).not.toContain('data-testid="map-controls"');
+
+    const onLazyLoad = vi.fn();
+    const lazyEl = Map3D({ lazy: true, onLazyLoad });
+    const [stage] = (
+      lazyEl.props as {
+        readonly children: [{ props: { ref?: (n: unknown) => void } }];
+      }
+    ).children;
+    expect(typeof stage.props.ref).toBe('function');
+    stage.props.ref?.(null);
+    expect(onLazyLoad).not.toHaveBeenCalled();
   });
 });

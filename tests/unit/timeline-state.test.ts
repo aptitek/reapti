@@ -85,4 +85,49 @@ describe('timeline-state pure helpers', () => {
     expect(timelineState.resolveScrolledIndex(null, 2)).toBe(2);
     expect(timelineState.resolveScrolledIndex({}, -1)).toBe(-1);
   });
+
+  it('resolves timeline skeleton ids and lazy load-more guards', () => {
+    expect(timelineState.resolveSkeletonIds({ entries: [] })).toEqual([
+      'tl-sk-0',
+      'tl-sk-1',
+      'tl-sk-2',
+    ]);
+    expect(
+      timelineState.resolveSkeletonIds({
+        entries: [{ id: 'a' }],
+        loading: true,
+        skeletonCount: 2,
+      })
+    ).toEqual(['tl-sk-0', 'tl-sk-1']);
+    expect(
+      timelineState.resolveSkeletonIds({
+        entries: [{ id: 'a' }],
+        loading: false,
+      })
+    ).toEqual([]);
+
+    const load = () => undefined;
+    expect(
+      timelineState.canLoadMore({
+        entries: [{ id: 'a' }],
+        hasMore: true,
+        onLoadMore: load,
+      })
+    ).toBe(true);
+    expect(
+      timelineState.canLoadMore({
+        entries: [{ id: 'a' }],
+        hasMore: true,
+        loading: true,
+        onLoadMore: load,
+      })
+    ).toBe(false);
+    expect(
+      timelineState.canLoadMore({
+        entries: [{ id: 'a' }],
+        hasMore: false,
+        onLoadMore: load,
+      })
+    ).toBe(false);
+  });
 });

@@ -2,6 +2,8 @@ import React, { type ReactElement, type UIEvent } from 'react';
 import { M3eButton } from '@m3e/react/button';
 import { M3eIcon } from '@m3e/react/icon';
 import { Box } from 'styled-system/jsx';
+import { LazySentinel } from '../atoms/lazy-sentinel';
+import { LoadingSkeleton } from '../atoms/loading-skeleton';
 import { TimelineItem, type TimelineItemProps } from '../atoms/timeline-item';
 
 export { TimelineItem, type TimelineItemProps };
@@ -26,18 +28,10 @@ type ShellCtx = {
   readonly unlock?: () => void;
 };
 
-const PREV: NavSpec = {
-  dir: -1,
-  k: 'timelinePrev',
-  ic: 'chevron_left',
-  tid: 'timeline-prev',
-};
-const NEXT: NavSpec = {
-  dir: 1,
-  k: 'timelineNext',
-  ic: 'chevron_right',
-  tid: 'timeline-next',
-};
+const NAV: readonly NavSpec[] = [
+  { dir: -1, k: 'timelinePrev', ic: 'chevron_left', tid: 'timeline-prev' },
+  { dir: 1, k: 'timelineNext', ic: 'chevron_right', tid: 'timeline-next' },
+];
 
 const lbl = (p: TimelineProps, k: A11yStringKey): string =>
   resolveA11yString(p.locale ?? DEFAULT_LOCALE, k);
@@ -67,34 +61,54 @@ const renderControls = (p: TimelineProps, ctx: ShellCtx) => {
   if (ctx.orientation !== 'horizontal' || !ctx.step) return null;
   return (
     <Box className="tl_ctrl">
-      {navBtn(p, ctx, PREV)}
+      {navBtn(p, ctx, NAV[0])}
       <Box className="tl_cnt">{countLabel(ctx.active, p.entries.length)}</Box>
-      {navBtn(p, ctx, NEXT)}
+      {navBtn(p, ctx, NAV[1])}
     </Box>
   );
 };
 
-const renderTrack = (p: TimelineProps, ctx: ShellCtx) => (
-  <Box
-    className="tl_track"
-    role="list"
-    onScroll={ctx.onScroll}
-    onWheel={ctx.unlock}
-    onTouchStart={ctx.unlock}
-  >
-    {p.entries.map((entry, idx) => (
-      <TimelineItem
-        key={entry.id}
-        entry={entry}
-        index={idx}
-        active={idx === ctx.active}
-        between={ctx.between}
-        orientation={ctx.orientation}
-        onSelect={ctx.select}
-      />
+const renderTail = (p: TimelineProps, skels: readonly string[]) => (
+  <>
+    {skels.map((id) => (
+      <LoadingSkeleton key={id} variant="timeline" />
     ))}
-  </Box>
+    {timelineState.canLoadMore(p) ? (
+      <LazySentinel
+        onLoadMore={() => p.onLoadMore?.()}
+        locale={p.locale}
+        dataTestId="timeline-load-more"
+      />
+    ) : null}
+  </>
 );
+
+const renderTrack = (p: TimelineProps, ctx: ShellCtx) => {
+  const skels = timelineState.resolveSkeletonIds(p);
+  return (
+    <Box
+      className="tl_track"
+      role="list"
+      aria-busy={skels.length > 0}
+      onScroll={ctx.onScroll}
+      onWheel={ctx.unlock}
+      onTouchStart={ctx.unlock}
+    >
+      {p.entries.map((e, i) => (
+        <TimelineItem
+          key={e.id}
+          entry={e}
+          index={i}
+          active={i === ctx.active}
+          between={ctx.between}
+          orientation={ctx.orientation}
+          onSelect={ctx.select}
+        />
+      ))}
+      {renderTail(p, skels)}
+    </Box>
+  );
+};
 
 const renderShell = (p: TimelineProps, ctx: ShellCtx) => (
   <Box

@@ -8,5 +8,6 @@ describe('src/theme barrel index', () => {
     expect(typeof theme.timelineState.clampIndex).toBe('function');
     expect(typeof theme.scheduleDrag.snapDelta).toBe('function');
     expect(typeof theme.analogClockPeriod.periodHandlePos).toBe('function');
+    expect(typeof theme.itemGridState.resolveConfig).toBe('function');
   });
 });

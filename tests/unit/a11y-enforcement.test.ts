@@ -266,5 +266,11 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'timelineLabel')).toBe(
       A11Y_STRINGS.fr.timelineLabel
     );
+    expect(resolveA11yString('en', 'itemGridLabel')).toBe(
+      'Scrollable item grid'
+    );
+    expect(resolveA11yString('fr', 'itemGridLabel')).toBe(
+      'Grille d’éléments défilable'
+    );
   });
 });

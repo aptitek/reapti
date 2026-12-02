@@ -183,3 +183,15 @@ export const VerticalBetweenYearsFrench: Story = {
     initialIndex: 1,
   },
 };
+
+export const LazyLoadingSkeleton: Story = {
+  args: {
+    entries: MILESTONE_ENTRIES.slice(0, 2),
+    orientation: 'horizontal',
+    scrollMode: 'free',
+    labelPlacement: 'on-node',
+    loading: true,
+    hasMore: true,
+    skeletonCount: 2,
+  },
+};

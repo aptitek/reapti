@@ -4,9 +4,11 @@ import type { ReactElement, ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
 import { resolveA11yString, type A11yStringKey } from '../../i18n/strings';
+import { itemGridState } from '../../theme/item-grid-state';
 import { mapRuntime } from '../../theme/map-runtime';
 import { mapState, type MapProps } from '../../theme/map-state';
 import { Accordeon } from '../atoms/accordeon';
+import { LoadingSkeleton } from '../atoms/loading-skeleton';
 import { MapPin } from '../atoms/map-pin';
 
 export type { MapProps };
@@ -63,7 +65,6 @@ const renderFallback = (st: Resolved, p: MapProps): ReactElement => (
 
 const renderCanvas = (st: Resolved, p: MapProps): ReactElement => (
   <Box className="map_stage" data-testid="map-stage">
-    <Box className="map_lyon_bg" aria-hidden="true" />
     <Box
       className="map_canvas_host"
       data-testid="map-canvas-host"
@@ -121,11 +122,30 @@ const renderCoords = (st: Resolved) =>
     </Box>
   ) : null;
 
+const lazyRef = (p: MapProps) =>
+  p.lazy
+    ? (el: HTMLElement | null) =>
+        itemGridState.observeSentinel(el, () => p.onLazyLoad?.(), 160)
+    : undefined;
+
+const renderLazySkeleton = (p: MapProps) => (
+  <Box className="map_stage" ref={lazyRef(p)}>
+    <LoadingSkeleton variant="map" dataTestId="map-skeleton" />
+  </Box>
+);
+
+const isMapBusy = (p: MapProps): boolean => Boolean(p.loading || p.lazy);
+const rootTid = (p: MapProps): string => p.dataTestId ?? 'map-3d';
+
+const renderMapPrimary = (st: Resolved, p: MapProps, busy: boolean) => {
+  if (busy) return renderLazySkeleton(p);
+  const view = st.disableWebGL ? renderFallback(st, p) : renderCanvas(st, p);
+  return wrapFoldable(st, p, view);
+};
+
 export function Map3D(props: MapProps): ReactElement {
   const st = mapState.resolveState(props);
-  const body = st.disableWebGL
-    ? renderFallback(st, props)
-    : renderCanvas(st, props);
+  const busy = isMapBusy(props);
   return (
     <Box
       id={props.id}
@@ -133,13 +153,14 @@ export function Map3D(props: MapProps): ReactElement {
       className={rootClass(props.className)}
       role="region"
       aria-label={rootAria(props)}
+      aria-busy={busy}
       data-folded={String(st.startsFolded)}
       data-3d={String(st.enable3dBuildings)}
-      data-testid={props.dataTestId ?? 'map-3d'}
+      data-testid={rootTid(props)}
     >
-      {wrapFoldable(st, props, body)}
-      {renderCoords(st)}
-      {renderControls(st, props)}
+      {renderMapPrimary(st, props, busy)}
+      {busy ? null : renderCoords(st)}
+      {busy ? null : renderControls(st, props)}
     </Box>
   );
 }

@@ -43,6 +43,13 @@ export const A11Y_STRINGS = {
     timelineLabel: 'Interactive timeline',
     timelinePrev: 'Previous timeline entry',
     timelineNext: 'Next timeline entry',
+    itemGridLabel: 'Scrollable item grid',
+    itemGridExpand: 'Expand item grid',
+    itemGridCollapse: 'Collapse item grid',
+    itemGridLoading: 'Loading items',
+    itemGridLoadMore: 'Load more items',
+    itemGridSwitchHorizontal: 'Switch to horizontal scroll',
+    itemGridSwitchVertical: 'Switch to vertical scroll',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -84,6 +91,13 @@ export const A11Y_STRINGS = {
     timelineLabel: 'Frise chronologique interactive',
     timelinePrev: 'Entrée chronologique précédente',
     timelineNext: 'Entrée chronologique suivante',
+    itemGridLabel: 'Grille d’éléments défilable',
+    itemGridExpand: 'Déplier la grille d’éléments',
+    itemGridCollapse: 'Replier la grille d’éléments',
+    itemGridLoading: 'Chargement des éléments',
+    itemGridLoadMore: 'Charger plus d’éléments',
+    itemGridSwitchHorizontal: 'Passer au défilement horizontal',
+    itemGridSwitchVertical: 'Passer au défilement vertical',
   },
 } as const;
 

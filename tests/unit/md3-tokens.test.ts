@@ -54,7 +54,11 @@ describe('MD3 Design Tokens, Orthogonal Multi-Theme Engine & Exhaustive Theme En
     expect(md3Tokens.spacing['4'].value).toBe('16px');
     expect(md3Tokens.durations.short3.value).toBe('150ms');
     expect(md3Tokens.durations.medium1.value).toBe('250ms');
+    expect(md3Tokens.durations.springDefault.value).toBe('420ms');
     expect(md3Tokens.easings.standard.value).toContain('cubic-bezier');
+    expect(md3Tokens.easings.expressiveDefaultSpatial.value).toContain(
+      'cubic-bezier'
+    );
     expect(md3Breakpoints.md).toBe('840px');
 
     expect(themeCss).toContain('--radius-sm: 8px;');

@@ -343,4 +343,48 @@ describe('Timeline Molecule', () => {
     expect(noCbRun.setActive).toHaveBeenCalledWith(1);
     scrollSpy.mockRestore();
   });
+
+  it('renders timeline skeletons and lazy load-more sentinel callback', () => {
+    const onLoadMore = vi.fn();
+    const loadingHtml = renderToStaticMarkup(
+      <Timeline entries={ENTRIES} loading skeletonCount={2} />
+    );
+    expect(loadingHtml).toContain('aria-busy="true"');
+    expect(loadingHtml.match(/data-testid="loading-skeleton"/g)).toHaveLength(
+      2
+    );
+
+    const moreHtml = renderToStaticMarkup(
+      <Timeline entries={ENTRIES} hasMore onLoadMore={onLoadMore} />
+    );
+    expect(moreHtml).toContain('data-testid="timeline-load-more"');
+
+    let captured: ReactNode = null;
+    function CaptureMore(props: TimelineProps) {
+      captured = Timeline(props);
+      return captured;
+    }
+    renderToStaticMarkup(
+      <CaptureMore entries={ENTRIES} hasMore onLoadMore={onLoadMore} />
+    );
+    const findLoadMore = (node: ReactNode): (() => void) | null => {
+      if (!node || typeof node !== 'object') return null;
+      if (Array.isArray(node)) {
+        for (const c of node) {
+          const hit = findLoadMore(c);
+          if (hit) return hit;
+        }
+        return null;
+      }
+      if (
+        !isValidElement<{ onLoadMore?: () => void; children?: ReactNode }>(node)
+      )
+        return null;
+      if (typeof node.props.onLoadMore === 'function')
+        return node.props.onLoadMore;
+      return findLoadMore(node.props.children);
+    };
+    findLoadMore(captured)?.();
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
 });

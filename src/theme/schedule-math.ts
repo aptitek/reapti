@@ -17,23 +17,22 @@ export type ScheduleEvent = {
 
 type CalDate = ReturnType<typeof calendarMath.normalizeDate>;
 
-export type ScheduleCalendarProps = {
-  readonly id?: string;
-  readonly events?: readonly ScheduleEvent[];
-  readonly initialDate?: CalDate;
-  readonly initialView?: ScheduleView;
-  readonly startHour?: number;
-  readonly endHour?: number;
-  readonly readonly?: boolean;
-  readonly locale?: string;
-  readonly ariaLabel?: string;
-  readonly className?: string;
-  readonly dataTestId?: string;
-  readonly onEventClick?: (event: ScheduleEvent) => void;
-  readonly onEventChange?: (event: ScheduleEvent) => void;
-  readonly onSlotClick?: (isoDateTime: string) => void;
-};
-
+export type ScheduleCalendarProps = Partial<
+  Readonly<
+    Record<'id' | 'locale' | 'ariaLabel' | 'className' | 'dataTestId', string>
+  >
+> &
+  Partial<Readonly<Record<'readonly' | 'loading' | 'hasMore', boolean>>> & {
+    readonly events?: readonly ScheduleEvent[];
+    readonly initialDate?: CalDate;
+    readonly initialView?: ScheduleView;
+    readonly startHour?: number;
+    readonly endHour?: number;
+    readonly onEventClick?: (event: ScheduleEvent) => void;
+    readonly onEventChange?: (event: ScheduleEvent) => void;
+    readonly onSlotClick?: (isoDateTime: string) => void;
+    readonly onLoadMore?: () => void;
+  };
 type ParsedIso = {
   readonly dateKey: string;
   readonly date: CalDate;

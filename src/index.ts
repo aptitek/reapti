@@ -40,10 +40,30 @@ export { ErrorBoundaryView } from './components/organisms/error-boundary';
 export { resolveErrorInfo } from './components/organisms/error-boundary';
 export type { ErrorInfo } from './components/organisms/error-boundary';
 export { ScheduleCard } from './components/atoms/schedule-card';
+export {
+  ScheduleAgenda,
+  type ScheduleAgendaProps,
+} from './components/molecules/schedule-agenda';
 export { ScheduleViews } from './components/molecules/schedule-views';
 export { ScheduleCalendar } from './components/organisms/schedule-calendar';
 export type { TimelineItemProps } from './components/molecules/timeline';
 export { TimelineItem, Timeline } from './components/molecules/timeline';
+export type {
+  ItemGridHeaderProps,
+  LazySentinelProps,
+  LoadingSkeletonProps,
+  LoadingSkeletonVariant,
+} from './components/molecules/item-grid';
+export {
+  ItemGridHeader,
+  LazySentinel,
+  LoadingSkeleton,
+  ItemGrid,
+} from './components/molecules/item-grid';
+export {
+  LazyPanel,
+  type LazyPanelProps,
+} from './components/molecules/lazy-panel';
 export { isSupportedLocale, SUPPORTED_LOCALES } from './i18n/locales';
 export { DEFAULT_LOCALE, resolveLocale, type Locale } from './i18n/locales';
 export { type A11yDictionary, type A11yStringKey, i18n } from './i18n/strings';
@@ -110,3 +130,13 @@ export { hasMapPinRadar, solarizedTheme, timelineState } from './theme';
 export { calendarMath, easeOutCubic, webglProgram, mapRuntime } from './theme';
 export { switchShadow, scheduleMath, scheduleDrag, applyTheme } from './theme';
 export { debugTheme, analogClockPeriod, type PeriodHandlePos } from './theme';
+export type {
+  ItemGridConfig,
+  ItemGridElevation,
+  ItemGridEntry,
+  ItemGridOrientation,
+  ItemGridProps,
+  ItemGridShellCtx,
+  ItemGridSpacing,
+} from './theme';
+export { itemGridState } from './theme';

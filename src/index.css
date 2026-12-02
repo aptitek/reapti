@@ -16,6 +16,8 @@
 @import './styles/map.css';
 @import './styles/schedule-calendar.css';
 @import './styles/timeline.css';
+@import './styles/loading-skeleton.css';
+@import './styles/item-grid.css';
 @import './styles/map-pin.css';
 @import './styles/switch.css';
 @import './styles/vertical-app-bar.css';

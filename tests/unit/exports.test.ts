@@ -87,6 +87,13 @@ import {
   THEMES,
   TIME_ANIMATION_PRESETS,
   Timeline,
+  ItemGrid,
+  ItemGridHeader,
+  LazyPanel,
+  LazySentinel,
+  LoadingSkeleton,
+  ScheduleAgenda,
+  itemGridState,
   analogClockPeriod,
   timelineState,
   toThemeCssVariables,
@@ -150,6 +157,13 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof scheduleDrag.startDrag).toBe('function');
     expect(typeof scheduleMath.layoutDayEvents).toBe('function');
     expect(typeof Timeline).toBe('function');
+    expect(typeof ItemGrid).toBe('function');
+    expect(typeof ItemGridHeader).toBe('function');
+    expect(typeof LoadingSkeleton).toBe('function');
+    expect(typeof LazySentinel).toBe('function');
+    expect(typeof LazyPanel).toBe('function');
+    expect(typeof ScheduleAgenda).toBe('function');
+    expect(typeof itemGridState.resolveConfig).toBe('function');
     expect(typeof analogClockPeriod.periodHandlePos).toBe('function');
     expect(typeof timelineState.clampIndex).toBe('function');
     expect(typeof verticalAppBarShadow.mount).toBe('function');

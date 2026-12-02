@@ -79,3 +79,7 @@ export const AgendaListView: Story = {
 export const EmptyAgenda: Story = {
   args: { initialView: 'agenda', events: [] },
 };
+
+export const LoadingSkeletonState: Story = {
+  args: { initialView: 'week', loading: true },
+};

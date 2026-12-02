@@ -78,6 +78,17 @@ export const NoWebGLFallback: Story = {
   },
 };
 
+export const LoadingSkeletonState: Story = {
+  args: {
+    latitude: 48.7118,
+    longitude: 2.1698,
+    pinLabel: 'Campus Paris-Saclay',
+    loading: true,
+    width: 460,
+    height: 280,
+  },
+};
+
 export const ThemesAndStatesShowcase: Story = {
   render: () => (
     <Flex className={mapShowcaseRecipe()}>
@@ -97,6 +108,7 @@ export const ThemesAndStatesShowcase: Story = {
         pinLabel="Pavillon Poincaré"
         ariaLabel="Pavillon Poincaré map"
         initialFolded={true}
+        disableWebGL={true}
         showControls={true}
         width={420}
         height={270}

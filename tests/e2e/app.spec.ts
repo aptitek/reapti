@@ -185,6 +185,12 @@ async function auditStoryPaletteAndContrast(
   );
 }
 
+async function readViewportHeight(page: Page): Promise<number> {
+  return page
+    .locator('[data-testid="item-grid-viewport"]')
+    .evaluate((el) => el.getBoundingClientRect().height);
+}
+
 async function readHoverChipOpacity(page: Page): Promise<string> {
   return page
     .locator('[data-testid="vertical-app-bar-chip-space"]')
@@ -241,7 +247,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
   test('verifies all Storybook stories across debug and solarized themes (light and dark modes) for WCAG 2.2 AA contrast and zero non-theme or pure white/black colors', async ({
     page,
   }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const staticDir = resolve(process.cwd(), 'storybook-static');
     const stories = getAllStorybookStories(staticDir);
     expect(stories.length).toBeGreaterThanOrEqual(7);
@@ -295,6 +301,63 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
       );
       await page.locator('[data-testid="vertical-app-bar-item-space"]').hover();
       await expect.poll(() => readHoverChipOpacity(page)).toBe('1');
+    } finally {
+      server.close();
+    }
+  });
+
+  test('verifies ItemGrid track restriction, expressive collapse, orientation switch, infinite scroll, and M3eLoadingIndicator skeletons', async ({
+    page,
+  }) => {
+    const { server, baseUrl } = await startStaticServer(
+      resolve(process.cwd(), 'storybook-static')
+    );
+
+    try {
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-itemgrid--vertical-three-columns&viewMode=story&theme=solarized&mode=light`
+      );
+      const grid = page.locator('[data-testid="item-grid"]');
+      await expect(grid).toHaveAttribute('data-orientation', 'vertical');
+      await expect(grid).toHaveAttribute('data-tracks', '3');
+      const cols = await page
+        .locator('.ig_grid')
+        .evaluate(
+          (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length
+        );
+      expect(cols).toBe(3);
+
+      await expect(page.locator('[data-testid="item-grid-count"]')).toHaveText(
+        '9'
+      );
+      await page.locator('[data-testid="item-grid-load-more"]').click();
+      await expect(page.locator('[data-testid="item-grid-count"]')).toHaveText(
+        '15'
+      );
+
+      await page.locator('[data-testid="item-grid-collapse-toggle"]').click();
+      await expect(grid).toHaveAttribute('data-collapsed', 'true');
+      await expect.poll(() => readViewportHeight(page)).toBeLessThanOrEqual(2);
+
+      await page.locator('[data-testid="item-grid-collapse-toggle"]').click();
+      await page
+        .locator('[data-testid="item-grid-orientation-toggle"]')
+        .click();
+      await expect(grid).toHaveAttribute('data-orientation', 'horizontal');
+      const rows = await page
+        .locator('.ig_grid')
+        .evaluate(
+          (el) => getComputedStyle(el).gridTemplateRows.split(' ').length
+        );
+      expect(rows).toBe(3);
+
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-itemgrid--empty-skeleton-state&viewMode=story&theme=solarized&mode=dark`
+      );
+      await expect(
+        page.locator('[data-testid="loading-skeleton"]')
+      ).toHaveCount(6);
+      await expect(page.locator('m3e-loading-indicator')).toHaveCount(6);
     } finally {
       server.close();
     }

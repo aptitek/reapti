@@ -10,7 +10,8 @@ import {
   type ScheduleCalendarProps,
   type ScheduleEvent,
 } from '../../theme/schedule-math';
-import { ScheduleCard } from '../atoms/schedule-card';
+import { LazyPanel } from '../molecules/lazy-panel';
+import { ScheduleAgenda } from '../molecules/schedule-agenda';
 import { ScheduleViews } from '../molecules/schedule-views';
 
 type Cfg = ReturnType<typeof scheduleMath.resolveConfig>;
@@ -81,31 +82,15 @@ const renderViews = (ctx: NavCtx) => (
   </Box>
 );
 
-const renderAgenda = (p: ScheduleCalendarProps, ctx: NavCtx) => {
-  const groups = scheduleMath.groupAgenda(ctx.events, ctx.lang);
-  if (groups.length === 0)
-    return <Box className="schedule_empty">{label(p, 'scheduleEmpty')}</Box>;
-  return (
-    <Box className="schedule_agenda" data-testid="schedule-agenda">
-      {groups.map((g) => (
-        <Box key={g.dateKey} className="schedule_agenda_day">
-          <Box className="schedule_agenda_heading">{g.heading}</Box>
-          {g.items.map((it) => (
-            <ScheduleCard
-              key={it.event.id}
-              agenda={it}
-              onEventClick={p.onEventClick}
-            />
-          ))}
-        </Box>
-      ))}
-    </Box>
-  );
-};
-
-const renderPanel = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => {
-  if (ctx.view === 'agenda') return renderAgenda(p, ctx);
-  return (
+const renderViewBody = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) =>
+  ctx.view === 'agenda' ? (
+    <ScheduleAgenda
+      events={ctx.events}
+      lang={ctx.lang}
+      locale={p.locale}
+      onEventClick={p.onEventClick}
+    />
+  ) : (
     <ScheduleViews
       date={ctx.date}
       view={ctx.view}
@@ -118,7 +103,6 @@ const renderPanel = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => {
       onSlotClick={p.onSlotClick}
     />
   );
-};
 
 const renderShell = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => (
   <Box
@@ -133,7 +117,17 @@ const renderShell = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => (
       {renderNav(p, ctx, cfg.initDate)}
       {renderViews(ctx)}
     </Box>
-    {renderPanel(p, ctx, cfg)}
+    <LazyPanel
+      variant="schedule"
+      loading={p.loading}
+      hasMore={p.hasMore}
+      onLoadMore={p.onLoadMore}
+      locale={p.locale}
+      skeletonTestId="schedule-skeleton"
+      loadMoreTestId="schedule-load-more"
+    >
+      {renderViewBody(p, ctx, cfg)}
+    </LazyPanel>
   </Box>
 );
 
@@ -146,14 +140,9 @@ export function ScheduleCalendar(props: ScheduleCalendarProps): ReactElement {
     setEvents(events.map((ev) => (ev.id === next.id ? next : ev)));
     props.onEventChange?.(next);
   };
-  const ctx = {
-    date,
-    view,
-    lang: cfg.lang,
-    events,
-    setDate,
-    setView,
-    onChange,
-  };
-  return renderShell(props, ctx, cfg);
+  return renderShell(
+    props,
+    { date, view, lang: cfg.lang, events, setDate, setView, onChange },
+    cfg
+  );
 }

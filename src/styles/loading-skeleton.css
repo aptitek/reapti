@@ -1,0 +1,257 @@
+/* Material Design 3 Expressive Loading Skeleton (with M3E LoadingIndicator) */
+
+.m3e_skel {
+  --skel-wave-duration: 1.45s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-inline-size: 0;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  background-color: var(--theme-surface-container);
+  border: var(--border-hairline) solid var(--theme-outline-variant);
+  overflow: hidden;
+  isolation: isolate;
+  animation: m3e-skel-enter var(--motion-spring-default)
+    var(--motion-expressive-default-spatial) both;
+}
+
+.m3e_skel[data-elevation='0'] {
+  box-shadow: var(--elevation-0);
+}
+
+.m3e_skel[data-elevation='1'] {
+  box-shadow: var(--elevation-1);
+}
+
+.m3e_skel[data-elevation='2'] {
+  box-shadow: var(--elevation-2);
+}
+
+.m3e_skel[data-elevation='3'] {
+  box-shadow: var(--elevation-3);
+}
+
+/* Native M3E LoadingIndicator theme bridge (primary-colored & container-scaled) */
+.m3e_skel_indicator {
+  --m3e-loading-indicator-active-indicator-color: var(--theme-primary);
+  --m3e-loading-indicator-contained-container-color: var(--theme-primary);
+  --m3e-loading-indicator-contained-active-indicator-color: var(
+    --theme-on-primary
+  );
+  --m3e-loading-indicator-container-size: clamp(48px, 58cqmin, 84px);
+  --m3e-loading-indicator-active-indicator-size: clamp(36px, 42cqmin, 62px);
+}
+
+/* Shimmering Bone Primitive */
+.m3e_skel_bone {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--theme-surface-container-highest);
+}
+
+.m3e_skel_bone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    110deg,
+    transparent 15%,
+    color-mix(in srgb, var(--theme-primary) 18%, transparent) 44%,
+    color-mix(in srgb, var(--theme-surface-bright) 62%, transparent) 52%,
+    transparent 82%
+  );
+  animation: m3e-shimmer-wave var(--skel-wave-duration)
+    var(--motion-expressive-default-effects) infinite;
+}
+
+/* Card Variant */
+.m3e_skel_media {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 96px;
+  border-radius: var(--radius-md);
+}
+
+.m3e_skel_stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.m3e_skel_title {
+  inline-size: 68%;
+  block-size: 14px;
+  border-radius: var(--radius-full);
+}
+
+.m3e_skel_line {
+  inline-size: 92%;
+  block-size: 10px;
+  border-radius: var(--radius-full);
+}
+
+.m3e_skel_line::after {
+  animation-delay: 140ms;
+}
+
+.m3e_skel_pill {
+  inline-size: 42%;
+  block-size: 20px;
+  margin-block-start: var(--spacing-xs);
+  border-radius: var(--radius-full);
+}
+
+.m3e_skel_pill::after {
+  animation-delay: 260ms;
+}
+
+/* Timeline Variant (inherits .tl_item / .tl_stack / .tl_axis / .tl_lbl layout) */
+.m3e_skel[data-variant='timeline'] {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.m3e_skel_tl_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-block-size: 74px;
+  justify-content: center;
+  border-inline-start-color: var(--theme-outline-variant);
+}
+
+.m3e_skel_tl_node {
+  cursor: default;
+  background-color: var(--theme-surface-container-highest);
+}
+
+.m3e_skel_tl_dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--theme-outline-variant);
+}
+
+.m3e_skel_tl_lbl {
+  min-inline-size: 76px;
+}
+
+.m3e_skel_tl_lbl::before {
+  content: '\00a0';
+  visibility: hidden;
+}
+
+/* Schedule Variant */
+.m3e_skel[data-variant='schedule'] {
+  container-type: inline-size;
+  min-block-size: 220px;
+  gap: var(--spacing-md);
+}
+
+.m3e_skel[data-variant='schedule'] .m3e_skel_indicator {
+  --m3e-loading-indicator-container-size: clamp(44px, 10cqi, 72px);
+  --m3e-loading-indicator-active-indicator-size: clamp(32px, 7.5cqi, 54px);
+}
+
+.m3e_skel_sch_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.m3e_skel_sch_grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+  flex: 1 1 auto;
+}
+
+.m3e_skel_sch_block {
+  min-block-size: 120px;
+  border-radius: var(--radius-md);
+}
+
+.m3e_skel_sch_block:nth-child(2)::after {
+  animation-delay: 180ms;
+}
+
+.m3e_skel_sch_block:nth-child(3)::after {
+  animation-delay: 340ms;
+}
+
+/* Map3D Variant */
+.m3e_skel[data-variant='map'] {
+  position: relative;
+  min-block-size: 260px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border-radius: var(--radius-xl);
+}
+
+.m3e_skel_map_canvas {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-block-size: 260px;
+}
+
+.m3e_skel_map_canvas .m3e_skel_indicator {
+  --m3e-loading-indicator-container-size: clamp(68px, 32cqmin, 124px);
+  --m3e-loading-indicator-active-indicator-size: clamp(50px, 24cqmin, 92px);
+}
+
+.m3e_skel_map_rail {
+  position: absolute;
+  inset-block-end: var(--spacing-md);
+  inset-inline-end: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.m3e_skel_map_btn {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-full);
+}
+
+@keyframes m3e-skel-enter {
+  from {
+    transform: translateY(8px) scale(0.96);
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes m3e-shimmer-wave {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3e_skel,
+  .m3e_skel_bone::after {
+    animation: none;
+  }
+
+  .m3e_skel_bone::after {
+    display: none;
+  }
+}

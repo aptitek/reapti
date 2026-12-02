@@ -29,11 +29,16 @@ export default defineConfig({
       entry: path.resolve(dirname, 'src/index.ts'),
       name: 'Reapti',
       formats: ['es'],
-      fileName: () => 'index.js',
       cssFileName: 'style',
     },
     rolldownOptions: {
-      output: { minify: true, comments: false },
+      output: {
+        minify: true,
+        comments: false,
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: '[name].js',
+      },
       external: [
         'react',
         'react-dom',

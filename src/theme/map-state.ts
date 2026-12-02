@@ -30,6 +30,8 @@ export type MapProps = {
   readonly unfoldOnLoad?: boolean;
   readonly showControls?: boolean;
   readonly disableWebGL?: boolean;
+  readonly loading?: boolean;
+  readonly lazy?: boolean;
   readonly width?: string | number;
   readonly height?: string | number;
   readonly ariaLabel?: string;
@@ -37,6 +39,7 @@ export type MapProps = {
   readonly className?: string;
   readonly dataTestId?: string;
   readonly onFoldChange?: (isFolded: boolean) => void;
+  readonly onLazyLoad?: () => void;
 };
 
 type MapResolved = Record<

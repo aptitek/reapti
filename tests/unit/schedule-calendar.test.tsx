@@ -125,6 +125,17 @@ describe('ScheduleCalendar Organism', () => {
       <ScheduleCalendar events={[]} initialView="agenda" locale="fr" />
     );
     expect(emptyHtml).toContain('Aucun événement planifié');
+
+    const loadingHtml = renderToStaticMarkup(
+      <ScheduleCalendar events={EVENTS} loading />
+    );
+    expect(loadingHtml).toContain('data-testid="schedule-skeleton"');
+    expect(loadingHtml).toContain('data-variant="schedule"');
+
+    const moreHtml = renderToStaticMarkup(
+      <ScheduleCalendar events={EVENTS} hasMore onLoadMore={() => undefined} />
+    );
+    expect(moreHtml).toContain('data-testid="schedule-load-more"');
   });
 
   it('wires toolbar navigation, view switcher, and agenda row callbacks', () => {
