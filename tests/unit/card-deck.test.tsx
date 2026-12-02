@@ -69,6 +69,7 @@ describe('CardDeck', () => {
       <CardDeck count={3} faceUp={true} topCard="TOP" />
     );
     expect(defaultFaceUpAria).toContain('aria-label="Face-up deck pile (3)"');
+    expect(defaultFaceUpAria).toContain('data-count="3"');
   });
 
   it('wires layer ref transforms and interactive click/keyboard draw handlers', () => {

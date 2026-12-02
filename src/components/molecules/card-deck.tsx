@@ -44,23 +44,19 @@ function buildLayerAttrs(
   };
 }
 
-function renderLayer(
-  p: CardDeckProps,
-  layer: CardStackLayer,
-  isTop: boolean
-): ReactElement {
-  const spec = buildLayerAttrs(p, layer, isTop);
+function renderLayer(p: CardDeckProps, layer: CardStackLayer, isTop: boolean) {
+  const s = buildLayerAttrs(p, layer, isTop);
   return (
     <Box
       key={layer.index}
       ref={(el) => cardDeckState.syncLayerTransform(el, layer)}
-      className={spec.cls}
+      className={s.cls}
       data-top={String(isTop)}
-      data-face-up={String(spec.showFront)}
-      data-testid={spec.testId}
-      aria-hidden={spec.ariaHidden}
+      data-face-up={String(s.showFront)}
+      data-testid={s.testId}
+      aria-hidden={s.ariaHidden}
     >
-      {spec.content}
+      {s.content}
     </Box>
   );
 }
@@ -85,28 +81,24 @@ const renderDeckStack = (
   </Box>
 );
 
-function renderDeckInner(
+const renderDeckInner = (
   p: CardDeckProps,
   layers: readonly CardStackLayer[],
   withSrLabel: boolean
-): ReactElement {
-  return (
-    <>
-      {withSrLabel ? (
-        <Box className="card_sr_only">{resolveAria(p)}</Box>
-      ) : null}
-      {renderDeckStack(p, layers)}
-      {cardDeckState.resolveShowCount(p) ? (
-        <Box
-          className="card_deck_badge"
-          data-testid={`${resolveTestId(p)}-count`}
-        >
-          {p.count}
-        </Box>
-      ) : null}
-    </>
-  );
-}
+) => (
+  <>
+    {withSrLabel ? <Box className="card_sr_only">{resolveAria(p)}</Box> : null}
+    {renderDeckStack(p, layers)}
+    {cardDeckState.resolveShowCount(p) ? (
+      <Box
+        className="card_deck_badge"
+        data-testid={`${resolveTestId(p)}-count`}
+      >
+        {p.count}
+      </Box>
+    ) : null}
+  </>
+);
 
 function renderInteractiveDeck(
   p: CardDeckProps,
