@@ -22,5 +22,6 @@
 @import './styles/switch.css';
 @import './styles/vertical-app-bar.css';
 @import './styles/editable-text-field.css';
+@import './styles/editable-image.css';
 @import './styles/split-chip.css';
 @layer reset, base, tokens, recipes, utilities;

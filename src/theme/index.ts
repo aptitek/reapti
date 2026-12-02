@@ -111,6 +111,24 @@ export type {
 export { editableTextFieldState } from './editable-text-field-state';
 export { editableTextFieldHandlers } from './editable-text-field-handlers';
 export type {
+  EditableImageAspectRatio,
+  EditableImageChangeDetail,
+  EditableImageDisplayMode,
+  EditableImageErrorKey,
+  EditableImageProps,
+  EditableImageShape,
+  EditableImageSize,
+  EditableImageSource,
+  EditableImageState,
+  EditableImageVariant,
+} from './editable-image-state';
+export { editableImageState } from './editable-image-state';
+export type {
+  EditableImageEvent,
+  EditableImageKeyEvent,
+} from './editable-image-handlers';
+export { editableImageHandlers } from './editable-image-handlers';
+export type {
   SplitChipLinkEvent,
   SplitChipProps,
   SplitChipSegment,

@@ -40,10 +40,17 @@ import {
   digitalClockState,
   EditableFieldActions,
   EditableFieldValue,
+  EditableImage,
+  EditableImageControls,
+  EditableImageMedia,
+  EDITABLE_IMAGE_STRINGS,
+  editableImageHandlers,
+  editableImageState,
   EditableTextField,
   editableTextFieldHandlers,
   editableTextFieldSecurity,
   editableTextFieldState,
+  resolveEditableImageString,
   easeOutCubic,
   ErrorBoundaryView,
   FlipCard,
@@ -334,5 +341,12 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof editableTextFieldHandlers.createFieldHandlers).toBe(
       'function'
     );
+    expect(typeof EditableImage).toBe('function');
+    expect(typeof EditableImageMedia).toBe('function');
+    expect(typeof EditableImageControls).toBe('function');
+    expect(typeof editableImageState.resolveDisplayMode).toBe('function');
+    expect(typeof editableImageHandlers.createImageHandlers).toBe('function');
+    expect(typeof EDITABLE_IMAGE_STRINGS.en.editableImageLabel).toBe('string');
+    expect(typeof resolveEditableImageString).toBe('function');
   });
 });

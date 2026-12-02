@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import * as atoms from '../../src/components/atoms/index.ts';
+import * as molecules from '../../src/components/molecules/index.ts';
+import * as organisms from '../../src/components/organisms/index.ts';
 import * as theme from '../../src/theme/index.ts';
 
-describe('src/theme barrel index', () => {
-  it('re-exports shared theme utilities and runtimes', () => {
+describe('src/theme and component barrel indices', () => {
+  it('re-exports shared theme utilities, runtimes, and atomic components', () => {
     expect(typeof theme.domUtils.pad2).toBe('function');
     expect(typeof theme.webglProgram.createProgram).toBe('function');
     expect(typeof theme.timelineState.clampIndex).toBe('function');
@@ -18,6 +21,13 @@ describe('src/theme barrel index', () => {
     expect(typeof theme.editableTextFieldHandlers.createFieldHandlers).toBe(
       'function'
     );
+    expect(typeof theme.editableImageState.resolveDisplayMode).toBe('function');
+    expect(typeof theme.editableImageHandlers.createImageHandlers).toBe(
+      'function'
+    );
     expect(typeof theme.splitChipState.resolveSegmentPosition).toBe('function');
+    expect(typeof atoms.HoldButton).toBe('function');
+    expect(typeof molecules.EditableImage).toBe('function');
+    expect(typeof organisms.ScheduleCalendar).toBe('function');
   });
 });

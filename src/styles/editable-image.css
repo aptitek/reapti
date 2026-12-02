@@ -1,0 +1,284 @@
+/* Material Design 3 Expressive Editable Image */
+
+.eimg {
+  --eimg-size: 240px;
+  --eimg-aspect: 16 / 9;
+  --eimg-radius: var(--radius-lg);
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  inline-size: var(--eimg-size);
+  max-inline-size: 100%;
+  color: var(--theme-on-surface);
+  font-family: var(--font-body);
+}
+
+/* Variant & Size Presets (fixed dimensions, zero layout shift) */
+.eimg[data-variant='avatar'] {
+  --eimg-size: 144px;
+  --eimg-aspect: 1 / 1;
+}
+
+.eimg[data-variant='avatar'][data-size='sm'] {
+  --eimg-size: 96px;
+}
+
+.eimg[data-variant='avatar'][data-size='lg'] {
+  --eimg-size: 200px;
+}
+
+.eimg[data-variant='illustration'][data-size='sm'] {
+  --eimg-size: 200px;
+}
+
+.eimg[data-variant='illustration'][data-size='md'] {
+  --eimg-size: 320px;
+}
+
+.eimg[data-variant='illustration'][data-size='lg'] {
+  --eimg-size: 440px;
+}
+
+/* Fixed Aspect Ratio Presets */
+.eimg[data-aspect='1/1'] {
+  --eimg-aspect: 1 / 1;
+}
+
+.eimg[data-aspect='4/3'] {
+  --eimg-aspect: 4 / 3;
+}
+
+.eimg[data-aspect='16/9'] {
+  --eimg-aspect: 16 / 9;
+}
+
+.eimg[data-aspect='3/2'] {
+  --eimg-aspect: 3 / 2;
+}
+
+.eimg[data-aspect='2/3'] {
+  --eimg-aspect: 2 / 3;
+}
+
+.eimg[data-aspect='3/4'] {
+  --eimg-aspect: 3 / 4;
+}
+
+.eimg[data-disabled='true'] {
+  opacity: 0.6;
+}
+
+/* Media Stage Frame */
+.eimg_stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  aspect-ratio: var(--eimg-aspect);
+  border-radius: var(--eimg-radius);
+  outline: var(--border-focus) solid transparent;
+  outline-offset: var(--spacing-xs);
+  transition:
+    transform var(--motion-spring-default)
+      var(--motion-expressive-default-spatial),
+    outline-color var(--motion-spring-fast)
+      var(--motion-expressive-fast-effects),
+    box-shadow var(--motion-spring-default)
+      var(--motion-expressive-default-effects);
+}
+
+.eimg[data-editable='true'] .eimg_stage {
+  cursor: pointer;
+}
+
+.eimg[data-editable='true'] .eimg_stage:hover {
+  transform: scale(1.015);
+}
+
+.eimg[data-editable='true'] .eimg_stage:focus-visible {
+  outline-color: var(--theme-primary);
+}
+
+.eimg[data-dragging='true'] .eimg_stage {
+  outline-color: var(--theme-primary);
+  transform: scale(1.03);
+}
+
+/* Masked MD3 Shape Host & Unmasked Surface */
+.eimg_shape {
+  --m3e-shape-size: 100%;
+  --m3e-shape-container-color: var(--theme-surface-container-high);
+  --m3e-shape-transition: clip-path var(--motion-spring-slow)
+    var(--motion-expressive-default-spatial);
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: var(--eimg-aspect);
+}
+
+.eimg_surface {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: var(--eimg-radius);
+  background-color: var(--theme-surface-container-high);
+  color: var(--theme-on-surface-variant);
+  box-shadow: var(--elevation-1);
+}
+
+.eimg_img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: opacity var(--motion-spring-fast)
+    var(--motion-expressive-fast-effects);
+}
+
+/* Fallback & Loading Skeleton inside the Mask */
+.eimg_fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--theme-surface-container-high);
+  color: var(--theme-on-surface-variant);
+}
+
+.eimg_fallback_icon {
+  font-size: 40px;
+}
+
+.eimg_skeleton {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eimg_indicator {
+  --m3e-loading-indicator-container-size: clamp(40px, 42cqmin, 72px);
+  --m3e-loading-indicator-active-indicator-size: clamp(28px, 30cqmin, 52px);
+}
+
+/* Hover/Focus Affordance Badge in Editable Mode */
+.eimg_badge {
+  position: absolute;
+  inset-block-end: var(--spacing-sm);
+  inset-inline-end: var(--spacing-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-full);
+  background-color: var(--theme-primary-container);
+  color: var(--theme-on-primary-container);
+  box-shadow: var(--elevation-2);
+  pointer-events: none;
+}
+
+.eimg_stage:hover .eimg_badge,
+.eimg_stage:focus-visible .eimg_badge,
+.eimg[data-dragging='true'] .eimg_badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Hidden Native File Browser Input */
+.eimg_file_input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Universal URL / Paste / Drop Controls Row */
+.eimg_controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  border: var(--border-hairline) solid var(--theme-outline-variant);
+  background-color: var(--theme-surface-container-lowest);
+  transition:
+    border-color var(--motion-spring-default)
+      var(--motion-expressive-default-effects),
+    box-shadow var(--motion-spring-default)
+      var(--motion-expressive-default-effects);
+}
+
+.eimg_controls:focus-within,
+.eimg[data-dragging='true'] .eimg_controls {
+  border-color: var(--theme-primary);
+  box-shadow: var(--elevation-1);
+}
+
+.eimg[data-invalid='true'] .eimg_controls {
+  border-color: var(--theme-error);
+}
+
+.eimg_url_input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-block: var(--spacing-xs);
+  border: 0;
+  background-color: transparent;
+  color: var(--theme-on-surface);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.43;
+  outline: none;
+  caret-color: var(--theme-primary);
+}
+
+.eimg_url_input::placeholder {
+  color: var(--theme-on-surface-variant);
+}
+
+/* Outlined Reset Button reusing EditableFieldActions (.etf_actions / .etf_icon_btn / .etf_edit_btn) */
+.eimg_reset_btn {
+  --m3e-button-container-shape: var(--radius-full);
+  --m3e-button-outlined-outline-color: var(--theme-outline-variant);
+  --m3e-button-outlined-label-text-color: var(--theme-on-surface);
+  --m3e-button-container-height: 36px;
+  min-inline-size: 36px;
+}
+
+.eimg_controls:hover .eimg_reset_btn,
+.eimg_controls:focus-within .eimg_reset_btn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eimg_stage,
+  .eimg_img,
+  .eimg_badge,
+  .eimg_controls,
+  .eimg_reset_btn {
+    transition: none;
+  }
+
+  .eimg[data-editable='true'] .eimg_stage:hover,
+  .eimg[data-dragging='true'] .eimg_stage {
+    transform: none;
+  }
+}
