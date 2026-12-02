@@ -157,6 +157,24 @@ export type {
   SplitChipVariant,
 } from './split-chip-state';
 export { splitChipState } from './split-chip-state';
+export { cardZoneMath } from './card-zone-math';
+export type {
+  CardDeckVariant,
+  CardDropZoneLayout,
+  CardDropZoneStatus,
+  CardDropZoneVariant,
+  CardHandLayout,
+  CardItem,
+  CardSelectionMode,
+} from './card-zone-math';
+export { CARD_DRAG_MIME, cardHandState } from './card-hand-state';
+export type { CardHandProps } from './card-hand-state';
+export { cardDeckState } from './card-deck-state';
+export type { CardDeckProps } from './card-deck-state';
+export { cardDropZoneState } from './card-drop-zone-state';
+export type { CardDropZoneProps } from './card-drop-zone-state';
+export { cardGridState } from './card-grid-state';
+export type { CardGridProps } from './card-grid-state';
 export { getThemePaletteHexes, toThemeCssVariables } from './theme-engine';
 export { getThemeDefinition, resolveThemeMode, THEMES } from './theme-engine';
 export { resolveThemeName, solarizedTheme, defineTheme } from './theme-engine';

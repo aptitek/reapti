@@ -7,6 +7,17 @@ import {
 } from '../../scripts/lint-exports.ts';
 import {
   A11Y_STRINGS,
+  CARD_TABLETOP_STRINGS,
+  CardDeck,
+  CardDropZone,
+  CardGrid,
+  CardHand,
+  cardDeckState,
+  cardDropZoneState,
+  cardGridState,
+  cardHandState,
+  cardZoneMath,
+  resolveCardTabletopString,
   Map3D,
   mapRuntime,
   mapState,
@@ -358,5 +369,16 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof editableImageHandlers.createImageHandlers).toBe('function');
     expect(typeof EDITABLE_IMAGE_STRINGS.en.editableImageLabel).toBe('string');
     expect(typeof resolveEditableImageString).toBe('function');
+    expect(typeof CardHand).toBe('function');
+    expect(typeof CardDeck).toBe('function');
+    expect(typeof CardDropZone).toBe('function');
+    expect(typeof CardGrid).toBe('function');
+    expect(typeof cardZoneMath.computeFanSlot).toBe('function');
+    expect(typeof cardHandState.selectCard).toBe('function');
+    expect(typeof cardDeckState.triggerDeckAction).toBe('function');
+    expect(typeof cardDropZoneState.handleDrop).toBe('function');
+    expect(typeof cardGridState.toggleFullscreen).toBe('function');
+    expect(typeof CARD_TABLETOP_STRINGS.en.cardHandLabel).toBe('string');
+    expect(typeof resolveCardTabletopString).toBe('function');
   });
 });

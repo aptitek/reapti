@@ -1,0 +1,133 @@
+.card_grid {
+  --cg-min-card-w: 156px;
+  --cg-gap: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-xl);
+  background-color: var(--colors-surface-container-low);
+  color: var(--colors-on-surface);
+  border: var(--border-hairline) solid var(--colors-outline-variant);
+  box-sizing: border-box;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.card_grid[data-fullscreen='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  border-radius: 0;
+  border: none;
+  padding: var(--spacing-6);
+  background-color: color-mix(in srgb, var(--colors-surface) 97%, transparent);
+  animation: card-grid-fs-in 240ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.card_grid_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.card_grid_title_group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.card_grid_title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--colors-on-surface);
+}
+
+.card_grid_count {
+  min-inline-size: 28px;
+  block-size: 24px;
+  padding-inline: var(--spacing-2);
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--colors-secondary-container);
+  color: var(--colors-on-secondary-container);
+}
+
+.card_grid_scroll {
+  overflow: auto;
+  flex: 1;
+  padding: var(--spacing-2);
+}
+
+.card_grid_list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cg-min-card-w), 1fr));
+  gap: var(--cg-gap);
+  align-items: start;
+}
+
+.card_grid_list[data-fixed-cols='true'] {
+  grid-template-columns: repeat(var(--cg-cols, 4), minmax(0, 1fr));
+}
+
+.card_grid_cell {
+  border-radius: var(--radius-lg);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.05),
+    box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.card_grid_cell[data-selectable='true'] {
+  cursor: pointer;
+}
+
+.card_grid_cell[data-selectable='true']:hover,
+.card_grid_cell[data-selectable='true']:focus-visible {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.card_grid_cell:focus-visible {
+  outline: var(--border-focus) solid var(--colors-primary);
+  outline-offset: 4px;
+}
+
+.card_grid_cell[data-selected='true'] {
+  outline: var(--border-focus) solid var(--colors-primary);
+  outline-offset: 3px;
+  box-shadow: 0 10px 22px
+    color-mix(in srgb, var(--colors-primary) 26%, transparent);
+}
+
+.card_grid_empty {
+  text-align: center;
+  padding: var(--spacing-8);
+  border-radius: var(--radius-lg);
+  border: var(--border-hairline) dashed var(--colors-outline-variant);
+  color: var(--colors-on-surface-variant);
+}
+
+@keyframes card-grid-fs-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card_grid,
+  .card_grid[data-fullscreen='true'],
+  .card_grid_cell {
+    animation: none;
+    transition: none;
+  }
+}

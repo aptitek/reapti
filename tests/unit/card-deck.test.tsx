@@ -1,0 +1,100 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { CardDeck } from '../../src/components/molecules/card-deck';
+import type { cardDeckState } from '../../src/theme/card-deck-state';
+import { findTreeNode, type TreeProps } from './react-tree-helper';
+
+type CardDeckHost = NonNullable<
+  Parameters<typeof cardDeckState.syncLayerTransform>[0]
+>;
+
+describe('CardDeck', () => {
+  it('renders face-down cascaded stack, face-up messy pile, and French empty slot', () => {
+    const faceDownHtml = renderToStaticMarkup(
+      <CardDeck
+        count={12}
+        variant="cascaded"
+        backContent="BACK"
+        onDraw={() => undefined}
+        className="my-deck"
+      />
+    );
+    expect(faceDownHtml).toContain('role="button"');
+    expect(faceDownHtml).toContain('class="card_deck my-deck"');
+    expect(faceDownHtml).toContain('data-variant="cascaded"');
+    expect(faceDownHtml).toContain('data-face-up="false"');
+    expect(faceDownHtml).toContain('data-testid="card-deck"');
+    expect(faceDownHtml).toContain('data-testid="card-deck-count"');
+    expect(faceDownHtml).toContain('data-testid="card-deck-layer-0"');
+    expect(faceDownHtml).toContain('data-testid="card-deck-top"');
+    expect(faceDownHtml).toContain('class="card_deck_layer card_deck_top"');
+    expect(faceDownHtml).toContain('class="card_deck_layer"');
+    expect(faceDownHtml).toContain('Card draw deck (12)');
+    expect(faceDownHtml).toContain('BACK');
+
+    const faceUpHtml = renderToStaticMarkup(
+      <CardDeck
+        count={4}
+        faceUp={true}
+        variant="messy"
+        topCard="ACE OF SPADES"
+        backContent="BACK"
+        showCount={false}
+        ariaLabel="Discard pile"
+      />
+    );
+    expect(faceUpHtml).toContain('role="region"');
+    expect(faceUpHtml).toContain('class="card_deck"');
+    expect(faceUpHtml).toContain('aria-label="Discard pile"');
+    expect(faceUpHtml).toContain('data-face-up="true"');
+    expect(faceUpHtml).toContain('ACE OF SPADES');
+    expect(faceUpHtml).toContain('BACK');
+    expect(faceUpHtml).not.toContain('card-deck-count');
+
+    const faceUpNoTopHtml = renderToStaticMarkup(
+      <CardDeck count={2} faceUp={true} backContent="ONLY_BACK" />
+    );
+    expect(faceUpNoTopHtml).toContain('data-top="true" data-face-up="false"');
+    expect(faceUpNoTopHtml).toContain('ONLY_BACK');
+
+    const emptyHtml = renderToStaticMarkup(
+      <CardDeck count={0} locale="fr" onEmptyClick={() => undefined} />
+    );
+    expect(emptyHtml).toContain('Tas de pioche vide');
+    expect(emptyHtml).toContain('data-testid="card-deck-empty"');
+    expect(emptyHtml).toContain('role="button"');
+    expect(emptyHtml).not.toContain('card-deck-top');
+
+    const defaultFaceUpAria = renderToStaticMarkup(
+      <CardDeck count={3} faceUp={true} topCard="TOP" />
+    );
+    expect(defaultFaceUpAria).toContain('aria-label="Face-up deck pile (3)"');
+  });
+
+  it('wires layer ref transforms and interactive click/keyboard draw handlers', () => {
+    const onDraw = vi.fn();
+    const tree = CardDeck({
+      count: 3,
+      variant: 'cascaded',
+      backContent: 'BACK',
+      onDraw,
+    });
+
+    const topLayer = findTreeNode(
+      tree,
+      (p) => p['data-testid'] === 'card-deck-top'
+    )!;
+    const vars = new Map<string, string>();
+    const host: CardDeckHost = {
+      style: { setProperty: (k, v) => void vars.set(k, v) },
+    };
+    (topLayer.ref as (el: CardDeckHost) => void)(host);
+    expect(vars.get('--cd-tx')).toBe('8px');
+    expect(vars.get('--cd-ty')).toBe('-6px');
+
+    const rootProps = tree.props as TreeProps;
+    (rootProps.onClick as () => void)();
+    (rootProps.onKeyDown as (ev: { key: string }) => void)({ key: 'Enter' });
+    expect(onDraw).toHaveBeenCalledTimes(2);
+  });
+});

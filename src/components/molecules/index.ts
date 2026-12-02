@@ -1,5 +1,9 @@
 export { Accordion, AccordionItem, type AccordionItemProps } from './accordion';
 export { Calendar, CalendarSheet } from './calendar';
+export { CardDeck } from './card-deck';
+export { CardDropZone } from './card-drop-zone';
+export { CardGrid } from './card-grid';
+export { CardHand } from './card-hand';
 export { DigitalClock, Switch } from './digital-clock';
 export {
   EditableImage,

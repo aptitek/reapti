@@ -1,0 +1,95 @@
+.card_deck {
+  --cd-width: 152px;
+  --cd-height: 212px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--cd-width);
+  block-size: var(--cd-height);
+  border-radius: var(--radius-lg);
+  isolation: isolate;
+}
+
+.card_deck[data-interactive='true'] {
+  cursor: pointer;
+}
+
+.card_deck:focus-visible {
+  outline: var(--border-focus) solid var(--colors-primary);
+  outline-offset: 6px;
+}
+
+.card_deck_stack {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.card_deck_layer {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--colors-surface-container-high);
+  color: var(--colors-on-surface);
+  border: var(--border-hairline) solid var(--colors-outline-variant);
+  box-shadow: 0 3px 10px
+    color-mix(in srgb, var(--colors-shadow) 20%, transparent);
+  z-index: var(--cd-z, 1);
+  transform: translate3d(var(--cd-tx, 0px), var(--cd-ty, 0px), 0)
+    rotate(var(--cd-rot, 0deg));
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.9, 0.25, 1.05),
+    box-shadow var(--motion-fast) var(--motion-ease);
+  will-change: transform;
+}
+
+.card_deck[data-interactive='true']:hover .card_deck_top,
+.card_deck[data-interactive='true']:focus-visible .card_deck_top {
+  transform: translate3d(var(--cd-tx, 0px), calc(var(--cd-ty, 0px) - 10px), 0)
+    rotate(calc(var(--cd-rot, 0deg) + 1.5deg)) scale(1.03);
+  box-shadow: 0 14px 26px
+    color-mix(in srgb, var(--colors-shadow) 32%, transparent);
+}
+
+.card_deck_empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-thick) dashed var(--colors-outline-variant);
+  background-color: var(--colors-surface-container-low);
+  color: var(--colors-on-surface-variant);
+  box-sizing: border-box;
+}
+
+.card_deck_badge {
+  position: absolute;
+  inset-block-end: -10px;
+  inset-inline-end: -10px;
+  min-inline-size: 28px;
+  block-size: 28px;
+  padding-inline: var(--spacing-2);
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  z-index: 20;
+  background-color: var(--colors-primary-container);
+  color: var(--colors-on-primary-container);
+  border: var(--border-hairline) solid var(--colors-outline-variant);
+  box-shadow: 0 2px 6px
+    color-mix(in srgb, var(--colors-shadow) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card_deck_layer {
+    transition: none;
+  }
+}
