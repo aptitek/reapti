@@ -1,7 +1,8 @@
 .map_root {
   position: relative;
   display: block;
-  inline-size: var(--map-width, 460px);
+  inline-size: min(var(--map-width, 460px), calc(100vi - 32px));
+  max-inline-size: 100%;
   block-size: var(--map-height, 300px);
   border-radius: var(--radius-lg);
   overflow: visible;

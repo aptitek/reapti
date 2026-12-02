@@ -1,7 +1,10 @@
 .digital_clock {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--spacing-sm);
+  max-inline-size: 100%;
   color: var(--theme-on-surface);
 }
 
@@ -12,8 +15,11 @@
 
 .digital_clock_display {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--spacing-sm);
+  max-inline-size: 100%;
   padding: 6px 10px;
   border-radius: var(--radius-lg);
   background-color: var(--theme-surface-container-high);
@@ -169,6 +175,21 @@
   100% {
     transform: rotateX(0deg) scaleY(1);
     opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .digital_clock_flap {
+    inline-size: 26px;
+    block-size: 40px;
+  }
+
+  .digital_clock_flap_value {
+    font-size: 20px;
+  }
+
+  .digital_clock_sep {
+    font-size: 18px;
   }
 }
 

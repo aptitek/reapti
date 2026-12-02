@@ -236,6 +236,93 @@ async function analyzeAccessibility(page: Page) {
   return { violations: [] };
 }
 
+const RESPONSIVE_VIEWPORTS: ReadonlyArray<{
+  readonly width: number;
+  readonly height: number;
+}> = [
+  { width: 375, height: 812 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+];
+
+const RESPONSIVE_COMPONENT_STORIES: readonly string[] = [
+  'molecules-scheduleviews--week-grid',
+  'molecules-scheduleviews--month-grid',
+  'molecules-scheduleviews--day-grid',
+  'organisms-schedulecalendar--weekly-timetable',
+  'organisms-schedulecalendar--monthly-overview-french',
+  'organisms-schedulecalendar--agenda-list-view',
+  'molecules-digitalclock--time-12-hour-hours-selected',
+  'molecules-digitalclock--period-start-end-french',
+  'molecules-map3d--default-unfolding-3-d',
+  'molecules-calendar--weekly-grid',
+  'molecules-calendar--monthly-grid-french',
+  'atoms-holdbutton--large-tonal-with-icons',
+  'molecules-itemgrid--vertical-three-columns',
+  'molecules-timeline--default-vertical',
+];
+
+async function readResponsiveMetrics(page: Page) {
+  return page.evaluate(() => {
+    const docOverflow =
+      document.documentElement.scrollWidth - window.innerWidth;
+    const heads = Array.from(document.querySelectorAll('.schedule_day_head'));
+    const cols = Array.from(document.querySelectorAll('.schedule_col'));
+    const headRows = new Set(
+      heads.map((el) => Math.round(el.getBoundingClientRect().top))
+    ).size;
+    const headMisaligned = heads.some((head, idx) => {
+      const col = cols[idx];
+      if (!col) return true;
+      const hr = head.getBoundingClientRect();
+      const cr = col.getBoundingClientRect();
+      return (
+        Math.abs(hr.left - cr.left) > 2 || Math.abs(hr.width - cr.width) > 2
+      );
+    });
+    const gridOverflow = Array.from(
+      document.querySelectorAll(
+        '.schedule_timegrid, .schedule_month_wrap, .schedule_toolbar'
+      )
+    ).some((el) => el.scrollWidth - el.clientWidth > 2);
+    return {
+      docOverflow,
+      headCount: heads.length,
+      headRows,
+      headMisaligned,
+      gridOverflow,
+    };
+  });
+}
+
+async function collectResponsiveViolations(
+  page: Page,
+  baseUrl: string,
+  storyId: string
+): Promise<string[]> {
+  await page.goto(
+    `${baseUrl}/iframe.html?id=${storyId}&viewMode=story&theme=solarized&mode=light`
+  );
+  await expect(page.locator('#storybook-root')).toBeAttached();
+  const violations: string[] = [];
+  for (const vp of RESPONSIVE_VIEWPORTS) {
+    await page.setViewportSize(vp);
+    const m = await readResponsiveMetrics(page);
+    if (m.docOverflow > 2) {
+      violations.push(`${storyId}@${vp.width}: docOverflow=${m.docOverflow}`);
+    }
+    if (m.gridOverflow) {
+      violations.push(`${storyId}@${vp.width}: gridOverflow`);
+    }
+    if (m.headCount > 0 && (m.headRows !== 1 || m.headMisaligned)) {
+      violations.push(
+        `${storyId}@${vp.width}: headRows=${m.headRows} misaligned=${m.headMisaligned}`
+      );
+    }
+  }
+  return violations;
+}
+
 test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palette Gates', () => {
   test('emits ESM library bundle, CSS stylesheet, and TypeScript declarations into dist/', () => {
     const distDir = resolve(process.cwd(), 'dist');
@@ -358,6 +445,27 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
         page.locator('[data-testid="loading-skeleton"]')
       ).toHaveCount(6);
       await expect(page.locator('m3e-loading-indicator')).toHaveCount(6);
+    } finally {
+      server.close();
+    }
+  });
+
+  test('verifies responsive layout and header alignment for ScheduleViews and relevant components across mobile, tablet, and desktop viewports', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const { server, baseUrl } = await startStaticServer(
+      resolve(process.cwd(), 'storybook-static')
+    );
+
+    try {
+      const violations: string[] = [];
+      for (const storyId of RESPONSIVE_COMPONENT_STORIES) {
+        violations.push(
+          ...(await collectResponsiveViolations(page, baseUrl, storyId))
+        );
+      }
+      expect(violations).toEqual([]);
     } finally {
       server.close();
     }

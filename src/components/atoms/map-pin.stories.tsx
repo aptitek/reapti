@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Box, HStack } from 'styled-system/jsx';
+import { Box, Flex } from 'styled-system/jsx';
 import { MapPin } from '~/components/atoms/map-pin.tsx';
 import { resolveA11yString } from '~/i18n/strings.ts';
 
@@ -42,7 +42,7 @@ export const SpatialProjection: Story = {
 
 export const PaletteShowcase: Story = {
   render: () => (
-    <HStack gap="8">
+    <Flex css={{ gap: '8', flexWrap: 'wrap' }}>
       <MapPin
         label={resolveA11yString('en', 'mapPinLabel')}
         color="var(--theme-primary)"
@@ -60,6 +60,6 @@ export const PaletteShowcase: Story = {
         groundEffects="shadow"
         interaction="disabled"
       />
-    </HStack>
+    </Flex>
   ),
 };

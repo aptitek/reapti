@@ -3,6 +3,7 @@
   position: relative;
   vertical-align: middle;
   box-sizing: border-box;
+  max-inline-size: 100%;
   touch-action: manipulation;
   --hold-duration: 1000ms;
   --hold-retract-duration: 350ms;
