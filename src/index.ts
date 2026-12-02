@@ -1,8 +1,10 @@
 import './index.css';
 export type { AccordeonKeyEvent } from './components/atoms/accordeon';
+export type {
+  AccordeonMode,
+  AccordeonHost,
+} from './components/atoms/accordeon';
 export { type AccordeonProps, Accordeon } from './components/atoms/accordeon';
-export type { AccordeonMode } from './components/atoms/accordeon';
-export type { AccordeonHost } from './components/atoms/accordeon';
 export { AnalogClock } from './components/atoms/analog-clock';
 export { CalendarSheet, Calendar } from './components/molecules/calendar';
 export { type SplitFlapProps, SplitFlap } from './components/atoms/split-flap';
@@ -14,13 +16,17 @@ export type { HoldButtonBorderWidth } from './components/atoms/hold-button';
 export type { HoldButtonProps } from './components/atoms/hold-button';
 export type { HoldButtonEvent } from './components/atoms/hold-button';
 export type { HoldButtonBase } from './components/atoms/hold-button';
-export type { HoldButtonHost } from './components/atoms/hold-button';
-export { HoldButton } from './components/atoms/hold-button';
+export {
+  type HoldButtonHost,
+  HoldButton,
+} from './components/atoms/hold-button';
 export type { HoloDecoratorProps } from './components/atoms/holo-decorator';
 export type { HoloDecoratorType } from './components/atoms/holo-decorator';
 export type { HoloCardHost, HoloHost } from './components/atoms/holo-decorator';
-export { HoloDecorator } from './components/atoms/holo-decorator';
-export type { HoloRect } from './components/atoms/holo-decorator';
+export {
+  type HoloRect,
+  HoloDecorator,
+} from './components/atoms/holo-decorator';
 export { type MapProps, Map3D } from './components/molecules/map';
 export { type MapPinGroundEffects, MapPin } from './components/atoms/map-pin';
 export type { MapPinInteraction, MapPinHost } from './components/atoms/map-pin';
@@ -40,30 +46,25 @@ export { ErrorBoundaryView } from './components/organisms/error-boundary';
 export { resolveErrorInfo } from './components/organisms/error-boundary';
 export type { ErrorInfo } from './components/organisms/error-boundary';
 export { ScheduleCard } from './components/atoms/schedule-card';
-export {
-  ScheduleAgenda,
-  type ScheduleAgendaProps,
-} from './components/molecules/schedule-agenda';
+export { ScheduleAgenda } from './components/molecules/schedule-agenda';
+export type { ScheduleAgendaProps } from './components/molecules/schedule-agenda';
 export { ScheduleViews } from './components/molecules/schedule-views';
 export { ScheduleCalendar } from './components/organisms/schedule-calendar';
 export type { TimelineItemProps } from './components/molecules/timeline';
 export { TimelineItem, Timeline } from './components/molecules/timeline';
-export type {
-  ItemGridHeaderProps,
-  LazySentinelProps,
-  LoadingSkeletonProps,
-  LoadingSkeletonVariant,
-} from './components/molecules/item-grid';
-export {
-  ItemGridHeader,
-  LazySentinel,
-  LoadingSkeleton,
-  ItemGrid,
-} from './components/molecules/item-grid';
-export {
-  LazyPanel,
-  type LazyPanelProps,
-} from './components/molecules/lazy-panel';
+export type { ItemGridHeaderProps } from './components/molecules/item-grid';
+export type { LazySentinelProps } from './components/molecules/item-grid';
+export type { LoadingSkeletonProps } from './components/molecules/item-grid';
+export type { LoadingSkeletonVariant } from './components/molecules/item-grid';
+export { ItemGridHeader, LazySentinel } from './components/molecules/item-grid';
+export { LoadingSkeleton, ItemGrid } from './components/molecules/item-grid';
+export { LazyPanel } from './components/molecules/lazy-panel';
+export type { LazyPanelProps } from './components/molecules/lazy-panel';
+export { EditableTextField } from './components/molecules/editable-text-field';
+export { EditableFieldActions } from './components/molecules/editable-text-field';
+export { EditableFieldValue } from './components/molecules/editable-text-field';
+export type { EditableFieldActionsProps } from './components/molecules/editable-text-field';
+export type { EditableFieldValueProps } from './components/molecules/editable-text-field';
 export { isSupportedLocale, SUPPORTED_LOCALES } from './i18n/locales';
 export { DEFAULT_LOCALE, resolveLocale, type Locale } from './i18n/locales';
 export { type A11yDictionary, type A11yStringKey, i18n } from './i18n/strings';
@@ -130,13 +131,16 @@ export { hasMapPinRadar, solarizedTheme, timelineState } from './theme';
 export { calendarMath, easeOutCubic, webglProgram, mapRuntime } from './theme';
 export { switchShadow, scheduleMath, scheduleDrag, applyTheme } from './theme';
 export { debugTheme, analogClockPeriod, type PeriodHandlePos } from './theme';
-export type {
-  ItemGridConfig,
-  ItemGridElevation,
-  ItemGridEntry,
-  ItemGridOrientation,
-  ItemGridProps,
-  ItemGridShellCtx,
-  ItemGridSpacing,
-} from './theme';
-export { itemGridState } from './theme';
+export type { ItemGridConfig, ItemGridElevation, ItemGridEntry } from './theme';
+export type { ItemGridOrientation, ItemGridProps } from './theme';
+export type { ItemGridShellCtx, ItemGridSpacing } from './theme';
+export type { EditableAffixConfig, EditableChangeDetail } from './theme';
+export type { EditableErrorKey, EditableSanitizeResult } from './theme';
+export type { EditableTamperReason, EditableTextVariant } from './theme';
+export type { EditableValidationConfig } from './theme';
+export type { EditableValidationMode, EditableValidationResult } from './theme';
+export type { EditableTextFieldEvent } from './theme';
+export type { EditableTextFieldKeyEvent } from './theme';
+export type { EditableTextFieldProps, EditableTextFieldState } from './theme';
+export { itemGridState, editableTextFieldSecurity } from './theme';
+export { editableTextFieldState, editableTextFieldHandlers } from './theme';

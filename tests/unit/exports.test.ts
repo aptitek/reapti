@@ -38,6 +38,12 @@ import {
   defineTheme,
   DigitalClock,
   digitalClockState,
+  EditableFieldActions,
+  EditableFieldValue,
+  EditableTextField,
+  editableTextFieldHandlers,
+  editableTextFieldSecurity,
+  editableTextFieldState,
   easeOutCubic,
   ErrorBoundaryView,
   FlipCard,
@@ -312,5 +318,15 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
       exports: {},
     });
     expect(invalidManifestErrors).toHaveLength(3);
+    expect(typeof EditableTextField).toBe('function');
+    expect(typeof EditableFieldActions).toBe('function');
+    expect(typeof EditableFieldValue).toBe('function');
+    expect(typeof editableTextFieldSecurity.validateEditableValue).toBe(
+      'function'
+    );
+    expect(typeof editableTextFieldState.resolveAffixConfig).toBe('function');
+    expect(typeof editableTextFieldHandlers.createFieldHandlers).toBe(
+      'function'
+    );
   });
 });

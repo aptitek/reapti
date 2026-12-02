@@ -1,51 +1,6 @@
-import { createServer, type Server } from 'node:http';
-import { existsSync, statSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-
-const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-};
-
-function startStaticServer(rootDir: string): Promise<{
-  server: Server;
-  baseUrl: string;
-}> {
-  const root = resolve(rootDir);
-  return new Promise((done) => {
-    const server = createServer((req, res) => {
-      const clean = (req.url ?? '/').split('?')[0] || '/';
-      const rel = clean === '/' ? 'index.html' : clean.slice(1);
-      const full = resolve(root, rel);
-      if (
-        !full.startsWith(`${root}${sep}`) ||
-        !existsSync(full) ||
-        !statSync(full).isFile()
-      ) {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
-      }
-      void readFile(full).then((buf) => {
-        res.writeHead(200, {
-          'Content-Type': MIME[extname(full)] ?? 'application/octet-stream',
-        });
-        res.end(buf);
-      });
-    });
-    server.listen(0, '127.0.0.1', () => {
-      const addr = server.address();
-      const port = typeof addr === 'object' && addr ? addr.port : 0;
-      done({ server, baseUrl: `http://127.0.0.1:${port}` });
-    });
-  });
-}
+import { startStaticServer } from './static-server.ts';
 
 test.describe('FlipCard Holographic Trading Card E2E Interactions', () => {
   test('syncs HoloDecorator layers, guards inner interactive elements, tilts on hover, and flips between independent front/back masks', async ({

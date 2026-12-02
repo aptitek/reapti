@@ -272,5 +272,11 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'itemGridLabel')).toBe(
       'Grille d’éléments défilable'
     );
+    expect(resolveA11yString('en', 'editableFieldLabel')).toBe(
+      'Editable text field'
+    );
+    expect(resolveA11yString('fr', 'editableFieldLabel')).toBe(
+      'Champ texte modifiable'
+    );
   });
 });

@@ -90,6 +90,26 @@ export type {
   ItemGridSpacing,
 } from './item-grid-state';
 export { itemGridState } from './item-grid-state';
+export type {
+  EditableAffixConfig,
+  EditableChangeDetail,
+  EditableErrorKey,
+  EditableSanitizeResult,
+  EditableTamperReason,
+  EditableTextVariant,
+  EditableValidationConfig,
+  EditableValidationMode,
+  EditableValidationResult,
+} from './editable-text-field-security';
+export { editableTextFieldSecurity } from './editable-text-field-security';
+export type {
+  EditableTextFieldEvent,
+  EditableTextFieldKeyEvent,
+  EditableTextFieldProps,
+  EditableTextFieldState,
+} from './editable-text-field-state';
+export { editableTextFieldState } from './editable-text-field-state';
+export { editableTextFieldHandlers } from './editable-text-field-handlers';
 export { getThemePaletteHexes, toThemeCssVariables } from './theme-engine';
 export { getThemeDefinition, resolveThemeMode, THEMES } from './theme-engine';
 export { resolveThemeName, solarizedTheme, defineTheme } from './theme-engine';

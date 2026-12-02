@@ -50,6 +50,18 @@ export const A11Y_STRINGS = {
     itemGridLoadMore: 'Load more items',
     itemGridSwitchHorizontal: 'Switch to horizontal scroll',
     itemGridSwitchVertical: 'Switch to vertical scroll',
+    editableFieldLabel: 'Editable text field',
+    editableFieldEdit: 'Edit field',
+    editableFieldConfirm: 'Save changes',
+    editableFieldCancel: 'Cancel editing',
+    editableFieldEmpty: 'Click to edit',
+    editableFieldErrRequired: 'This field is required',
+    editableFieldErrMinLength: 'Value is too short',
+    editableFieldErrMaxLength: 'Value is too long',
+    editableFieldErrEmail: 'Enter a valid email address',
+    editableFieldErrFormat: 'Invalid format',
+    editableFieldErrTamper:
+      'Fixed prefix, separator, or suffix cannot be modified',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -98,6 +110,18 @@ export const A11Y_STRINGS = {
     itemGridLoadMore: 'Charger plus d’éléments',
     itemGridSwitchHorizontal: 'Passer au défilement horizontal',
     itemGridSwitchVertical: 'Passer au défilement vertical',
+    editableFieldLabel: 'Champ texte modifiable',
+    editableFieldEdit: 'Modifier le champ',
+    editableFieldConfirm: 'Enregistrer les modifications',
+    editableFieldCancel: 'Annuler la modification',
+    editableFieldEmpty: 'Cliquer pour modifier',
+    editableFieldErrRequired: 'Ce champ est obligatoire',
+    editableFieldErrMinLength: 'La valeur est trop courte',
+    editableFieldErrMaxLength: 'La valeur est trop longue',
+    editableFieldErrEmail: 'Saisissez une adresse courriel valide',
+    editableFieldErrFormat: 'Format invalide',
+    editableFieldErrTamper:
+      'Le préfixe, séparateur ou suffixe fixe est protégé',
   },
 } as const;
 

@@ -9,5 +9,14 @@ describe('src/theme barrel index', () => {
     expect(typeof theme.scheduleDrag.snapDelta).toBe('function');
     expect(typeof theme.analogClockPeriod.periodHandlePos).toBe('function');
     expect(typeof theme.itemGridState.resolveConfig).toBe('function');
+    expect(typeof theme.editableTextFieldSecurity.validateEditableValue).toBe(
+      'function'
+    );
+    expect(typeof theme.editableTextFieldState.resolveFieldIds).toBe(
+      'function'
+    );
+    expect(typeof theme.editableTextFieldHandlers.createFieldHandlers).toBe(
+      'function'
+    );
   });
 });
