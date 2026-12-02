@@ -1,4 +1,4 @@
-import type { MeshGlContext } from '../../src/theme/accordeon-shaders.ts';
+import type { MeshGlContext } from '../../src/theme/paper-fold-shaders.ts';
 
 export interface MockGlOptions {
   readonly shaderNull?: boolean;

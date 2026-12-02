@@ -1,21 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  getAccordeonMeshController,
-  mountAccordeonMeshCanvas,
-} from '../../src/theme/accordeon-mesh.ts';
+  getPaperFoldMeshController,
+  mountPaperFoldMeshCanvas,
+} from '../../src/theme/paper-fold-mesh.ts';
 import {
-  type AccordeonHost,
-  accordeonSpatial,
-} from '../../src/theme/accordeon-spatial.ts';
+  type PaperFoldHost,
+  paperFoldSpatial,
+} from '../../src/theme/paper-fold-spatial.ts';
 import { createMockWebGlHarness } from './webgl-mock-harness.ts';
 
-describe('Accordeon Spatial & Canvas Attribute Helpers', () => {
+describe('PaperFold Spatial & Canvas Attribute Helpers', () => {
   it('resolves even panel counts and canvas attributes with defaults and overrides', () => {
-    expect(accordeonSpatial.resolvePanelCount()).toBe(4);
-    expect(accordeonSpatial.resolvePanelCount(undefined, 3)).toBe(6);
-    expect(accordeonSpatial.resolvePanelCount(5, undefined)).toBe(6);
+    expect(paperFoldSpatial.resolvePanelCount()).toBe(4);
+    expect(paperFoldSpatial.resolvePanelCount(undefined, 3)).toBe(6);
+    expect(paperFoldSpatial.resolvePanelCount(5, undefined)).toBe(6);
 
-    const defaults = accordeonSpatial.resolveCanvasAttrs(
+    const defaults = paperFoldSpatial.resolveCanvasAttrs(
       { isFolded: false, count: 4 },
       {}
     );
@@ -28,7 +28,7 @@ describe('Accordeon Spatial & Canvas Attribute Helpers', () => {
       segments: '64',
     });
 
-    const custom = accordeonSpatial.resolveCanvasAttrs(
+    const custom = paperFoldSpatial.resolveCanvasAttrs(
       { isFolded: true, count: 6 },
       { depth: 0.4, radius: 0.08, segments: 32 }
     );
@@ -58,7 +58,7 @@ describe('Accordeon Spatial & Canvas Attribute Helpers', () => {
 
     try {
       const attrs = new Map<string, string>([['data-folded', 'false']]);
-      const rootHost: AccordeonHost = {
+      const rootHost: PaperFoldHost = {
         style: { setProperty: vi.fn() },
         getAttribute: (k) => attrs.get(k) ?? null,
         setAttribute: (k, v) => {
@@ -66,26 +66,26 @@ describe('Accordeon Spatial & Canvas Attribute Helpers', () => {
         },
       };
       const harness = createMockWebGlHarness();
-      const cleanup = mountAccordeonMeshCanvas({
+      const cleanup = mountPaperFoldMeshCanvas({
         closest: () => rootHost as unknown as Element,
         getContext: () => harness.gl,
       });
 
-      accordeonSpatial.syncRoot(rootHost, 4, {});
+      paperFoldSpatial.syncRoot(rootHost, 4, {});
       expect(frames).toHaveLength(0);
 
-      accordeonSpatial.syncRoot(rootHost, 4, { isFolded: true });
+      paperFoldSpatial.syncRoot(rootHost, 4, { isFolded: true });
       expect(frames).toHaveLength(1);
       frames[0]?.(performance.now() + 600);
-      expect(getAccordeonMeshController(rootHost)?.getProgress()).toBe(1);
-      accordeonSpatial.syncRoot(rootHost, 3, {});
+      expect(getPaperFoldMeshController(rootHost)?.getProgress()).toBe(1);
+      paperFoldSpatial.syncRoot(rootHost, 3, {});
       expect(frames).toHaveLength(1);
 
       attrs.set('data-folded', 'true');
-      accordeonSpatial.handleToggle({ defaultFolded: true }, rootHost);
+      paperFoldSpatial.handleToggle({ defaultFolded: true }, rootHost);
       expect(frames).toHaveLength(2);
       frames[1]?.(performance.now() + 600);
-      expect(getAccordeonMeshController(rootHost)?.getProgress()).toBe(0);
+      expect(getPaperFoldMeshController(rootHost)?.getProgress()).toBe(0);
 
       cleanup?.();
     } finally {

@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Box } from 'styled-system/jsx';
 import { describe, expect, it } from 'vitest';
-import { Accordeon } from '../../src/components/atoms/accordeon.tsx';
+import { PaperFold } from '../../src/components/atoms/paper-fold.tsx';
 
-describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
+describe('PaperFold Atom (Single-Instance 3D W-Fold Surface)', () => {
   it('renders single instance of child without duplicating the view across panels', () => {
     let mountCount = 0;
     function SingleInstanceView() {
@@ -13,9 +13,9 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
     }
 
     const html = renderToStaticMarkup(
-      <Accordeon folds={2} ariaLabel="Interactive Folded Map">
+      <PaperFold folds={2} ariaLabel="Interactive Folded Map">
         <SingleInstanceView />
-      </Accordeon>
+      </PaperFold>
     );
 
     expect(mountCount).toBe(1);
@@ -25,28 +25,28 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
 
   it('renders default unfolded state with localized ARIA attributes and 4 panels', () => {
     const html = renderToStaticMarkup(
-      <Accordeon>
+      <PaperFold>
         <Box data-testid="child-box" />
-      </Accordeon>
+      </PaperFold>
     );
 
-    expect(html).toContain('data-testid="accordeon-root"');
-    expect(html).toContain('data-testid="accordeon-viewport"');
-    expect(html).toContain('data-testid="accordeon-content"');
-    expect(html).toContain('data-testid="accordeon-creases"');
-    expect(html).toContain('data-testid="accordeon-elevation"');
-    expect(html).toContain('accordeon_root');
-    expect(html).toContain('accordeon_viewport');
-    expect(html).toContain('accordeon_content');
-    expect(html).toContain('accordeon_creases');
-    expect(html).toContain('accordeon_crease_panel');
-    expect(html).toContain('accordeon_elevation');
-    expect(html).toContain('accordeon_elevation_panel');
+    expect(html).toContain('data-testid="paper-fold-root"');
+    expect(html).toContain('data-testid="paper-fold-viewport"');
+    expect(html).toContain('data-testid="paper-fold-content"');
+    expect(html).toContain('data-testid="paper-fold-creases"');
+    expect(html).toContain('data-testid="paper-fold-elevation"');
+    expect(html).toContain('paper_fold_root');
+    expect(html).toContain('paper_fold_viewport');
+    expect(html).toContain('paper_fold_content');
+    expect(html).toContain('paper_fold_creases');
+    expect(html).toContain('paper_fold_crease_panel');
+    expect(html).toContain('paper_fold_elevation');
+    expect(html).toContain('paper_fold_elevation_panel');
     expect(html).toContain('data-mode="css"');
     expect(html).toContain('data-folded="false"');
     expect(html).toContain('data-panels="4"');
     expect(html).toContain('aria-expanded="true"');
-    expect(html).toContain('aria-label="Interactive 3D accordion region"');
+    expect(html).toContain('aria-label="Interactive 3D paper fold region"');
     expect(html).toContain('role="button"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('data-panel-index="0" data-crease-even="true"');
@@ -55,7 +55,7 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
     expect(html).toContain('data-panel-index="3" data-crease-even="false"');
     expect(html).not.toContain('data-panel-index="4"');
 
-    const rootEl = Accordeon({ folds: 2, children: null });
+    const rootEl = PaperFold({ folds: 2, children: null });
     const viewport = (rootEl.props as { readonly children: ReactElement })
       .children;
     const viewportChildren = (
@@ -76,30 +76,28 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
 
   it('resolves French locale, custom id, custom dataTestId, defaultFolded, and controlled isFolded override', () => {
     const frFoldedHtml = renderToStaticMarkup(
-      <Accordeon
+      <PaperFold
         id="lyon-map-fold"
-        dataTestId="custom-accordeon"
+        dataTestId="custom-paper-fold"
         locale="fr"
         defaultFolded={true}
         folds={1}
       >
         <Box />
-      </Accordeon>
+      </PaperFold>
     );
     expect(frFoldedHtml).toContain('id="lyon-map-fold"');
-    expect(frFoldedHtml).toContain('data-testid="custom-accordeon"');
-    expect(frFoldedHtml).toContain(
-      'aria-label="Région pliable en accordéon 3D"'
-    );
+    expect(frFoldedHtml).toContain('data-testid="custom-paper-fold"');
+    expect(frFoldedHtml).toContain('aria-label="Région pliable en papier 3D"');
     expect(frFoldedHtml).toContain('data-folded="true"');
     expect(frFoldedHtml).toContain('aria-expanded="false"');
     expect(frFoldedHtml).toContain('data-panels="2"');
     expect(frFoldedHtml).not.toContain('data-panel-index="2"');
 
     const controlledUnfoldedHtml = renderToStaticMarkup(
-      <Accordeon isFolded={false} defaultFolded={true} ariaLabel="Custom Label">
+      <PaperFold isFolded={false} defaultFolded={true} ariaLabel="Custom Label">
         <Box />
-      </Accordeon>
+      </PaperFold>
     );
     expect(controlledUnfoldedHtml).toContain('data-folded="false"');
     expect(controlledUnfoldedHtml).toContain('aria-expanded="true"');
@@ -109,64 +107,64 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
   it('normalizes folds and panels into even panel counts >= 2 and falls back to 4 for invalid values', () => {
     expect(
       renderToStaticMarkup(
-        <Accordeon folds={3}>
+        <PaperFold folds={3}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="6"');
     expect(
       renderToStaticMarkup(
-        <Accordeon folds={0.5}>
+        <PaperFold folds={0.5}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="2"');
     expect(
       renderToStaticMarkup(
-        <Accordeon panels={3}>
+        <PaperFold panels={3}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="4"');
     expect(
       renderToStaticMarkup(
-        <Accordeon panels={1}>
+        <PaperFold panels={1}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="2"');
     expect(
       renderToStaticMarkup(
-        <Accordeon panels={6}>
+        <PaperFold panels={6}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="6"');
     expect(
       renderToStaticMarkup(
-        <Accordeon folds={0} panels={0}>
+        <PaperFold folds={0} panels={0}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="4"');
     expect(
       renderToStaticMarkup(
-        <Accordeon folds={-2} panels={Number.NaN}>
+        <PaperFold folds={-2} panels={Number.NaN}>
           <Box />
-        </Accordeon>
+        </PaperFold>
       )
     ).toContain('data-panels="4"');
   });
 
   it('renders 3D mesh canvas when mode="mesh" and WebGL is supported, and falls back to non-3D css mode otherwise', () => {
     const fallbackHtml = renderToStaticMarkup(
-      <Accordeon mode="mesh" folds={2} defaultFolded={true}>
+      <PaperFold mode="mesh" folds={2} defaultFolded={true}>
         <Box data-testid="fallback-child" />
-      </Accordeon>
+      </PaperFold>
     );
     expect(fallbackHtml).toContain('data-mode="css"');
     expect(fallbackHtml).toContain('data-testid="fallback-child"');
-    expect(fallbackHtml).not.toContain('accordeon-mesh-canvas');
+    expect(fallbackHtml).not.toContain('paper-fold-mesh-canvas');
 
     const prevWin = Reflect.get(globalThis, 'window');
     try {
@@ -175,7 +173,7 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
       });
 
       const meshHtml = renderToStaticMarkup(
-        <Accordeon
+        <PaperFold
           mode="mesh"
           folds={3}
           defaultFolded={true}
@@ -184,11 +182,11 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
           segments={48}
         >
           <Box data-testid="mesh-fallback-slot" />
-        </Accordeon>
+        </PaperFold>
       );
       expect(meshHtml).toContain('data-mode="mesh"');
-      expect(meshHtml).toContain('data-testid="accordeon-mesh-canvas"');
-      expect(meshHtml).toContain('accordeon_mesh_canvas');
+      expect(meshHtml).toContain('data-testid="paper-fold-mesh-canvas"');
+      expect(meshHtml).toContain('paper_fold_mesh_canvas');
       expect(meshHtml).toContain('data-folded="true"');
       expect(meshHtml).toContain('data-folds="3"');
       expect(meshHtml).toContain('data-depth="0.35"');
@@ -196,12 +194,12 @@ describe('Accordeon Atom (Single-Instance 3D W-Fold Surface)', () => {
       expect(meshHtml).toContain('data-segments="48"');
 
       const forcedFallbackHtml = renderToStaticMarkup(
-        <Accordeon mode="mesh" forceFallback={true} folds={2}>
+        <PaperFold mode="mesh" forceFallback={true} folds={2}>
           <Box data-testid="forced-fallback-child" />
-        </Accordeon>
+        </PaperFold>
       );
       expect(forcedFallbackHtml).toContain('data-mode="css"');
-      expect(forcedFallbackHtml).not.toContain('accordeon-mesh-canvas');
+      expect(forcedFallbackHtml).not.toContain('paper-fold-mesh-canvas');
     } finally {
       if (prevWin === undefined) {
         Reflect.deleteProperty(globalThis, 'window');

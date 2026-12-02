@@ -1,7 +1,7 @@
 import './index.css';
-export type { AccordeonKeyEvent, AccordeonMode } from './components/atoms';
-export type { AccordeonHost, AccordeonProps } from './components/atoms';
-export { Accordeon, AnalogClock, AnimationDecorator } from './components/atoms';
+export type { PaperFoldKeyEvent, PaperFoldMode } from './components/atoms';
+export type { PaperFoldHost, PaperFoldProps } from './components/atoms';
+export { PaperFold, AnalogClock, AnimationDecorator } from './components/atoms';
 export { type SplitFlapProps, SplitFlap, MapPin } from './components/atoms';
 export { type GalaxyMode, Galaxy, HoldButton } from './components/atoms';
 export { HoloDecorator, ScheduleCard } from './components/atoms';
@@ -22,12 +22,9 @@ export { VerticalAppBar, ScheduleAgenda } from './components/molecules';
 export { ScheduleViews, TimelineItem, Timeline } from './components/molecules';
 export { ItemGridHeader, LazySentinel } from './components/molecules';
 export { LoadingSkeleton, ItemGrid, LazyPanel } from './components/molecules';
-export {
-  EditableTextField,
-  EditableFieldActions,
-} from './components/molecules';
-export { EditableFieldValue, EditableImage } from './components/molecules';
-export { EditableImageMedia, SplitChip } from './components/molecules';
+export { EditableTextField, EditableImage } from './components/molecules';
+export { EditableFieldActions, SplitChip } from './components/molecules';
+export { EditableFieldValue, EditableImageMedia } from './components/molecules';
 export { EditableImageControls } from './components/molecules';
 export { SplitChipSegmentItem } from './components/molecules';
 export type { VerticalAppBarProps } from './components/molecules';
@@ -71,16 +68,16 @@ export type { LanguageAnimationPresetName, AnimationPresetName } from './theme';
 export type { SecurityAnimationPresetName, MeshRendererOptions } from './theme';
 export type { AnimationDecoratorHandlers, AnimationEventDetail } from './theme';
 export type { CommuteAnimationPresetName, MeshRendererInstance } from './theme';
-export { resolveEffectiveAccordeonMode, type DigitalClockProps } from './theme';
+export { resolveEffectivePaperFoldMode, type DigitalClockProps } from './theme';
 export type { VerticalAppBarShadowRoot, AnimationDecoratorHost } from './theme';
 export type { AnimationDecoratorProps, TimeAnimationPresetName } from './theme';
-export { createAccordeonPlaneGeometry, type AnimationStageHost } from './theme';
+export { createPaperFoldPlaneGeometry, type AnimationStageHost } from './theme';
 export type { VerticalAppBarChildHost, VerticalAppBarBaseNode } from './theme';
-export { createAccordeonMeshRenderer, mountAccordeonMeshCanvas } from './theme';
+export { createPaperFoldMeshRenderer, mountPaperFoldMeshCanvas } from './theme';
 export { LANGUAGE_ANIMATION_PRESETS, COMMUTE_ANIMATION_PRESETS } from './theme';
 export { SECURITY_ANIMATION_PRESETS, type FlipCardOpticalState } from './theme';
 export type { AnimationPointerEvent, MeshAnimationSnapshot } from './theme';
-export { getAccordeonMeshController, type FlipCardPointerEvent } from './theme';
+export { getPaperFoldMeshController, type FlipCardPointerEvent } from './theme';
 export type { GalaxyRendererOptions, VerticalAppBarRailCtx } from './theme';
 export { type ScheduleCalendarProps, syncHoldButtonShadowBase } from './theme';
 export { resolveMeshThemePalette, type MeshHostController } from './theme';
@@ -92,7 +89,7 @@ export type { VerticalAppBarSide, VerticalAppBarItem } from './theme';
 export { type VerticalAppBarSpec, TIME_ANIMATION_PRESETS } from './theme';
 export { type FlipCardElevation, DEFAULT_GALAXY_PALETTE } from './theme';
 export type { ScrollEnvironment, AnalogClockProps, ClockFormat } from './theme';
-export { type AnimationTrigger, syncAccordeonMeshHost, THEMES } from './theme';
+export { type AnimationTrigger, syncPaperFoldMeshHost, THEMES } from './theme';
 export type { MeshThemePalette, FlipCardKeyEvent, FlipCardHost } from './theme';
 export { type GalaxyCanvasHost, formatMapPinAlignment } from './theme';
 export { isMapPinActivationKey, resolveMapPinIconName } from './theme';
@@ -110,8 +107,12 @@ export type { MeshGlContext, FlipCardProps, GalaxyPalette } from './theme';
 export { resolveMapPinColor, type ScheduleEvent, galaxyRuntime } from './theme';
 export type { TimelineProps, TimelineEntry, GalaxyConfig } from './theme';
 export { getThemeDefinition, digitalClockState, type ClockTime } from './theme';
-export { ANIMATION_PRESETS, ACCORDEON_SHADERS, analogClockDrag } from './theme';
-export { measureMeshCanvas, accordeonSpatial, stepMeshProgress } from './theme';
+export {
+  ANIMATION_PRESETS,
+  PAPER_FOLD_SHADERS,
+  analogClockDrag,
+} from './theme';
+export { measureMeshCanvas, paperFoldSpatial, stepMeshProgress } from './theme';
 export { type GalaxyProps, resolveThemeMode, resolveThemeName } from './theme';
 export { analogClockMath, digitalClockDom, type GalaxyVec3 } from './theme';
 export { type GalaxyRect, hasMapPinGround, hasMapPinShadow } from './theme';
@@ -140,10 +141,9 @@ export type {
   EditableTextFieldState,
 } from './theme';
 export { editableImageState, editableImageHandlers } from './theme';
-export type { EditableImageAspectRatio } from './theme';
-export type { EditableImageChangeDetail } from './theme';
+export type { EditableImageAspectRatio, EditableImageProps } from './theme';
+export type { EditableImageChangeDetail, EditableImageShape } from './theme';
 export type { EditableImageDisplayMode, EditableImageErrorKey } from './theme';
-export type { EditableImageProps, EditableImageShape } from './theme';
 export type { EditableImageSize, EditableImageSource } from './theme';
 export type { EditableImageState, EditableImageVariant } from './theme';
 export type { EditableImageEvent, EditableImageKeyEvent } from './theme';

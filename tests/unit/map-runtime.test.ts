@@ -53,10 +53,10 @@ describe('map-runtime camera and fold orchestration', () => {
   it('mounts MapLibre via factory, attaches MapPin marker, runs camera actions, and unfolds into 3D', () => {
     vi.useFakeTimers();
     const root = makeFakeElement('map_root');
-    const acc = makeFakeElement('accordeon_root');
+    const acc = makeFakeElement('paper_fold_root');
     const pin = makeFakeElement('map_pin_anchor');
     const host = makeFakeElement('map_canvas_host');
-    root.children['.accordeon_root'] = acc;
+    root.children['.paper_fold_root'] = acc;
     root.children['.map_pin_anchor'] = pin;
     root.children['.maplibregl-canvas'] = makeFakeElement('maplibregl-canvas');
     host.closest = (sel: string) => (sel === '.map_root' ? root : null);
@@ -104,7 +104,7 @@ describe('map-runtime camera and fold orchestration', () => {
     expect(foldEvents).toEqual([false]);
     expect(calls).toEqual(['marker', 'resize', 'easeTo']);
 
-    // Click when unfolded stops propagation; click when folded lets Accordeon toggle
+    // Click when unfolded stops propagation; click when folded lets PaperFold toggle
     let stopped = 0;
     host.listeners.click?.[0]?.({
       stopPropagation: () => {
@@ -128,8 +128,8 @@ describe('map-runtime camera and fold orchestration', () => {
     expect(stopped).toBe(1);
     // Re-mounting the same host is idempotent
     mapRuntime.mountHost(host as unknown as HTMLElement, st, { factory });
-    // Root without accordeon_root still updates data-folded safely
-    delete root.children['.accordeon_root'];
+    // Root without paper_fold_root still updates data-folded safely
+    delete root.children['.paper_fold_root'];
     mapRuntime.runAction(host as unknown as EventTarget, 'toggle-fold');
     expect(root.attrs.get('data-folded')).toBe('false');
     expect(calls).toEqual([
@@ -298,19 +298,19 @@ describe('map-runtime camera and fold orchestration', () => {
     expect(typeof mapRuntime.mountHost).toBe('function');
   });
 
-  it('pushes live map canvas texture to WebGL mesh accordeon on render and toggle-fold', async () => {
-    // Verify render listener pushes live map canvas texture to WebGL mesh accordeon
+  it('pushes live map canvas texture to WebGL mesh paper fold on render and toggle-fold', async () => {
+    // Verify render listener pushes live map canvas texture to WebGL mesh paper fold
     const listeners: Record<string, () => void> = {};
-    const fakeAcc = makeFakeElement('accordeon_root');
+    const fakeAcc = makeFakeElement('paper_fold_root');
     const fakeCanvas = makeFakeElement('maplibregl-canvas');
     const fakeRoot = makeFakeElement('map_root');
     fakeRoot.attrs.set('data-folded', 'true');
-    fakeRoot.children['.accordeon_root'] = fakeAcc;
+    fakeRoot.children['.paper_fold_root'] = fakeAcc;
     fakeRoot.children['.maplibregl-canvas'] = fakeCanvas;
     const fakeHost = makeFakeElement('map_canvas_host');
     fakeHost.closest = () => fakeRoot;
-    const { mountAccordeonMeshCanvas } =
-      await import('../../src/theme/accordeon-mesh.ts');
+    const { mountPaperFoldMeshCanvas } =
+      await import('../../src/theme/paper-fold-mesh.ts');
     const { createMockWebGlHarness } = await import('./webgl-mock-harness.ts');
     const glHarness = createMockWebGlHarness();
     const meshCanvas = {
@@ -321,7 +321,7 @@ describe('map-runtime camera and fold orchestration', () => {
       closest: () => fakeAcc as unknown as Element,
       getContext: () => glHarness.gl,
     };
-    const cleanupMesh = mountAccordeonMeshCanvas(meshCanvas);
+    const cleanupMesh = mountPaperFoldMeshCanvas(meshCanvas);
     mapRuntime.mountHost(
       fakeHost as unknown as HTMLElement,
       mapState.resolveState({ initialFolded: true }),
@@ -362,7 +362,7 @@ describe('map-runtime camera and fold orchestration', () => {
       closest: () => fakeAcc as unknown as Element,
       getContext: () => glHarness.gl,
     };
-    const cleanup2 = mountAccordeonMeshCanvas(mesh2Canvas);
+    const cleanup2 = mountPaperFoldMeshCanvas(mesh2Canvas);
     const beforeIdleRender = texUploads();
     listeners.render?.();
     expect(texUploads()).toBe(beforeIdleRender);

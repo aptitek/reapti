@@ -111,7 +111,7 @@ const MILESTONE_ENTRIES: readonly TimelineEntry[] = [
     label: 'Q2 2026',
     tone: 'info',
     children: [
-      <CohortCard key="x" name="3D MapLibre" meta="Origami Accordeon" />,
+      <CohortCard key="x" name="3D MapLibre" meta="Origami PaperFold" />,
       <CohortCard
         key="y"
         name="Analog & Digital Clocks"

@@ -26,6 +26,8 @@ describe('src/theme and component barrel indices', () => {
       'function'
     );
     expect(typeof theme.splitChipState.resolveSegmentPosition).toBe('function');
+    expect(typeof theme.paperFoldSpatial.resolvePanelCount).toBe('function');
+    expect(typeof atoms.PaperFold).toBe('function');
     expect(typeof atoms.HoldButton).toBe('function');
     expect(typeof molecules.EditableImage).toBe('function');
     expect(typeof organisms.ScheduleCalendar).toBe('function');

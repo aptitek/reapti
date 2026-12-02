@@ -7,7 +7,7 @@ import { resolveA11yString, type A11yStringKey } from '../../i18n/strings';
 import { itemGridState } from '../../theme/item-grid-state';
 import { mapRuntime } from '../../theme/map-runtime';
 import { mapState, type MapProps } from '../../theme/map-state';
-import { Accordeon } from '../atoms/accordeon';
+import { PaperFold } from '../atoms/paper-fold';
 import { LoadingSkeleton } from '../atoms/loading-skeleton';
 import { MapPin } from '../atoms/map-pin';
 
@@ -86,18 +86,18 @@ const wrapFoldable = (
 ): ReactElement => {
   if (!st.foldable) return <Box className="map_stage">{content}</Box>;
   return (
-    <Accordeon
+    <PaperFold
       mode="mesh"
       forceFallback={st.disableWebGL}
       folds={2}
       defaultFolded={st.startsFolded}
       ariaLabel={accAria(p)}
       locale={p.locale}
-      dataTestId="map-accordeon"
+      dataTestId="map-paper-fold"
       onToggle={(folded) => p.onFoldChange?.(folded)}
     >
       {content}
-    </Accordeon>
+    </PaperFold>
   );
 };
 

@@ -4,20 +4,20 @@ import {
   type MeshCanvasHost,
   type MeshThemePalette,
   resolveMeshThemePalette,
-} from './accordeon-shaders';
+} from './paper-fold-shaders';
 import {
-  createAccordeonMeshRenderer,
+  createPaperFoldMeshRenderer,
   type MeshRendererInstance,
-} from './accordeon-webgl';
+} from './paper-fold-webgl';
 import { domUtils } from './dom-utils';
 
 export {
-  createAccordeonMeshRenderer,
+  createPaperFoldMeshRenderer,
   isMeshWebGLSupported,
   resolveMeshThemePalette,
 };
 
-export type AccordeonMode = 'css' | 'mesh';
+export type PaperFoldMode = 'css' | 'mesh';
 const MESH_FOLD_DURATION_MS = 500;
 
 export type MeshAnimationSnapshot = {
@@ -58,10 +58,10 @@ const cancelMeshFrame = domUtils.cancelTick;
 const canRenderMesh = (forceFallback?: boolean): boolean =>
   !forceFallback && isMeshWebGLSupported();
 
-export const resolveEffectiveAccordeonMode = (opts: {
-  readonly mode?: AccordeonMode;
+export const resolveEffectivePaperFoldMode = (opts: {
+  readonly mode?: PaperFoldMode;
   readonly forceFallback?: boolean;
-}): AccordeonMode =>
+}): PaperFoldMode =>
   opts.mode === 'mesh' && canRenderMesh(opts.forceFallback) ? 'mesh' : 'css';
 
 const readCanvasThemePalette = (canvas: MeshCanvasHost): MeshThemePalette => {
@@ -166,7 +166,7 @@ function createAnimationDriver(
 }
 
 const findRoot = (c: MeshCanvasHost): Element | null =>
-  c.closest ? c.closest('.accordeon_root') : (c.parentElement ?? null);
+  c.closest ? c.closest('.paper_fold_root') : (c.parentElement ?? null);
 
 function registerController(
   canvas: MeshCanvasHost,
@@ -210,7 +210,7 @@ function buildCanvasRenderer(
   canvas: MeshCanvasHost,
   init: number
 ): MeshRendererInstance | null {
-  return createAccordeonMeshRenderer({
+  return createPaperFoldMeshRenderer({
     canvas,
     folds: parseAttrNumber(canvas, 'data-folds', 2),
     depth: parseAttrNumber(canvas, 'data-depth', 0.42),
@@ -221,7 +221,7 @@ function buildCanvasRenderer(
   });
 }
 
-export function mountAccordeonMeshCanvas(
+export function mountPaperFoldMeshCanvas(
   canvas: MeshCanvasHost | null
 ): (() => void) | undefined {
   if (!canvas) return undefined;
@@ -233,14 +233,14 @@ export function mountAccordeonMeshCanvas(
   return registerController(canvas, root, ctrl);
 }
 
-export const getAccordeonMeshController = (
+export const getPaperFoldMeshController = (
   host: object | null | undefined
 ): MeshHostController | undefined => (host ? CONTROLLERS.get(host) : undefined);
 
-export function syncAccordeonMeshHost(
+export function syncPaperFoldMeshHost(
   host: object | null | undefined,
   folded: boolean
 ): void {
-  const ctrl = getAccordeonMeshController(host);
+  const ctrl = getPaperFoldMeshController(host);
   if (ctrl) ctrl.animateTo(folded ? 1 : 0);
 }

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  Accordeon,
-  type AccordeonHost,
-} from '../../src/components/atoms/accordeon.tsx';
+  PaperFold,
+  type PaperFoldHost,
+} from '../../src/components/atoms/paper-fold.tsx';
 
-function createMockAccordeonHost(initialFolded?: string): {
-  readonly host: AccordeonHost;
+function createMockPaperFoldHost(initialFolded?: string): {
+  readonly host: PaperFoldHost;
   readonly getVars: () => Readonly<Record<string, string>>;
   readonly getAttr: (name: string) => string | null;
   readonly getSetAttrCalls: () => number;
@@ -35,7 +35,7 @@ function createMockAccordeonHost(initialFolded?: string): {
   };
 }
 
-describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
+describe('PaperFold Atom (Ref Variables, Click & Keyboard Interaction)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -45,36 +45,36 @@ describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
   });
 
   it('applies 3D perspective, angle, and W-fold polygon clip-path CSS variables via ref callback', () => {
-    const defaultEl = Accordeon({ children: null });
+    const defaultEl = PaperFold({ children: null });
     defaultEl.props.ref?.(null);
 
-    const mockDefault = createMockAccordeonHost();
+    const mockDefault = createMockPaperFoldHost();
     defaultEl.props.ref?.(mockDefault.host);
     expect(mockDefault.getVars()).toEqual({
-      '--accordeon-panels': '4',
-      '--accordeon-perspective': '1200px',
-      '--accordeon-max-angle': '0deg',
-      '--accordeon-clip-unfolded':
+      '--paper-fold-panels': '4',
+      '--paper-fold-perspective': '1200px',
+      '--paper-fold-max-angle': '0deg',
+      '--paper-fold-clip-unfolded':
         'polygon(0% 0%, 25% 0%, 50% 0%, 75% 0%, 100% 0%, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0% 100%)',
-      '--accordeon-clip-folded':
+      '--paper-fold-clip-folded':
         'polygon(0% 0%, 25% 4%, 50% 0%, 75% 4%, 100% 0%, 100% 100%, 75% 96%, 50% 100%, 25% 96%, 0% 100%)',
     });
 
-    const customEl = Accordeon({
+    const customEl = PaperFold({
       children: null,
       folds: 3,
       perspective: 1600,
       maxAngle: 28,
     });
-    const mockCustom = createMockAccordeonHost();
+    const mockCustom = createMockPaperFoldHost();
     customEl.props.ref?.(mockCustom.host);
-    expect(mockCustom.getVars()['--accordeon-panels']).toBe('6');
-    expect(mockCustom.getVars()['--accordeon-perspective']).toBe('1600px');
-    expect(mockCustom.getVars()['--accordeon-max-angle']).toBe('28deg');
-    expect(mockCustom.getVars()['--accordeon-clip-folded']).toContain(
+    expect(mockCustom.getVars()['--paper-fold-panels']).toBe('6');
+    expect(mockCustom.getVars()['--paper-fold-perspective']).toBe('1600px');
+    expect(mockCustom.getVars()['--paper-fold-max-angle']).toBe('28deg');
+    expect(mockCustom.getVars()['--paper-fold-clip-folded']).toContain(
       '16.67% 4%'
     );
-    expect(mockCustom.getVars()['--accordeon-clip-folded']).toContain(
+    expect(mockCustom.getVars()['--paper-fold-clip-folded']).toContain(
       '83.33% 96%'
     );
   });
@@ -87,14 +87,14 @@ describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
     });
 
     try {
-      const uncontrolledEl = Accordeon({
+      const uncontrolledEl = PaperFold({
         children: null,
         defaultFolded: false,
         onToggle: (next) => {
           toggledStates.push(next);
         },
       });
-      const mockHost = createMockAccordeonHost('false');
+      const mockHost = createMockPaperFoldHost('false');
 
       uncontrolledEl.props.onClick?.({ currentTarget: mockHost.host });
       expect(toggledStates).toEqual([true]);
@@ -118,8 +118,8 @@ describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
     }
 
     // Unfolding without window or onToggle completes safely without throwing
-    const noWindowEl = Accordeon({ children: null, defaultFolded: true });
-    const noWindowHost = createMockAccordeonHost('true');
+    const noWindowEl = PaperFold({ children: null, defaultFolded: true });
+    const noWindowHost = createMockPaperFoldHost('true');
     noWindowEl.props.onClick?.({ currentTarget: noWindowHost.host });
     expect(noWindowHost.getAttr('data-folded')).toBe('false');
     vi.advanceTimersByTime(600);
@@ -128,14 +128,14 @@ describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
 
   it('handles Enter/Space keyboard toggles, missing target attributes, and controlled mode', () => {
     const toggledStates: boolean[] = [];
-    const uncontrolledEl = Accordeon({
+    const uncontrolledEl = PaperFold({
       children: null,
       defaultFolded: false,
       onToggle: (next) => {
         toggledStates.push(next);
       },
     });
-    const mockHost = createMockAccordeonHost('false');
+    const mockHost = createMockPaperFoldHost('false');
     let preventedCount = 0;
     const preventDefault = () => {
       preventedCount += 1;
@@ -165,8 +165,8 @@ describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
     expect(preventedCount).toBe(2);
     expect(mockHost.getAttr('data-folded')).toBe('false');
 
-    const hostWithoutAttr = createMockAccordeonHost();
-    const defaultFoldedEl = Accordeon({
+    const hostWithoutAttr = createMockPaperFoldHost();
+    const defaultFoldedEl = PaperFold({
       children: null,
       defaultFolded: true,
       onToggle: (next) => {
@@ -177,8 +177,8 @@ describe('Accordeon Atom (Ref Variables, Click & Keyboard Interaction)', () => {
     expect(hostWithoutAttr.getAttr('data-folded')).toBe('false');
     defaultFoldedEl.props.onClick?.({});
 
-    const controlledHost = createMockAccordeonHost('true');
-    const controlledEl = Accordeon({
+    const controlledHost = createMockPaperFoldHost('true');
+    const controlledEl = PaperFold({
       children: null,
       isFolded: true,
       onToggle: (next) => {

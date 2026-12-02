@@ -1,22 +1,22 @@
 import type { ReactNode } from 'react';
-import { type AccordeonMode, syncAccordeonMeshHost } from './accordeon-mesh';
+import { type PaperFoldMode, syncPaperFoldMeshHost } from './paper-fold-mesh';
 
-export type AccordeonHost = {
+export type PaperFoldHost = {
   readonly style: { readonly setProperty: (k: string, v: string) => void };
   readonly getAttribute: (name: string) => string | null;
   readonly setAttribute: (name: string, value: string) => void;
 };
 
-export type AccordeonKeyEvent = {
+export type PaperFoldKeyEvent = {
   readonly key: string;
-  readonly currentTarget?: AccordeonHost | null;
+  readonly currentTarget?: PaperFoldHost | null;
   readonly preventDefault: () => void;
 };
 
-export type AccordeonProps = {
+export type PaperFoldProps = {
   readonly id?: string;
   readonly children?: ReactNode;
-  readonly mode?: AccordeonMode;
+  readonly mode?: PaperFoldMode;
   readonly forceFallback?: boolean;
   readonly folds?: number;
   readonly panels?: number;
@@ -40,46 +40,49 @@ function toEvenCount(mult: number, n?: number): number | null {
   return Math.max(2, scaled + (scaled % 2));
 }
 
-function resolveAccordeonPanelCount(panels?: number, folds?: number): number {
+function resolvePaperFoldPanelCount(panels?: number, folds?: number): number {
   return toEvenCount(2, folds) ?? toEvenCount(1, panels) ?? 4;
 }
 
-function buildAccordeonPolygon(pts: readonly number[], d: number): string {
+function buildPaperFoldPolygon(pts: readonly number[], d: number): string {
   const top = pts.map((x, i) => `${x}% ${(i % 2) * d}%`);
   const bot = pts.map((x, i) => `${x}% ${100 - (i % 2) * d}%`).toReversed();
   return `polygon(${top.concat(bot).join(', ')})`;
 }
 
-function applyAccordeonVars(
-  h: AccordeonHost,
+function applyPaperFoldVars(
+  h: PaperFoldHost,
   count: number,
-  p: AccordeonProps
+  p: PaperFoldProps
 ): void {
   const pts = Array.from(
     { length: count + 1 },
     (_, i) => Math.round((i * 10000) / count) / 100
   );
-  h.style.setProperty('--accordeon-panels', String(count));
-  h.style.setProperty('--accordeon-perspective', `${p.perspective ?? 1200}px`);
-  h.style.setProperty('--accordeon-max-angle', `${p.maxAngle ?? 0}deg`);
+  h.style.setProperty('--paper-fold-panels', String(count));
+  h.style.setProperty('--paper-fold-perspective', `${p.perspective ?? 1200}px`);
+  h.style.setProperty('--paper-fold-max-angle', `${p.maxAngle ?? 0}deg`);
   h.style.setProperty(
-    '--accordeon-clip-unfolded',
-    buildAccordeonPolygon(pts, 0)
+    '--paper-fold-clip-unfolded',
+    buildPaperFoldPolygon(pts, 0)
   );
-  h.style.setProperty('--accordeon-clip-folded', buildAccordeonPolygon(pts, 4));
+  h.style.setProperty(
+    '--paper-fold-clip-folded',
+    buildPaperFoldPolygon(pts, 4)
+  );
 }
 
-function syncAccordeonRoot(
-  el: AccordeonHost | null,
+function syncPaperFoldRoot(
+  el: PaperFoldHost | null,
   count: number,
-  p: AccordeonProps
+  p: PaperFoldProps
 ): void {
   if (!el) return;
-  applyAccordeonVars(el, count, p);
-  if (p.isFolded !== undefined) syncAccordeonMeshHost(el, p.isFolded);
+  applyPaperFoldVars(el, count, p);
+  if (p.isFolded !== undefined) syncPaperFoldMeshHost(el, p.isFolded);
 }
 
-function readDomFolded(t?: AccordeonHost | null, fallback?: boolean): boolean {
+function readDomFolded(t?: PaperFoldHost | null, fallback?: boolean): boolean {
   const attr = t?.getAttribute('data-folded');
   return attr ? attr === 'true' : Boolean(fallback);
 }
@@ -87,12 +90,12 @@ function readDomFolded(t?: AccordeonHost | null, fallback?: boolean): boolean {
 function syncUncontrolledDom(
   controlled: boolean,
   next: boolean,
-  t?: AccordeonHost | null
+  t?: PaperFoldHost | null
 ): void {
   if (controlled || !t) return;
   t.setAttribute('data-folded', String(next));
   t.setAttribute('aria-expanded', String(!next));
-  syncAccordeonMeshHost(t, next);
+  syncPaperFoldMeshHost(t, next);
 }
 
 function scheduleUnfoldResize(nextFolded: boolean): void {
@@ -100,9 +103,9 @@ function scheduleUnfoldResize(nextFolded: boolean): void {
   setTimeout(() => window.dispatchEvent(new Event('resize')), 600);
 }
 
-function handleAccordeonToggle(
-  p: AccordeonProps,
-  t?: AccordeonHost | null
+function handlePaperFoldToggle(
+  p: PaperFoldProps,
+  t?: PaperFoldHost | null
 ): boolean {
   const next = !(p.isFolded ?? readDomFolded(t, p.defaultFolded));
   syncUncontrolledDom(p.isFolded !== undefined, next, t);
@@ -111,13 +114,13 @@ function handleAccordeonToggle(
   return next;
 }
 
-function handleAccordeonKeyDown(
-  p: AccordeonProps,
-  event: AccordeonKeyEvent
+function handlePaperFoldKeyDown(
+  p: PaperFoldProps,
+  event: PaperFoldKeyEvent
 ): void {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   event.preventDefault();
-  handleAccordeonToggle(p, event.currentTarget);
+  handlePaperFoldToggle(p, event.currentTarget);
 }
 
 const numStr = (val: number | undefined, fallback: number): string =>
@@ -125,7 +128,7 @@ const numStr = (val: number | undefined, fallback: number): string =>
 
 function resolveMeshCanvasAttrs(
   spec: { readonly isFolded: boolean; readonly count: number },
-  p: AccordeonProps
+  p: PaperFoldProps
 ) {
   const segments = numStr(p.segments, 64);
   return {
@@ -138,10 +141,10 @@ function resolveMeshCanvasAttrs(
   };
 }
 
-export const accordeonSpatial = {
-  resolvePanelCount: resolveAccordeonPanelCount,
+export const paperFoldSpatial = {
+  resolvePanelCount: resolvePaperFoldPanelCount,
   resolveCanvasAttrs: resolveMeshCanvasAttrs,
-  syncRoot: syncAccordeonRoot,
-  handleToggle: handleAccordeonToggle,
-  handleKeyDown: handleAccordeonKeyDown,
+  syncRoot: syncPaperFoldRoot,
+  handleToggle: handlePaperFoldToggle,
+  handleKeyDown: handlePaperFoldKeyDown,
 } as const;

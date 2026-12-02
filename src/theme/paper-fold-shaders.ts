@@ -94,7 +94,7 @@ const quadIndices = (stride: number, ix: number, iy: number): number[] => {
   return [a, b, a + 1, b, b + 1, a + 1];
 };
 
-export function createAccordeonPlaneGeometry(segments?: number) {
+export function createPaperFoldPlaneGeometry(segments?: number) {
   const nx = Math.max(2, Math.floor(segments ?? 64));
   const cols = Array.from({ length: nx + 1 }, (_, ix) => ix);
   const positions = new Float32Array(
@@ -138,7 +138,7 @@ export const computeMeshMatrices = (aspect: number) => ({
   modelView: buildMv(aspect),
 });
 
-export const ACCORDEON_SHADERS = {
+export const PAPER_FOLD_SHADERS = {
   vertex: [
     'precision highp float;',
     'attribute vec3 position;attribute vec2 uv;',

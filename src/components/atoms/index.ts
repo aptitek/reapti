@@ -1,10 +1,10 @@
 export type {
-  AccordeonHost,
-  AccordeonKeyEvent,
-  AccordeonMode,
-  AccordeonProps,
-} from './accordeon';
-export { Accordeon } from './accordeon';
+  PaperFoldHost,
+  PaperFoldKeyEvent,
+  PaperFoldMode,
+  PaperFoldProps,
+} from './paper-fold';
+export { PaperFold } from './paper-fold';
 export { AnalogClock } from './analog-clock';
 export { AnimationDecorator } from './animation-decorator';
 export { type GalaxyMode, Galaxy } from './galaxy';

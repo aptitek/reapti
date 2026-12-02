@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   easeOutCubic,
-  getAccordeonMeshController,
-  mountAccordeonMeshCanvas,
-  resolveEffectiveAccordeonMode,
+  getPaperFoldMeshController,
+  mountPaperFoldMeshCanvas,
+  resolveEffectivePaperFoldMode,
   stepMeshProgress,
-  syncAccordeonMeshHost,
-} from '../../src/theme/accordeon-mesh.ts';
+  syncPaperFoldMeshHost,
+} from '../../src/theme/paper-fold-mesh.ts';
 import {
   DEFAULT_MESH_PALETTE,
   type MeshCanvasHost,
-} from '../../src/theme/accordeon-shaders.ts';
+} from '../../src/theme/paper-fold-shaders.ts';
 import { createMockWebGlHarness } from './webgl-mock-harness.ts';
 
 function withRestoredGlobals(keys: readonly string[], fn: () => void): void {
@@ -116,7 +116,7 @@ function setupMockObservers(themeState: { primary: string }) {
   };
 }
 
-describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
+describe('PaperFold Mesh Animation & Lifecycle Engine', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -157,28 +157,28 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
   it('resolves effective mode between css and mesh with WebGL and forceFallback checks', () => {
     withRestoredGlobals(['window'], () => {
       Reflect.deleteProperty(globalThis, 'window');
-      expect(resolveEffectiveAccordeonMode({})).toBe('css');
-      expect(resolveEffectiveAccordeonMode({ mode: 'css' })).toBe('css');
-      expect(resolveEffectiveAccordeonMode({ mode: 'mesh' })).toBe('css');
+      expect(resolveEffectivePaperFoldMode({})).toBe('css');
+      expect(resolveEffectivePaperFoldMode({ mode: 'css' })).toBe('css');
+      expect(resolveEffectivePaperFoldMode({ mode: 'mesh' })).toBe('css');
 
       Reflect.set(globalThis, 'window', {
         WebGLRenderingContext: function Gl() {},
       });
-      expect(resolveEffectiveAccordeonMode({ mode: 'css' })).toBe('css');
-      expect(resolveEffectiveAccordeonMode({ mode: 'mesh' })).toBe('mesh');
+      expect(resolveEffectivePaperFoldMode({ mode: 'css' })).toBe('css');
+      expect(resolveEffectivePaperFoldMode({ mode: 'mesh' })).toBe('mesh');
       expect(
-        resolveEffectiveAccordeonMode({ mode: 'mesh', forceFallback: true })
+        resolveEffectivePaperFoldMode({ mode: 'mesh', forceFallback: true })
       ).toBe('css');
     });
   });
 
   it('switches root host data-mode to css fallback when WebGL context acquisition fails at mount', () => {
-    expect(mountAccordeonMeshCanvas(null)).toBeUndefined();
+    expect(mountPaperFoldMeshCanvas(null)).toBeUndefined();
     expect(
-      mountAccordeonMeshCanvas({ getContext: () => null })
+      mountPaperFoldMeshCanvas({ getContext: () => null })
     ).toBeUndefined();
-    expect(getAccordeonMeshController(null)).toBeUndefined();
-    syncAccordeonMeshHost(null, true);
+    expect(getPaperFoldMeshController(null)).toBeUndefined();
+    syncPaperFoldMeshHost(null, true);
 
     const rootAttrs = new Map<string, string>([['data-mode', 'mesh']]);
     const mockRoot = {
@@ -188,10 +188,10 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
     } as unknown as Element;
 
     const noGlCanvas: MeshCanvasHost = {
-      closest: (sel) => (sel === '.accordeon_root' ? mockRoot : null),
+      closest: (sel) => (sel === '.paper_fold_root' ? mockRoot : null),
       getContext: () => null,
     };
-    expect(mountAccordeonMeshCanvas(noGlCanvas)).toBeUndefined();
+    expect(mountPaperFoldMeshCanvas(noGlCanvas)).toBeUndefined();
     expect(rootAttrs.get('data-mode')).toBe('css');
 
     const parentFallbackAttrs = new Map<string, string>();
@@ -201,7 +201,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       },
     } as unknown as Element;
     expect(
-      mountAccordeonMeshCanvas({ parentElement: parentEl })
+      mountPaperFoldMeshCanvas({ parentElement: parentEl })
     ).toBeUndefined();
     expect(parentFallbackAttrs.get('data-mode')).toBe('css');
   });
@@ -244,10 +244,10 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
         getContext: () => harness.gl,
       }) as unknown as MeshCanvasHost;
 
-      const cleanup = mountAccordeonMeshCanvas(canvas);
-      const ctrl = getAccordeonMeshController(rootEl);
+      const cleanup = mountPaperFoldMeshCanvas(canvas);
+      const ctrl = getPaperFoldMeshController(rootEl);
       expect(typeof cleanup).toBe('function');
-      expect(ctrl).toBe(getAccordeonMeshController(canvas));
+      expect(ctrl).toBe(getPaperFoldMeshController(canvas));
       if (!cleanup || !ctrl) return;
 
       expect(obs.getObserved()).toEqual({
@@ -271,7 +271,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       expect(obs.cancelledRafIds).toEqual([]);
 
       themeState.primary = '#cb4b16';
-      syncAccordeonMeshHost(rootEl, true);
+      syncPaperFoldMeshHost(rootEl, true);
       expect(canvasAttrs['data-animating']).toBe('true');
       expect(obs.pendingRaf.size).toBe(1);
       const [id1, cb1] = [...obs.pendingRaf.entries()][0] as [
@@ -289,7 +289,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       const id2 = [...obs.pendingRaf.keys()][0];
 
       // Reversing mid-animation cancels id2 and schedules id3
-      syncAccordeonMeshHost(rootEl, false);
+      syncPaperFoldMeshHost(rootEl, false);
       expect(obs.cancelledRafIds).toEqual([id2]);
       const [id3, cb3] = [...obs.pendingRaf.entries()][0] as [
         number,
@@ -312,7 +312,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       expect(harness.uniforms.get('uHasTexture')).toBe(1);
 
       // Start an animation right before unmount so cleanup() cancels active RAF
-      syncAccordeonMeshHost(rootEl, true);
+      syncPaperFoldMeshHost(rootEl, true);
       const unmountRafId = [...obs.pendingRaf.keys()][0] ?? 0;
       cleanup();
       const cancelCountAfterUnmount = obs.cancelledRafIds.length;
@@ -324,8 +324,8 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       expect(harness.getStats().lostContextCount).toBe(1);
       cleanup();
       expect(obs.cancelledRafIds).toHaveLength(cancelCountAfterUnmount);
-      expect(getAccordeonMeshController(rootEl)).toBeUndefined();
-      expect(getAccordeonMeshController(canvas)).toBeUndefined();
+      expect(getPaperFoldMeshController(rootEl)).toBeUndefined();
+      expect(getPaperFoldMeshController(canvas)).toBeUndefined();
     });
   });
 
@@ -353,8 +353,8 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
         getAttribute: (k) => (k === 'data-folded' ? 'true' : null),
         getContext: () => harness.gl,
       };
-      const cleanupPlain = mountAccordeonMeshCanvas(plainCanvas);
-      const ctrl = getAccordeonMeshController(plainCanvas);
+      const cleanupPlain = mountPaperFoldMeshCanvas(plainCanvas);
+      const ctrl = getPaperFoldMeshController(plainCanvas);
       expect(obs.getObserved().styleElPassed).toBe(obs.docEl);
       expect(obs.getObserved().resizeTarget).toBeNull();
       expect(typeof ctrl?.getProgress).toBe('function');
@@ -391,7 +391,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       const elCanvas = Object.assign(new MockDomElement(), {
         getContext: () => harness.gl,
       }) as unknown as MeshCanvasHost;
-      const cleanupEl = mountAccordeonMeshCanvas(elCanvas);
+      const cleanupEl = mountPaperFoldMeshCanvas(elCanvas);
       expect(obs.getObserved().resizeTarget).toBe(
         elCanvas as unknown as Element
       );
@@ -403,19 +403,19 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       Reflect.set(globalThis, 'document', { documentElement: {} as Element });
       Reflect.deleteProperty(globalThis, 'ResizeObserver');
       Reflect.deleteProperty(globalThis, 'MutationObserver');
-      const noObsCleanup = mountAccordeonMeshCanvas({
+      const noObsCleanup = mountPaperFoldMeshCanvas({
         parentElement: {} as Element,
         getContext: () => harness.gl,
       });
       noObsCleanup?.();
 
       Reflect.deleteProperty(globalThis, 'Element');
-      const minimalCleanup = mountAccordeonMeshCanvas({
+      const minimalCleanup = mountPaperFoldMeshCanvas({
         getContext: () => harness.gl,
       });
       minimalCleanup?.();
-      expect(typeof resolveEffectiveAccordeonMode).toBe('function');
-      expect(typeof syncAccordeonMeshHost).toBe('function');
+      expect(typeof resolveEffectivePaperFoldMode).toBe('function');
+      expect(typeof syncPaperFoldMeshHost).toBe('function');
     });
   });
 });

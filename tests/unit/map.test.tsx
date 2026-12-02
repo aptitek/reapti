@@ -4,7 +4,7 @@ import { Map3D } from '../../src/components/molecules/map.tsx';
 import { mapRuntime } from '../../src/theme/map-runtime.ts';
 
 describe('Map3D Molecule', () => {
-  it('renders foldable Accordeon 3D map with MapPin anchor and controls', () => {
+  it('renders foldable PaperFold 3D map with MapPin anchor and controls', () => {
     const html = renderToStaticMarkup(
       <Map3D
         id="campus-map"
@@ -16,7 +16,7 @@ describe('Map3D Molecule', () => {
     expect(html).toContain('id="campus-map"');
     expect(html).toContain('class="map_root custom_map"');
     expect(html).toContain('data-testid="map-3d"');
-    expect(html).toContain('data-testid="map-accordeon"');
+    expect(html).toContain('data-testid="map-paper-fold"');
     expect(html).toContain(
       'aria-label="Campus Paris-Saclay — Interactive 3D vector map"'
     );
@@ -36,7 +36,7 @@ describe('Map3D Molecule', () => {
       <Map3D foldable={false} showPin={false} locale="fr" />
     );
     expect(flatHtml).toContain('class="map_root"');
-    expect(flatHtml).not.toContain('data-testid="map-accordeon"');
+    expect(flatHtml).not.toContain('data-testid="map-paper-fold"');
     expect(flatHtml).not.toContain('data-testid="map-pin-anchor"');
     expect(flatHtml).not.toContain('data-testid="map-controls"');
     expect(flatHtml).toContain('Carte vectorielle 3D interactive');
@@ -58,7 +58,7 @@ describe('Map3D Molecule', () => {
     expect(fbHtml).toContain('Tour Eiffel');
   });
 
-  it('wires root ref sizing, stage click handler, and Accordeon toggle', () => {
+  it('wires root ref sizing, stage click handler, and PaperFold toggle', () => {
     const toggled: boolean[] = [];
     const el = Map3D({
       width: 480,

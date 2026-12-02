@@ -1,45 +1,45 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ACCORDEON_SHADERS,
+  PAPER_FOLD_SHADERS,
   type MeshCanvasHost,
-} from '../../src/theme/accordeon-shaders.ts';
-import { createAccordeonMeshRenderer } from '../../src/theme/accordeon-webgl.ts';
+} from '../../src/theme/paper-fold-shaders.ts';
+import { createPaperFoldMeshRenderer } from '../../src/theme/paper-fold-webgl.ts';
 import { createMockWebGlHarness } from './webgl-mock-harness.ts';
 
-describe('Accordeon WebGL Renderer', () => {
+describe('PaperFold WebGL Renderer', () => {
   it('returns null safely when WebGL context, shader compilation, or program linking fails', () => {
-    expect(createAccordeonMeshRenderer({ canvas: {} })).toBeNull();
+    expect(createPaperFoldMeshRenderer({ canvas: {} })).toBeNull();
     expect(
-      createAccordeonMeshRenderer({ canvas: { getContext: () => null } })
+      createPaperFoldMeshRenderer({ canvas: { getContext: () => null } })
     ).toBeNull();
 
     const shaderNull = createMockWebGlHarness({ shaderNull: true });
     expect(
-      createAccordeonMeshRenderer({
+      createPaperFoldMeshRenderer({
         canvas: { getContext: () => shaderNull.gl },
       })
     ).toBeNull();
 
     const vsFail = createMockWebGlHarness({ failVertexCompile: true });
     expect(
-      createAccordeonMeshRenderer({ canvas: { getContext: () => vsFail.gl } })
+      createPaperFoldMeshRenderer({ canvas: { getContext: () => vsFail.gl } })
     ).toBeNull();
     expect(vsFail.deletedShaders).toHaveLength(1);
 
     const fsFail = createMockWebGlHarness({ failFragmentCompile: true });
     expect(
-      createAccordeonMeshRenderer({ canvas: { getContext: () => fsFail.gl } })
+      createPaperFoldMeshRenderer({ canvas: { getContext: () => fsFail.gl } })
     ).toBeNull();
     expect(fsFail.deletedShaders).toHaveLength(1);
 
     const progNull = createMockWebGlHarness({ programNull: true });
     expect(
-      createAccordeonMeshRenderer({ canvas: { getContext: () => progNull.gl } })
+      createPaperFoldMeshRenderer({ canvas: { getContext: () => progNull.gl } })
     ).toBeNull();
 
     const linkFail = createMockWebGlHarness({ failLink: true });
     expect(
-      createAccordeonMeshRenderer({ canvas: { getContext: () => linkFail.gl } })
+      createPaperFoldMeshRenderer({ canvas: { getContext: () => linkFail.gl } })
     ).toBeNull();
     expect(linkFail.deletedPrograms).toHaveLength(1);
   });
@@ -57,7 +57,7 @@ describe('Accordeon WebGL Renderer', () => {
       getContext: getContextSpy,
     };
 
-    const renderer = createAccordeonMeshRenderer({
+    const renderer = createPaperFoldMeshRenderer({
       canvas,
       folds: 3,
       depth: 0.35,
@@ -69,8 +69,8 @@ describe('Accordeon WebGL Renderer', () => {
     if (!renderer) return;
 
     expect([...harness.shaderSources.values()]).toEqual([
-      ACCORDEON_SHADERS.vertex,
-      ACCORDEON_SHADERS.fragment,
+      PAPER_FOLD_SHADERS.vertex,
+      PAPER_FOLD_SHADERS.fragment,
     ]);
     expect(harness.bufferUploads).toEqual([
       [0x8892, 9 * 3 * 3, 0x88e4, { id: 'buf-1' }],
@@ -176,7 +176,7 @@ describe('Accordeon WebGL Renderer', () => {
       missingUvAttrib: true,
       noLoseContextExt: true,
     });
-    const renderer = createAccordeonMeshRenderer({
+    const renderer = createPaperFoldMeshRenderer({
       canvas: { getContext: () => harness.gl },
     });
     expect(renderer).not.toBeNull();
@@ -187,6 +187,6 @@ describe('Accordeon WebGL Renderer', () => {
     expect(harness.getStats().enabledAttribs).toEqual([0]);
     renderer.destroy();
     expect(harness.getStats().lostContextCount).toBe(0);
-    expect(typeof createAccordeonMeshRenderer).toBe('function');
+    expect(typeof createPaperFoldMeshRenderer).toBe('function');
   });
 });

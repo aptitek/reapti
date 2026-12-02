@@ -158,7 +158,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'notFoundDetails',
       'unexpectedErrorDetails',
       'switchLabel',
-      'accordeonLabel',
+      'paperFoldLabel',
       'analogClockLabel',
       'digitalClockLabel',
       'digitalClockIncrement',
@@ -187,11 +187,11 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'switchLabel')).toBe(
       'Interrupteur à bascule'
     );
-    expect(resolveA11yString('en', 'accordeonLabel')).toBe(
-      'Interactive 3D accordion region'
+    expect(resolveA11yString('en', 'paperFoldLabel')).toBe(
+      'Interactive 3D paper fold region'
     );
-    expect(resolveA11yString('fr', 'accordeonLabel')).toBe(
-      'Région pliable en accordéon 3D'
+    expect(resolveA11yString('fr', 'paperFoldLabel')).toBe(
+      'Région pliable en papier 3D'
     );
     expect(resolveA11yString('en', 'galaxyLabel')).toBe(
       'Interactive starfield background'

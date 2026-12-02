@@ -1,19 +1,19 @@
 import {
-  ACCORDEON_SHADERS,
+  PAPER_FOLD_SHADERS,
   computeMeshMatrices,
-  createAccordeonPlaneGeometry,
+  createPaperFoldPlaneGeometry,
   DEFAULT_MESH_PALETTE,
   measureMeshCanvas,
   type MeshCanvasHost,
   type MeshGlContext,
   type MeshThemePalette,
-} from './accordeon-shaders';
+} from './paper-fold-shaders';
 import { webglProgram } from './webgl-program';
 
 export {
-  ACCORDEON_SHADERS,
+  PAPER_FOLD_SHADERS,
   computeMeshMatrices,
-  createAccordeonPlaneGeometry,
+  createPaperFoldPlaneGeometry,
   DEFAULT_MESH_PALETTE,
   measureMeshCanvas,
 };
@@ -70,8 +70,8 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const createGlProgram = (gl: MeshGlContext): WebGLProgram | null =>
   webglProgram.createProgram(
     gl,
-    ACCORDEON_SHADERS.vertex,
-    ACCORDEON_SHADERS.fragment
+    PAPER_FOLD_SHADERS.vertex,
+    PAPER_FOLD_SHADERS.fragment
   );
 
 function uploadBuffer(
@@ -114,7 +114,7 @@ function setupGlResources(
   if (!gl) return null;
   const program = createGlProgram(gl);
   if (!program) return null;
-  const g = createAccordeonPlaneGeometry(segments);
+  const g = createPaperFoldPlaneGeometry(segments);
   return {
     gl,
     program,
@@ -242,7 +242,7 @@ function buildInstance(
   };
 }
 
-export function createAccordeonMeshRenderer(
+export function createPaperFoldMeshRenderer(
   opts: MeshRendererOptions
 ): MeshRendererInstance | null {
   const res = setupGlResources(opts.canvas, opts.segments);

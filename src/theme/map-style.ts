@@ -2,6 +2,8 @@ import type {
   DataDrivenPropertyValueSpecification,
   FilterSpecification,
   LayerSpecification,
+  LightSpecification,
+  SkySpecification,
   StyleSpecification,
 } from 'maplibre-gl';
 import {
@@ -181,13 +183,10 @@ const extExpr = (
 ];
 
 const buildBuildingLayers = (
-  p: ThemeSemanticPalette,
+  color: string,
   enable3d: boolean
 ): LayerSpecification[] => {
-  const base = fillLayer('building', 'building', {
-    color: p.outline,
-    opacity: 0.55,
-  });
+  const base = fillLayer('building', 'building', { color, opacity: 0.55 });
   if (!enable3d) return [base];
   return [
     base,
@@ -198,7 +197,7 @@ const buildBuildingLayers = (
       'source-layer': 'building',
       minzoom: 13,
       paint: {
-        'fill-extrusion-color': p.outline,
+        'fill-extrusion-color': color,
         'fill-extrusion-height': extExpr('render_height', 'height', 12),
         'fill-extrusion-base': extExpr('render_min_height', 'min_height', 0),
         'fill-extrusion-opacity': 0.9,
@@ -206,6 +205,28 @@ const buildBuildingLayers = (
     },
   ];
 };
+
+const buildSky = (
+  p: ThemeSemanticPalette,
+  mode: ThemeMode
+): SkySpecification => ({
+  'sky-color': mode === 'light' ? p.tertiary : p.background,
+  'horizon-color': mode === 'light' ? p.background : p.surface,
+  'fog-color': p.surface,
+  'sky-horizon-blend': 0.8,
+  'horizon-fog-blend': 0.5,
+  'fog-ground-blend': 0.5,
+});
+
+const buildLight = (
+  p: ThemeSemanticPalette,
+  mode: ThemeMode
+): LightSpecification => ({
+  anchor: 'viewport',
+  color: mode === 'light' ? p.surfaceBright : p.onSurfaceVariant,
+  intensity: 0.45,
+  position: [1.15, 210, 45],
+});
 
 const pickTheme = (o?: MapStyleOptions): ThemeName => o?.theme ?? DEFAULT_THEME;
 const pickMode = (o?: MapStyleOptions): ThemeMode =>
@@ -215,22 +236,20 @@ const pickUrl = (o?: MapStyleOptions): string =>
 const pick3d = (o?: MapStyleOptions): boolean => o?.enable3dBuildings !== false;
 
 function buildMapStyle(options?: MapStyleOptions): StyleSpecification {
-  const p = getThemeDefinition(pickTheme(options)).modes[pickMode(options)];
+  const mode = pickMode(options);
+  const def = getThemeDefinition(pickTheme(options));
+  const p = def.modes[mode];
   return {
     version: 8,
     sources: { [SRC]: { type: 'vector', url: pickUrl(options) } },
     sprite: DEFAULT_SPRITE,
     glyphs: DEFAULT_GLYPHS,
-    light: {
-      anchor: 'viewport',
-      color: p.onSurfaceVariant,
-      intensity: 0.45,
-      position: [1.15, 210, 45],
-    },
+    sky: buildSky(p, mode),
+    light: buildLight(p, mode),
     layers: [
       ...buildBaseLayers(p),
       ...buildRoadLayers(p),
-      ...buildBuildingLayers(p, pick3d(options)),
+      ...buildBuildingLayers(def.modes.dark.outline, pick3d(options)),
       labelLayer('road-label', 'transportation_name', {
         p,
         bold: false,

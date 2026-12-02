@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACCORDEON_SHADERS,
+  PAPER_FOLD_SHADERS,
   computeMeshMatrices,
-  createAccordeonPlaneGeometry,
+  createPaperFoldPlaneGeometry,
   DEFAULT_MESH_PALETTE,
   isMeshWebGLSupported,
   measureMeshCanvas,
   resolveMeshThemePalette,
-} from '../../src/theme/accordeon-shaders.ts';
+} from '../../src/theme/paper-fold-shaders.ts';
 
-describe('Accordeon Shaders, Geometry & Theme Palette Math', () => {
+describe('PaperFold Shaders, Geometry & Theme Palette Math', () => {
   it('detects WebGL support across SSR and browser window states', () => {
     const prev = Reflect.get(globalThis, 'window');
     try {
@@ -110,13 +110,13 @@ describe('Accordeon Shaders, Geometry & Theme Palette Math', () => {
   });
 
   it('builds subdivided plane geometry with exact vertex, UV, and quad triangle indices', () => {
-    const defaultGeom = createAccordeonPlaneGeometry();
+    const defaultGeom = createPaperFoldPlaneGeometry();
     expect(defaultGeom.positions).toHaveLength(65 * 3 * 3);
     expect(defaultGeom.uvs).toHaveLength(65 * 3 * 2);
     expect(defaultGeom.indices).toHaveLength(64 * 2 * 6);
     expect(defaultGeom.indexCount).toBe(768);
 
-    const minGeom = createAccordeonPlaneGeometry(1);
+    const minGeom = createPaperFoldPlaneGeometry(1);
     expect(minGeom.positions).toHaveLength(3 * 3 * 3);
     expect(Array.from(minGeom.positions.slice(0, 9))).toEqual([
       -1, 1, 0, 0, 1, 0, 1, 1, 0,
@@ -147,21 +147,23 @@ describe('Accordeon Shaders, Geometry & Theme Palette Math', () => {
   });
 
   it('exports beveled W-fold vertex shader and SDF rounded fragment shader', () => {
-    expect(ACCORDEON_SHADERS.vertex).toContain('uniform float uFoldProgress;');
-    expect(ACCORDEON_SHADERS.vertex).toContain('uniform float uFolds;');
-    expect(ACCORDEON_SHADERS.vertex).toContain('uniform float uDepth;');
-    expect(ACCORDEON_SHADERS.vertex).toContain('float r = 0.08;');
-    expect(ACCORDEON_SHADERS.vertex).toContain(
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('uniform float uFoldProgress;');
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('uniform float uFolds;');
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('uniform float uDepth;');
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('float r = 0.08;');
+    expect(PAPER_FOLD_SHADERS.vertex).toContain(
       'computedNormal = normalize(vec3(-dzdx, 0.0, 1.0));'
     );
-    expect(ACCORDEON_SHADERS.fragment).toContain('float roundedBoxSdf');
-    expect(ACCORDEON_SHADERS.fragment).toContain('getProceduralMapColor');
-    expect(ACCORDEON_SHADERS.fragment).toContain('float ao = 1.0 - smoothstep');
-    expect(ACCORDEON_SHADERS.fragment).toContain(
+    expect(PAPER_FOLD_SHADERS.fragment).toContain('float roundedBoxSdf');
+    expect(PAPER_FOLD_SHADERS.fragment).toContain('getProceduralMapColor');
+    expect(PAPER_FOLD_SHADERS.fragment).toContain(
+      'float ao = 1.0 - smoothstep'
+    );
+    expect(PAPER_FOLD_SHADERS.fragment).toContain(
       'float bezelHighlight = spec * vBezel * 0.22;'
     );
-    expect(ACCORDEON_SHADERS.vertex).toContain('precision highp float;');
-    expect(ACCORDEON_SHADERS.fragment).toContain(
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('precision highp float;');
+    expect(PAPER_FOLD_SHADERS.fragment).toContain(
       'texture2D(uTexture,vec2(vUv.x,1.0-vUv.y))'
     );
   });

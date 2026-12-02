@@ -5,6 +5,7 @@ import { solarizedTheme } from '../../src/theme/theme-engine.ts';
 describe('map-style procedural 3D MapLibre style generator', () => {
   it('builds a Solarized Light & Dark 3D vector style with building-3d fill-extrusion and theme palette tokens', () => {
     const p = solarizedTheme.modes.light;
+    const buildingGray = solarizedTheme.modes.dark.outline;
     const light = mapStyle.buildMapStyle({ theme: 'solarized', mode: 'light' });
     expect(light).toEqual({
       version: 8,
@@ -16,9 +17,17 @@ describe('map-style procedural 3D MapLibre style generator', () => {
       },
       sprite: 'https://tiles.openfreemap.org/sprites/ofm_f384/ofm',
       glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      sky: {
+        'sky-color': p.tertiary,
+        'horizon-color': p.background,
+        'fog-color': p.surface,
+        'sky-horizon-blend': 0.8,
+        'horizon-fog-blend': 0.5,
+        'fog-ground-blend': 0.5,
+      },
       light: {
         anchor: 'viewport',
-        color: p.onSurfaceVariant,
+        color: p.surfaceBright,
         intensity: 0.45,
         position: [1.15, 210, 45],
       },
@@ -163,7 +172,7 @@ describe('map-style procedural 3D MapLibre style generator', () => {
           type: 'fill',
           source: 'openmaptiles',
           'source-layer': 'building',
-          paint: { 'fill-color': p.outline, 'fill-opacity': 0.55 },
+          paint: { 'fill-color': buildingGray, 'fill-opacity': 0.55 },
         },
         {
           id: 'building-3d',
@@ -172,7 +181,7 @@ describe('map-style procedural 3D MapLibre style generator', () => {
           'source-layer': 'building',
           minzoom: 13,
           paint: {
-            'fill-extrusion-color': p.outline,
+            'fill-extrusion-color': buildingGray,
             'fill-extrusion-height': [
               'interpolate',
               ['linear'],
@@ -251,6 +260,15 @@ describe('map-style procedural 3D MapLibre style generator', () => {
         ? darkBg.paint?.['background-color']
         : undefined
     ).toBe(solarizedTheme.modes.dark.surface);
+    expect(dark.light?.color).toBe(solarizedTheme.modes.dark.onSurfaceVariant);
+    expect(dark.sky).toEqual({
+      'sky-color': solarizedTheme.modes.dark.background,
+      'horizon-color': solarizedTheme.modes.dark.surface,
+      'fog-color': solarizedTheme.modes.dark.surface,
+      'sky-horizon-blend': 0.8,
+      'horizon-fog-blend': 0.5,
+      'fog-ground-blend': 0.5,
+    });
   });
 
   it('omits 3D extruded buildings when enable3dBuildings is false and defaults cleanly', () => {

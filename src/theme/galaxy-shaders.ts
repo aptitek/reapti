@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { solarizedPalette } from '../tokens/md3';
-import type { MeshCanvasHost } from './accordeon-shaders';
+import type { MeshCanvasHost } from './paper-fold-shaders';
 import { webglProgram, type RgbVec3 } from './webgl-program';
 
 export type GalaxyGlContext = WebGLRenderingContext;

@@ -222,5 +222,9 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(GALAXY_SHADERS.fragment).toContain('KelvinColor');
     expect(GALAXY_SHADERS.fragment).not.toContain('MAT45');
     expect(galaxyShaders.isGalaxyWebGLSupported()).toBe(false);
+    expect(
+      galaxyShaders.measureGalaxyCanvas({ clientWidth: 640, clientHeight: 360 })
+        .aspect
+    ).toBeCloseTo(16 / 9, 4);
   });
 });

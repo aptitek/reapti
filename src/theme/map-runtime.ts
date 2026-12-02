@@ -8,9 +8,9 @@ import { mapState } from './map-state';
 import { mapStyle } from './map-style';
 import { domUtils } from './dom-utils';
 import {
-  getAccordeonMeshController,
-  syncAccordeonMeshHost,
-} from './accordeon-mesh';
+  getPaperFoldMeshController,
+  syncPaperFoldMeshHost,
+} from './paper-fold-mesh';
 
 export { mapState, mapStyle };
 
@@ -123,7 +123,7 @@ const qNode = (r: MapDomNode, s: string): MapDomNode | null =>
   r.querySelector ? r.querySelector(s) : null;
 
 const pushTex = (
-  ctrl: NonNullable<ReturnType<typeof getAccordeonMeshController>>,
+  ctrl: NonNullable<ReturnType<typeof getPaperFoldMeshController>>,
   cvs: MapDomNode,
   force: boolean
 ) => {
@@ -131,7 +131,7 @@ const pushTex = (
 };
 
 const syncMeshTexture = (root: MapDomNode, force: boolean): void => {
-  const ctrl = getAccordeonMeshController(qNode(root, '.accordeon_root'));
+  const ctrl = getPaperFoldMeshController(qNode(root, '.paper_fold_root'));
   if (!ctrl) return;
   const cvs = qNode(root, '.maplibregl-canvas');
   if (cvs) pushTex(ctrl, cvs, force);
@@ -140,11 +140,11 @@ const syncMeshTexture = (root: MapDomNode, force: boolean): void => {
 function setFoldedAttrs(root: MapDomNode, folded: boolean): void {
   syncMeshTexture(root, true);
   root.setAttribute('data-folded', String(folded));
-  const acc = qNode(root, '.accordeon_root');
+  const acc = qNode(root, '.paper_fold_root');
   if (!acc) return;
   acc.setAttribute('data-folded', String(folded));
   acc.setAttribute('aria-expanded', String(!folded));
-  syncAccordeonMeshHost(acc, folded);
+  syncPaperFoldMeshHost(acc, folded);
 }
 
 function applyTilt(entry: MapEntry, folded: boolean): void {

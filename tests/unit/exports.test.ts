@@ -14,9 +14,9 @@ import {
   ScheduleCalendar,
   scheduleMath,
   ScheduleViews,
-  Accordeon,
-  ACCORDEON_SHADERS,
-  accordeonSpatial,
+  PaperFold,
+  PAPER_FOLD_SHADERS,
+  paperFoldSpatial,
   AnalogClock,
   analogClockMath,
   analogClockRuntime,
@@ -26,8 +26,8 @@ import {
   applyTheme,
   COMMUTE_ANIMATION_PRESETS,
   computeMeshMatrices,
-  createAccordeonMeshRenderer,
-  createAccordeonPlaneGeometry,
+  createPaperFoldMeshRenderer,
+  createPaperFoldPlaneGeometry,
   debugNeonPalette,
   debugTheme,
   DEFAULT_GALAXY_PALETTE,
@@ -60,7 +60,7 @@ import {
   galaxyRuntime,
   galaxyShaders,
   galaxyWebgl,
-  getAccordeonMeshController,
+  getPaperFoldMeshController,
   getThemeDefinition,
   getThemePaletteHexes,
   HoldButton,
@@ -75,9 +75,9 @@ import {
   md3SemanticTokens,
   md3Tokens,
   measureMeshCanvas,
-  mountAccordeonMeshCanvas,
+  mountPaperFoldMeshCanvas,
   resolveA11yString,
-  resolveEffectiveAccordeonMode,
+  resolveEffectivePaperFoldMode,
   resolveErrorInfo,
   resolveLocale,
   resolveMeshThemePalette,
@@ -97,7 +97,7 @@ import {
   SUPPORTED_LOCALES,
   Switch,
   switchShadow,
-  syncAccordeonMeshHost,
+  syncPaperFoldMeshHost,
   THEME_MODES,
   THEME_NAMES,
   THEMES,
@@ -120,7 +120,7 @@ import {
 
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
-    expect(typeof Accordeon).toBe('function');
+    expect(typeof PaperFold).toBe('function');
     expect(typeof SplitChip).toBe('function');
     expect(typeof SplitChipSegmentItem).toBe('function');
     expect(typeof splitChipState.resolveSegmentPosition).toBe('function');
@@ -141,20 +141,20 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     );
     expect(TIME_ANIMATION_PRESETS['time-clock']).toContain('anim_clock_minute');
     expect(typeof switchShadow.attachSwitchSlots).toBe('function');
-    expect(typeof accordeonSpatial.resolvePanelCount).toBe('function');
-    expect(typeof createAccordeonMeshRenderer).toBe('function');
-    expect(typeof createAccordeonPlaneGeometry).toBe('function');
+    expect(typeof paperFoldSpatial.resolvePanelCount).toBe('function');
+    expect(typeof createPaperFoldMeshRenderer).toBe('function');
+    expect(typeof createPaperFoldPlaneGeometry).toBe('function');
     expect(typeof computeMeshMatrices).toBe('function');
     expect(typeof easeOutCubic).toBe('function');
-    expect(typeof getAccordeonMeshController).toBe('function');
+    expect(typeof getPaperFoldMeshController).toBe('function');
     expect(typeof isMeshWebGLSupported).toBe('function');
     expect(typeof measureMeshCanvas).toBe('function');
-    expect(typeof mountAccordeonMeshCanvas).toBe('function');
-    expect(typeof resolveEffectiveAccordeonMode).toBe('function');
+    expect(typeof mountPaperFoldMeshCanvas).toBe('function');
+    expect(typeof resolveEffectivePaperFoldMode).toBe('function');
     expect(typeof resolveMeshThemePalette).toBe('function');
     expect(typeof stepMeshProgress).toBe('function');
-    expect(typeof syncAccordeonMeshHost).toBe('function');
-    expect(ACCORDEON_SHADERS.vertex).toContain('uFoldProgress');
+    expect(typeof syncPaperFoldMeshHost).toBe('function');
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('uFoldProgress');
     expect(DEFAULT_MESH_PALETTE.land).toEqual([0.933, 0.91, 0.835]);
     expect(typeof Galaxy).toBe('function');
     expect(typeof galaxyShaders.resolveGalaxyConfig).toBe('function');

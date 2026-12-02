@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cva } from 'styled-system/css';
 import { Box, Flex } from 'styled-system/jsx';
-import { Accordeon } from '~/components/atoms/accordeon.tsx';
+import { PaperFold } from '~/components/atoms/paper-fold.tsx';
 
 const storyFrameRecipe = cva({
   base: {
-    inlineSize: 'var(--story-accordeon-w, 640px)',
-    maxInlineSize: 'var(--story-accordeon-max-w, 92vw)',
-    blockSize: 'var(--story-accordeon-h, 360px)',
+    inlineSize: 'var(--story-paper-fold-w, 640px)',
+    maxInlineSize: 'var(--story-paper-fold-max-w, 92vw)',
+    blockSize: 'var(--story-paper-fold-h, 360px)',
     padding: '2',
   },
 });
@@ -86,7 +86,7 @@ const mapBarRecipe = cva({
 
 function StoryMapSurface() {
   return (
-    <Flex className={mapSheetRecipe()} data-testid="accordeon-story-surface">
+    <Flex className={mapSheetRecipe()} data-testid="paper-fold-story-surface">
       <Box className={mapDotsRecipe()} aria-hidden="true" />
       <Box className={mapRoadRecipe()} aria-hidden="true" />
       <Flex
@@ -104,8 +104,8 @@ function StoryMapSurface() {
 }
 
 const meta = {
-  title: 'Atoms/Accordeon',
-  component: Accordeon,
+  title: 'Atoms/PaperFold',
+  component: PaperFold,
   parameters: {
     layout: 'centered',
   },
@@ -128,7 +128,7 @@ const meta = {
     locale: 'en',
     children: <StoryMapSurface />,
   },
-} satisfies Meta<typeof Accordeon>;
+} satisfies Meta<typeof PaperFold>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

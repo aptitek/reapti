@@ -21,22 +21,28 @@ export type { AnimationEventDetail, AnimationSpeed } from './animation-presets';
 export type { AnimationPresetName } from './animation-presets';
 export type { AnimationStageHost, AnimationTrigger } from './animation-presets';
 export { animationDecorator, ANIMATION_PRESETS } from './animation-presets';
-export { accordeonSpatial } from './accordeon-spatial';
-export { resolveEffectiveAccordeonMode, easeOutCubic } from './accordeon-mesh';
-export { createAccordeonMeshRenderer } from './accordeon-mesh';
-export { getAccordeonMeshController, stepMeshProgress } from './accordeon-mesh';
-export type { MeshAnimationSnapshot } from './accordeon-mesh';
-export { mountAccordeonMeshCanvas } from './accordeon-mesh';
-export { resolveMeshThemePalette } from './accordeon-mesh';
-export type { MeshHostController } from './accordeon-mesh';
-export { syncAccordeonMeshHost, isMeshWebGLSupported } from './accordeon-mesh';
-export { createAccordeonPlaneGeometry } from './accordeon-webgl';
-export type { MeshRendererInstance } from './accordeon-webgl';
-export { type MeshRendererOptions, ACCORDEON_SHADERS } from './accordeon-webgl';
-export { DEFAULT_MESH_PALETTE, computeMeshMatrices } from './accordeon-webgl';
-export { measureMeshCanvas } from './accordeon-webgl';
-export type { MeshThemePalette, MeshCanvasHost } from './accordeon-shaders';
-export type { MeshGlContext } from './accordeon-shaders';
+export { paperFoldSpatial } from './paper-fold-spatial';
+export { resolveEffectivePaperFoldMode, easeOutCubic } from './paper-fold-mesh';
+export { createPaperFoldMeshRenderer } from './paper-fold-mesh';
+export {
+  getPaperFoldMeshController,
+  stepMeshProgress,
+} from './paper-fold-mesh';
+export type { MeshAnimationSnapshot } from './paper-fold-mesh';
+export { mountPaperFoldMeshCanvas } from './paper-fold-mesh';
+export { resolveMeshThemePalette } from './paper-fold-mesh';
+export type { MeshHostController } from './paper-fold-mesh';
+export { syncPaperFoldMeshHost, isMeshWebGLSupported } from './paper-fold-mesh';
+export { createPaperFoldPlaneGeometry } from './paper-fold-webgl';
+export type { MeshRendererInstance } from './paper-fold-webgl';
+export {
+  type MeshRendererOptions,
+  PAPER_FOLD_SHADERS,
+} from './paper-fold-webgl';
+export { DEFAULT_MESH_PALETTE, computeMeshMatrices } from './paper-fold-webgl';
+export { measureMeshCanvas } from './paper-fold-webgl';
+export type { MeshThemePalette, MeshCanvasHost } from './paper-fold-shaders';
+export type { MeshGlContext } from './paper-fold-shaders';
 export type { FlipCardOpticalState, FlipCardProps } from './flip-card-motion';
 export type { FlipCardPointerEvent, FlipCardHost } from './flip-card-motion';
 export type { FlipCardClickEvent, FlipCardElevation } from './flip-card-motion';
