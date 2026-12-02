@@ -1,4 +1,4 @@
-# Reapt
+# Reapti
 
 Material Design 3, Solarized, and Panda CSS React component library with strict Haskell-grade architectural quality gates.
 
@@ -7,8 +7,8 @@ Material Design 3, Solarized, and Panda CSS React component library with strict 
 Install the library and import components, tokens, or error boundaries alongside the bundled stylesheet:
 
 ```tsx
-import { ErrorBoundaryView, StrategicSectionBoundary, md3Tokens } from 'reapt';
-import 'reapt/style.css';
+import { ErrorBoundaryView, StrategicSectionBoundary, md3Tokens } from 'reapti';
+import 'reapti/style.css';
 ```
 
 ## Quality Gates

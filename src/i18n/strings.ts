@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, resolveLocale, SUPPORTED_LOCALES } from './locales';
 export const A11Y_STRINGS = {
   en: {
     appMain: 'Main application content',
-    appTitle: 'Reapt Component Library',
+    appTitle: 'Reapti Component Library',
     appDescription: 'Material Design 3 & Panda CSS React Component Library',
     errorTitle: 'Error',
     errorBoundaryLabel: 'Diagnostic error boundary',
@@ -46,7 +46,7 @@ export const A11Y_STRINGS = {
   },
   fr: {
     appMain: 'Contenu principal de l’application',
-    appTitle: 'Bibliothèque de composants Reapt',
+    appTitle: 'Bibliothèque de composants Reapti',
     appDescription:
       'Bibliothèque de composants React Material Design 3 et Panda CSS',
     errorTitle: 'Erreur',

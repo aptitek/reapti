@@ -180,7 +180,9 @@ describe('Localized Accessibility Strings (i18n)', () => {
         expect(resolved.length).toBeGreaterThan(0);
       }
     }
-    expect(resolveA11yString('en', 'appTitle')).toBe('Reapt Component Library');
+    expect(resolveA11yString('en', 'appTitle')).toBe(
+      'Reapti Component Library'
+    );
     expect(resolveA11yString('en', 'switchLabel')).toBe('Toggle switch');
     expect(resolveA11yString('fr', 'switchLabel')).toBe(
       'Interrupteur à bascule'

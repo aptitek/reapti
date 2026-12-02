@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: Mandatory architectural guardrails, Haskell-grade functional purity rules, and first-time-right quality gate instructions for the Reapt React component library.
+description: Mandatory architectural guardrails, Haskell-grade functional purity rules, and first-time-right quality gate instructions for the Reapti React component library.
 ---
 
 # Architectural Guardrails & First-Time-Right Quality Gates
 
-This repository (`reapt`) enforces a zero-tolerance, Haskell-grade architectural fortress for a framework-agnostic React component library. Every commit and push is gated by 20 static analysis checks (`pnpm run lint`), strict Conventional Commits (`commitlint.config.mjs`), and 4 test suites (`pnpm run test`: unit 100% coverage, StrykerJS mutation testing `>= 95%`, Storybook browser tests, and Playwright Storybook WCAG 2.2 AA E2E tests).
+This repository (`reapti`) enforces a zero-tolerance, Haskell-grade architectural fortress for a framework-agnostic React component library. Every commit and push is gated by 20 static analysis checks (`pnpm run lint`), strict Conventional Commits (`commitlint.config.mjs`), and 4 test suites (`pnpm run test`: unit 100% coverage, StrykerJS mutation testing `>= 95%`, Storybook browser tests, and Playwright Storybook WCAG 2.2 AA E2E tests).
 
 Attempting to bypass rules with AST hacks, key permutations, type casts, linter suppression comments, config edits, or tautological tests will immediately fail the build. Follow this guide to write code that passes every quality gate on the first attempt.
 

@@ -1,8 +1,8 @@
-# Garde-fou configuration for reapt
+# Garde-fou configuration for reapti
 schema_version = 1
 
 [project]
-name = "reapt"
+name = "reapti"
 archetype = "software"
 languages = ["typescript", "css", "toml"]
 features = ["task-runner", "ui", "storybook", "panda-css"]
