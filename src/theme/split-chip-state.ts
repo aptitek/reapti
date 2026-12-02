@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type SplitChipShape = 'chip' | 'pill';
+export type SplitChipShape = 'chip' | 'pill' | 'chevron';
 export type SplitChipVariant = 'tonal' | 'filled' | 'outlined' | 'elevated';
 export type SplitChipSize = 'sm' | 'md' | 'lg';
 export type SplitChipSeparator = 'gap' | 'divider';

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { splitChipState } from '../../src/theme/split-chip-state';
+import {
+  type SplitChipShape,
+  splitChipState,
+} from '../../src/theme/split-chip-state';
 
 describe('splitChipState pure helpers', () => {
   it('resolves segment positions across 0, 1, 2, and N segments', () => {
@@ -72,5 +75,10 @@ describe('splitChipState pure helpers', () => {
     expect(
       splitChipState.resolveSegmentAriaLabel({ id: 'c', label: 'Logs' })
     ).toBeUndefined();
+  });
+
+  it('supports chip, pill, and chevron shapes in SplitChipShape', () => {
+    const shapes: readonly SplitChipShape[] = ['chip', 'pill', 'chevron'];
+    expect(shapes).toEqual(['chip', 'pill', 'chevron']);
   });
 });

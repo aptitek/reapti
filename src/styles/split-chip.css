@@ -339,6 +339,267 @@
   --pill-chip-border: var(--theme-info);
 }
 
+/* Chevron Shape Variant (Interlocking Rounded Directional Geometry) */
+
+.split_chip[data-shape='chevron'] {
+  --sc-chevron-depth: calc(var(--spacing-sm) + var(--border-focus));
+  --sc-chevron-gap: calc(var(--spacing-xs) - var(--border-hairline));
+  --sc-chevron-inset: var(--border-hairline);
+  --sc-chevron-r: calc(var(--radius-xs) + var(--border-hairline));
+  --sc-chevron-dx: calc(var(--sc-chevron-r) * 0.53);
+  --sc-chevron-dy: calc(var(--sc-chevron-r) * 0.85);
+  gap: var(--size-zero);
+  border-radius: var(--radius-none);
+  border: none;
+  box-shadow: none;
+}
+
+.split_chip[data-shape='chevron'][data-size='sm'] {
+  --sc-chevron-depth: var(--spacing-sm);
+  --sc-chevron-r: var(--radius-xs);
+}
+
+.split_chip[data-shape='chevron'][data-size='lg'] {
+  --sc-chevron-depth: calc(var(--spacing-sm) + var(--spacing-xs));
+  --sc-chevron-r: calc(var(--radius-xs) + var(--border-focus));
+}
+
+.split_chip[data-shape='chevron'][data-separator='divider'] {
+  --sc-chevron-gap: var(--border-focus);
+  border: none;
+  box-shadow: none;
+}
+
+.split_chip[data-shape='chevron'][data-variant='elevated'] {
+  filter: drop-shadow(
+    0 1px 2px color-mix(in srgb, var(--theme-shadow) 24%, transparent)
+  );
+}
+
+.split_chip[data-shape='chevron'] .split_chip_divider {
+  display: none;
+}
+
+.split_chip[data-shape='chevron'] .split_chip_segment {
+  --sc-t: var(--sc-chevron-inset);
+  --sc-r-sh-in: max(0px, calc(var(--sc-chevron-r) - var(--sc-t) * 0.55));
+  --sc-r-tip-in: max(0px, calc(var(--sc-chevron-r) - var(--sc-t) * 1.6));
+  --sc-r-ac-in: max(0px, calc(var(--sc-chevron-r) - var(--sc-t) * 1.8));
+  --sc-r-no-in: calc(var(--sc-chevron-r) + var(--sc-t) * 1.6);
+  --sc-r-ol-in: max(0px, calc(var(--sc-outer-radius) - var(--sc-t)));
+  --sc-chev-notch: 0 50%;
+  --sc-chev-start: var(--sc-outer-radius) 0;
+  --sc-chev-start-in: calc(var(--sc-t) + var(--sc-r-ol-in)) var(--sc-t);
+  --sc-chev-right:
+    line to calc(100% - var(--sc-chevron-depth) - var(--sc-chevron-r)) 0,
+    curve to calc(100% - var(--sc-chevron-depth) + var(--sc-chevron-dx))
+      var(--sc-chevron-dy) with calc(100% - var(--sc-chevron-depth)) 0,
+    line to calc(100% - var(--sc-chevron-dx)) calc(50% - var(--sc-chevron-dy)),
+    curve to calc(100% - var(--sc-chevron-dx)) calc(50% + var(--sc-chevron-dy))
+      with 100% 50%,
+    line to calc(100% - var(--sc-chevron-depth) + var(--sc-chevron-dx))
+      calc(100% - var(--sc-chevron-dy)),
+    curve to calc(100% - var(--sc-chevron-depth) - var(--sc-chevron-r)) 100%
+      with calc(100% - var(--sc-chevron-depth)) 100%;
+  --sc-chev-left:
+    line to var(--sc-outer-radius) 100%,
+    curve to 0 calc(100% - var(--sc-outer-radius)) with 0 100%,
+    line to 0 var(--sc-outer-radius), curve to var(--sc-outer-radius) 0 with 0 0;
+  --sc-chev-right-in:
+    line to
+      calc(
+        100% - var(--sc-chevron-depth) - var(--sc-t) * 0.55 - var(--sc-r-sh-in)
+      )
+      var(--sc-t),
+    curve to
+      calc(
+        100% - var(--sc-chevron-depth) - var(--sc-t) * 0.55 +
+          var(--sc-r-sh-in) * 0.53
+      )
+      calc(var(--sc-t) + var(--sc-r-sh-in) * 0.85) with
+      calc(100% - var(--sc-chevron-depth) - var(--sc-t) * 0.55) var(--sc-t),
+    line to calc(100% - var(--sc-t) * 1.18 - var(--sc-r-tip-in) * 0.53)
+      calc(50% - var(--sc-r-tip-in) * 0.85),
+    curve to calc(100% - var(--sc-t) * 1.18 - var(--sc-r-tip-in) * 0.53)
+      calc(50% + var(--sc-r-tip-in) * 0.85) with calc(100% - var(--sc-t) * 1.18)
+      50%,
+    line to
+      calc(
+        100% - var(--sc-chevron-depth) - var(--sc-t) * 0.55 +
+          var(--sc-r-sh-in) * 0.53
+      )
+      calc(100% - var(--sc-t) - var(--sc-r-sh-in) * 0.85),
+    curve to
+      calc(
+        100% - var(--sc-chevron-depth) - var(--sc-t) * 0.55 - var(--sc-r-sh-in)
+      )
+      calc(100% - var(--sc-t)) with
+      calc(100% - var(--sc-chevron-depth) - var(--sc-t) * 0.55)
+      calc(100% - var(--sc-t));
+  --sc-chev-left-in:
+    line to calc(var(--sc-t) + var(--sc-r-ol-in)) calc(100% - var(--sc-t)),
+    curve to var(--sc-t) calc(100% - var(--sc-t) - var(--sc-r-ol-in)) with
+      var(--sc-t) calc(100% - var(--sc-t)),
+    line to var(--sc-t) calc(var(--sc-t) + var(--sc-r-ol-in)),
+    curve to calc(var(--sc-t) + var(--sc-r-ol-in)) var(--sc-t) with var(--sc-t)
+      var(--sc-t);
+  --sc-chevron-clip: polygon(
+    0 0,
+    calc(100% - var(--sc-chevron-depth)) 0,
+    100% 50%,
+    calc(100% - var(--sc-chevron-depth)) 100%,
+    0 100%,
+    var(--sc-chev-notch)
+  );
+  --sc-chevron-shape: shape(
+    from var(--sc-chev-start),
+    var(--sc-chev-right),
+    var(--sc-chev-left),
+    close
+  );
+  --sc-chevron-inner-shape: shape(
+    from var(--sc-chev-start-in),
+    var(--sc-chev-right-in),
+    var(--sc-chev-left-in),
+    close
+  );
+  --sc-chev-before-inset: var(--sc-chevron-inset);
+  --sc-chev-before-clip: var(--sc-chevron-clip);
+  border-radius: var(--radius-none);
+  border: none;
+  box-shadow: none;
+  clip-path: var(--sc-chevron-clip);
+  padding-inline-end: calc(var(--sc-pad-x) + var(--sc-chevron-depth));
+}
+
+@supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
+  .split_chip[data-shape='chevron'] .split_chip_segment {
+    --sc-chev-before-inset: 0;
+    --sc-chev-before-clip: var(--sc-chevron-inner-shape);
+    clip-path: var(--sc-chevron-shape);
+  }
+}
+
+.split_chip[data-shape='chevron']
+  .split_chip_segment:is([data-position='only'], [data-position='start']) {
+  border-start-start-radius: var(--sc-outer-radius);
+  border-end-start-radius: var(--sc-outer-radius);
+}
+
+.split_chip[data-shape='chevron']
+  .split_chip_segment:is([data-position='middle'], [data-position='end']) {
+  --sc-chev-notch: var(--sc-chevron-depth) 50%;
+  --sc-chev-start: var(--sc-chevron-r) 0;
+  --sc-chev-start-in: calc(var(--sc-t) * 1.8 + var(--sc-r-ac-in)) var(--sc-t);
+  --sc-chev-left:
+    line to var(--sc-chevron-r) 100%,
+    curve to var(--sc-chevron-dx) calc(100% - var(--sc-chevron-dy)) with 0 100%,
+    line to calc(var(--sc-chevron-depth) - var(--sc-chevron-dx))
+      calc(50% + var(--sc-chevron-dy)),
+    curve to calc(var(--sc-chevron-depth) - var(--sc-chevron-dx))
+      calc(50% - var(--sc-chevron-dy)) with var(--sc-chevron-depth) 50%,
+    line to var(--sc-chevron-dx) var(--sc-chevron-dy),
+    curve to var(--sc-chevron-r) 0 with 0 0;
+  --sc-chev-left-in:
+    line to calc(var(--sc-t) * 1.8 + var(--sc-r-ac-in)) calc(100% - var(--sc-t)),
+    curve to calc(var(--sc-t) * 1.8 + var(--sc-r-ac-in) * 0.53)
+      calc(100% - var(--sc-t) - var(--sc-r-ac-in) * 0.85) with
+      calc(var(--sc-t) * 1.8) calc(100% - var(--sc-t)),
+    line to
+      calc(
+        var(--sc-chevron-depth) + var(--sc-t) * 1.18 - var(--sc-r-no-in) * 0.53
+      )
+      calc(50% + var(--sc-r-no-in) * 0.85),
+    curve to
+      calc(
+        var(--sc-chevron-depth) + var(--sc-t) * 1.18 - var(--sc-r-no-in) * 0.53
+      )
+      calc(50% - var(--sc-r-no-in) * 0.85) with
+      calc(var(--sc-chevron-depth) + var(--sc-t) * 1.18) 50%,
+    line to calc(var(--sc-t) * 1.8 + var(--sc-r-ac-in) * 0.53)
+      calc(var(--sc-t) + var(--sc-r-ac-in) * 0.85),
+    curve to calc(var(--sc-t) * 1.8 + var(--sc-r-ac-in)) var(--sc-t) with
+      calc(var(--sc-t) * 1.8) var(--sc-t);
+  margin-inline-start: calc(var(--sc-chevron-gap) - var(--sc-chevron-depth));
+  padding-inline-start: calc(var(--sc-pad-x) + var(--sc-chevron-depth));
+}
+
+.split_chip[data-shape='chevron']
+  .split_chip_segment
+  > :is(.split_chip_icon, .split_chip_label, .split_chip_link) {
+  position: relative;
+  z-index: 1;
+}
+
+.split_chip[data-shape='chevron']
+  .split_chip_segment[data-interactive='true']::after {
+  z-index: 2;
+}
+
+.split_chip[data-shape='chevron'][data-variant='outlined'] .split_chip_segment {
+  border: none;
+  background-color: var(--pill-chip-border);
+}
+
+.split_chip[data-shape='chevron'][data-variant='elevated'] .split_chip_segment {
+  box-shadow: none;
+}
+
+.split_chip[data-shape='chevron'][data-variant='outlined']
+  .split_chip_segment::before,
+.split_chip[data-shape='chevron'][data-variant='filled']
+  .split_chip_segment:is(
+    [data-tone='secondary'],
+    [data-tone='tertiary'],
+    [data-tone='error']
+  )::before {
+  content: '';
+  position: absolute;
+  inset: var(--sc-chev-before-inset);
+  background-color: var(--pill-chip-bg);
+  clip-path: var(--sc-chev-before-clip);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.split_chip[data-shape='chevron'][data-variant='outlined']
+  .split_chip_segment:is(
+    [data-position='only'],
+    [data-position='start']
+  )::before,
+.split_chip[data-shape='chevron'][data-variant='filled']
+  .split_chip_segment:is([data-position='only'], [data-position='start']):is(
+    [data-tone='secondary'],
+    [data-tone='tertiary'],
+    [data-tone='error']
+  )::before {
+  border-start-start-radius: calc(
+    var(--sc-outer-radius) - var(--sc-chevron-inset)
+  );
+  border-end-start-radius: calc(
+    var(--sc-outer-radius) - var(--sc-chevron-inset)
+  );
+}
+
+.split_chip[data-shape='chevron'][data-variant='filled']
+  .split_chip_segment:is(
+    [data-tone='secondary'],
+    [data-tone='tertiary'],
+    [data-tone='error']
+  ) {
+  --sc-chevron-inset: var(--border-focus);
+  background-color: var(--pill-chip-accent);
+  box-shadow: none;
+}
+
+.split_chip[data-shape='chevron']
+  .split_chip_segment[data-interactive='true']:has(
+    .split_chip_link:focus-visible
+  ) {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--border-focus) var(--theme-primary);
+}
+
 @media (max-width: 600px) {
   .split_chip {
     --sc-pad-x: var(--spacing-sm);
@@ -348,6 +609,18 @@
   .split_chip[data-separator='gap'] {
     flex-wrap: wrap;
     row-gap: var(--sc-gap);
+  }
+
+  .split_chip[data-shape='chevron'] {
+    --sc-pad-x: var(--spacing-xs);
+    --sc-chevron-depth: var(--spacing-sm);
+    --sc-chevron-r: var(--radius-xs);
+    --sc-icon-size: var(--spacing-md);
+    flex-wrap: nowrap;
+  }
+
+  .split_chip[data-shape='chevron'][data-size='lg'] {
+    --sc-font-size: 0.75rem;
   }
 
   .split_chip_segment,

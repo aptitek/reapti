@@ -16,7 +16,8 @@ export type { MapPinAlignment, MapPinAnchor } from './components/atoms';
 export type { MapPinProps, MapPinEvent } from './components/atoms';
 export type { SwitchInteraction, SwitchProps } from './components/atoms';
 export type { SwitchIconsMode, SwitchSize } from './components/atoms';
-export { CalendarSheet, Calendar, DigitalClock } from './components/molecules';
+export { Accordion, AccordionItem, Calendar } from './components/molecules';
+export { CalendarSheet, DigitalClock } from './components/molecules';
 export { Switch, FlipCard, Map3D, type MapProps } from './components/molecules';
 export { VerticalAppBar, ScheduleAgenda } from './components/molecules';
 export { ScheduleViews, TimelineItem, Timeline } from './components/molecules';
@@ -27,14 +28,15 @@ export { EditableFieldActions, SplitChip } from './components/molecules';
 export { EditableFieldValue, EditableImageMedia } from './components/molecules';
 export { EditableImageControls } from './components/molecules';
 export { SplitChipSegmentItem } from './components/molecules';
+export type { AccordionItemProps } from './components/molecules';
+export type { LazyPanelProps } from './components/molecules';
 export type { VerticalAppBarProps } from './components/molecules';
-export type { ScheduleAgendaProps } from './components/molecules';
 export type { TimelineItemProps } from './components/molecules';
-export type { ItemGridHeaderProps } from './components/molecules';
+export type { ScheduleAgendaProps } from './components/molecules';
 export type { LazySentinelProps } from './components/molecules';
+export type { ItemGridHeaderProps } from './components/molecules';
 export type { LoadingSkeletonProps } from './components/molecules';
 export type { LoadingSkeletonVariant } from './components/molecules';
-export type { LazyPanelProps } from './components/molecules';
 export type { EditableFieldActionsProps } from './components/molecules';
 export type { EditableFieldValueProps } from './components/molecules';
 export type { EditableImageMediaProps } from './components/molecules';
@@ -45,8 +47,8 @@ export type { ErrorBoundaryViewProps, ErrorInfo } from './components/organisms';
 export type { StrategicBoundaryId } from './components/organisms';
 export type { ErrorSeverity } from './components/organisms';
 export { StrategicSectionBoundary } from './components/organisms';
-export { ErrorBoundaryView, resolveErrorInfo } from './components/organisms';
 export { ScheduleCalendar } from './components/organisms';
+export { ErrorBoundaryView, resolveErrorInfo } from './components/organisms';
 export { isSupportedLocale, SUPPORTED_LOCALES } from './i18n/locales';
 export { DEFAULT_LOCALE, resolveLocale, type Locale } from './i18n/locales';
 export { type A11yDictionary, type A11yStringKey, i18n } from './i18n/strings';
@@ -108,11 +110,8 @@ export type { MeshGlContext, FlipCardProps, GalaxyPalette } from './theme';
 export { resolveMapPinColor, type ScheduleEvent, galaxyRuntime } from './theme';
 export type { TimelineProps, TimelineEntry, GalaxyConfig } from './theme';
 export { getThemeDefinition, digitalClockState, type ClockTime } from './theme';
-export {
-  ANIMATION_PRESETS,
-  PAPER_FOLD_SHADERS,
-  analogClockDrag,
-} from './theme';
+export { ANIMATION_PRESETS, PAPER_FOLD_SHADERS } from './theme';
+export { analogClockDrag, accordionState } from './theme';
 export { measureMeshCanvas, paperFoldSpatial, stepMeshProgress } from './theme';
 export { type GalaxyProps, resolveThemeMode, resolveThemeName } from './theme';
 export { analogClockMath, digitalClockDom, type GalaxyVec3 } from './theme';
@@ -137,11 +136,11 @@ export type { SplitChipSeparator, SplitChipShape } from './theme';
 export type { SplitChipVariant, EditableValidationConfig } from './theme';
 export type { EditableValidationMode, EditableValidationResult } from './theme';
 export type { EditableTextFieldEvent, EditableTextFieldProps } from './theme';
-export type {
-  EditableTextFieldKeyEvent,
-  EditableTextFieldState,
-} from './theme';
+export type { EditableTextFieldKeyEvent } from './theme';
+export type { EditableTextFieldState, AccordionProps } from './theme';
 export { editableImageState, editableImageHandlers } from './theme';
+export type { AccordionVariant, AccordionItemData } from './theme';
+export type { AccordionItemPosition, AccordionKeyEvent } from './theme';
 export type { EditableImageAspectRatio, EditableImageProps } from './theme';
 export type { EditableImageChangeDetail, EditableImageShape } from './theme';
 export type { EditableImageDisplayMode, EditableImageErrorKey } from './theme';

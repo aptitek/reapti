@@ -115,3 +115,85 @@ export const CompactSmallWithIconLink: Story = {
     ],
   },
 };
+
+export const ChevronTonalPipeline: Story = {
+  args: {
+    shape: 'chevron',
+    variant: 'tonal',
+    size: 'md',
+    separator: 'gap',
+    segments: [
+      { id: 'draft', icon: 'edit_note', label: 'Draft', tone: 'surface' },
+      { id: 'review', icon: 'rate_review', label: 'Review', tone: 'info' },
+      { id: 'approved', icon: 'verified', label: 'Approved', tone: 'primary' },
+      {
+        id: 'publish',
+        icon: 'rocket_launch',
+        label: 'Publish',
+        tone: 'tertiary',
+        href: '#publish',
+      },
+    ],
+  },
+};
+
+export const ChevronOutlinedSteps: Story = {
+  args: {
+    shape: 'chevron',
+    variant: 'outlined',
+    size: 'md',
+    separator: 'gap',
+    segments: [
+      { id: 'course', icon: 'school', label: 'Physics', tone: 'primary' },
+      { id: 'unit', icon: 'science', label: 'Optics', tone: 'secondary' },
+      {
+        id: 'quiz',
+        icon: 'quiz',
+        label: 'Quiz',
+        tone: 'tertiary',
+        href: '#quiz',
+      },
+    ],
+  },
+};
+
+export const ChevronFilledLarge: Story = {
+  args: {
+    shape: 'chevron',
+    variant: 'filled',
+    size: 'lg',
+    separator: 'divider',
+    segments: [
+      { id: 'build', icon: 'build', label: 'Build', tone: 'primary' },
+      { id: 'test', icon: 'science', label: 'Test', tone: 'secondary' },
+      { id: 'stage', icon: 'layers', label: 'Stage', tone: 'info' },
+      {
+        id: 'prod',
+        icon: 'cloud_done',
+        label: 'Prod',
+        tone: 'tertiary',
+        href: '#prod',
+      },
+    ],
+  },
+};
+
+export const ChevronElevatedSmall: Story = {
+  args: {
+    shape: 'chevron',
+    variant: 'elevated',
+    size: 'sm',
+    separator: 'gap',
+    segments: [
+      { id: 'home', icon: 'home', label: 'Home', tone: 'surface' },
+      { id: 'catalog', icon: 'menu_book', label: 'Catalog', tone: 'primary' },
+      {
+        id: 'lesson',
+        icon: 'play_circle',
+        label: 'Lesson 4',
+        tone: 'secondary',
+        href: '#lesson-4',
+      },
+    ],
+  },
+};

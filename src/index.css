@@ -1,5 +1,6 @@
 @import './tokens/theme-tokens.css';
 @import './styles/theme.css';
+@import './styles/accordion.css';
 @import './styles/paper-fold.css';
 @import './styles/analog-clock.css';
 @import './styles/digital-clock.css';

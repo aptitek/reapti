@@ -45,6 +45,40 @@ async function readResponsiveChipMetrics(page: Page) {
   });
 }
 
+async function readChevronSegments(page: Page) {
+  return page.evaluate(() => {
+    const segs = Array.from(document.querySelectorAll('.split_chip_segment'));
+    return segs.map((el) => {
+      const s = getComputedStyle(el);
+      const before = getComputedStyle(el, '::before');
+      const rect = el.getBoundingClientRect();
+      const labelRect = el
+        .querySelector('.split_chip_label')
+        ?.getBoundingClientRect();
+      return {
+        position: el.getAttribute('data-position'),
+        clipPath: s.clipPath,
+        beforeClipPath: before.clipPath,
+        tl: Number.parseFloat(s.borderTopLeftRadius),
+        bl: Number.parseFloat(s.borderBottomLeftRadius),
+        left: rect.left,
+        right: rect.right,
+        height: rect.height,
+        labelLeft: labelRect?.left ?? 0,
+        labelRight: labelRect?.right ?? 0,
+      };
+    });
+  });
+}
+
+async function expectZeroSplitChipAxeViolations(page: Page) {
+  const axeResults = await new AxeBuilder({ page })
+    .include('#storybook-root')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axeResults.violations).toEqual([]);
+}
+
 test.describe('SplitChip MD3 Visual, Geometry & Responsive E2E Verification', () => {
   test('verifies M3E pill gap geometry, non-zero inner radii on start/end segments, distinct tones, and link semantics', async ({
     page,
@@ -131,11 +165,7 @@ test.describe('SplitChip MD3 Visual, Geometry & Responsive E2E Verification', ()
         })
         .toBe(8);
 
-      const axeResults = await new AxeBuilder({ page })
-        .include('#storybook-root')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(axeResults.violations).toEqual([]);
+      await expectZeroSplitChipAxeViolations(page);
     } finally {
       server.close();
     }
@@ -172,6 +202,9 @@ test.describe('SplitChip MD3 Visual, Geometry & Responsive E2E Verification', ()
         'molecules-splitchip--arbitrary-five-segments',
         'molecules-splitchip--chip-divider-outlined',
         'molecules-splitchip--elevated-divider-large',
+        'molecules-splitchip--chevron-tonal-pipeline',
+        'molecules-splitchip--chevron-outlined-steps',
+        'molecules-splitchip--chevron-filled-large',
       ]) {
         await page.goto(
           `${baseUrl}/iframe.html?id=${storyId}&viewMode=story&theme=solarized&mode=light`
@@ -186,6 +219,63 @@ test.describe('SplitChip MD3 Visual, Geometry & Responsive E2E Verification', ()
           expect(vp.width >= 768 ? metrics.rows : 1).toBe(1);
         }
       }
+    } finally {
+      server.close();
+    }
+  });
+
+  test('verifies rounded chevron geometry, interlocking overlap, safe content clearance, outlined mask, and WCAG 2.2 AA', async ({
+    page,
+  }) => {
+    const { server, baseUrl } = await startStaticServer(
+      resolve(process.cwd(), 'storybook-static')
+    );
+
+    try {
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-splitchip--chevron-outlined-steps&viewMode=story&theme=solarized&mode=dark&globals=theme:solarized;colorMode:dark`
+      );
+      const chip = page.locator('[data-testid="split-chip"]');
+      await expect(chip).toBeVisible();
+      await expect(chip).toHaveAttribute('data-shape', 'chevron');
+      await expect(chip).toHaveAttribute('data-variant', 'outlined');
+      await expect(chip.locator('button')).toHaveCount(0);
+
+      const segMetrics = await readChevronSegments(page);
+
+      expect(segMetrics).toHaveLength(3);
+      const [first, middle, last] = segMetrics;
+
+      // Smoothly rounded CSS shape() clip-path on segments and ::before outline mask
+      for (const seg of segMetrics) {
+        expect(seg.height).toBeCloseTo(32, 0);
+        expect(seg.clipPath.startsWith('shape(')).toBe(true);
+        expect(seg.beforeClipPath.startsWith('shape(')).toBe(true);
+        expect(seg.labelRight).toBeLessThanOrEqual(seg.right - 10);
+      }
+
+      // Rounded outer-left on start; interlocking negative overlap (~7px = 10px depth - 3px gap)
+      expect(first.tl).toBeCloseTo(8, 0);
+      expect(first.bl).toBeCloseTo(8, 0);
+      expect(middle.tl).toBe(0);
+      expect(last.tl).toBe(0);
+      expect(first.right - middle.left).toBeCloseTo(7, 0);
+      expect(middle.right - last.left).toBeCloseTo(7, 0);
+      expect(middle.labelLeft).toBeGreaterThanOrEqual(middle.left + 10);
+      expect(last.labelLeft).toBeGreaterThanOrEqual(last.left + 10);
+
+      // Divider element is hidden in chevron divider mode
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-splitchip--chevron-filled-large&viewMode=story&theme=solarized&mode=light&globals=theme:solarized;colorMode:light`
+      );
+      await expect(chip).toBeVisible();
+      const dividerDisplay = await chip
+        .locator('.split_chip_divider')
+        .first()
+        .evaluate((el) => getComputedStyle(el).display);
+      expect(dividerDisplay).toBe('none');
+
+      await expectZeroSplitChipAxeViolations(page);
     } finally {
       server.close();
     }

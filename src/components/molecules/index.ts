@@ -1,3 +1,4 @@
+export { Accordion, AccordionItem, type AccordionItemProps } from './accordion';
 export { Calendar, CalendarSheet } from './calendar';
 export { DigitalClock, Switch } from './digital-clock';
 export {

@@ -78,4 +78,33 @@ describe('SplitChip Molecule', () => {
     expect(html).toContain('data-count="1"');
     expect(html).not.toContain('split_chip_divider');
   });
+
+  it('renders chevron shape with interlocking segment positions and link semantics', () => {
+    const html = renderToStaticMarkup(
+      <SplitChip
+        shape="chevron"
+        variant="outlined"
+        size="md"
+        separator="gap"
+        segments={[
+          { id: 'draft', icon: 'edit_note', label: 'Draft', tone: 'surface' },
+          { id: 'review', icon: 'rate_review', label: 'Review', tone: 'info' },
+          {
+            id: 'publish',
+            icon: 'rocket_launch',
+            label: 'Publish',
+            tone: 'primary',
+            href: '#publish',
+          },
+        ]}
+      />
+    );
+    expect(html).toContain('data-shape="chevron"');
+    expect(html).toContain('data-variant="outlined"');
+    expect(html).toContain('data-position="start"');
+    expect(html).toContain('data-position="middle"');
+    expect(html).toContain('data-position="end"');
+    expect(html).toContain('href="#publish"');
+    expect(html).not.toContain('<button');
+  });
 });

@@ -1,3 +1,11 @@
+export {
+  accordionState,
+  type AccordionItemData,
+  type AccordionItemPosition,
+  type AccordionKeyEvent,
+  type AccordionProps,
+  type AccordionVariant,
+} from './accordion-state';
 export { type CalendarProps, calendarMath, calendarDom } from './calendar-dom';
 export type { AnalogClockProps, ClockFormat } from './analog-clock-math';
 export { analogClockRuntime, analogClockDrag } from './analog-clock-svg';

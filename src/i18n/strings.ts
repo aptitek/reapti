@@ -15,6 +15,7 @@ export const A11Y_STRINGS = {
     unexpectedErrorDetails: 'An unexpected error occurred.',
     switchLabel: 'Toggle switch',
     paperFoldLabel: 'Interactive 3D paper fold region',
+    accordionLabel: 'Expandable accordion sections',
     holdButtonLabel: 'Hold to confirm action',
     mapPinLabel: 'Location map pin',
     verticalAppBarLabel: 'Application bar',
@@ -76,6 +77,7 @@ export const A11Y_STRINGS = {
     unexpectedErrorDetails: 'Une erreur inattendue est survenue.',
     switchLabel: 'Interrupteur à bascule',
     paperFoldLabel: 'Région pliable en papier 3D',
+    accordionLabel: 'Sections pliables en accordéon',
     holdButtonLabel: 'Maintenir pour valider cette opération',
     mapPinLabel: 'Repère géographique sur carte',
     verticalAppBarLabel: 'Barre latérale d’application',
@@ -147,9 +149,7 @@ void i18n
     interpolation: { escapeValue: false },
   });
 
-export function resolveA11yString(
+export const resolveA11yString = (
   locale: string | undefined,
   key: A11yStringKey
-): string {
-  return i18n.getFixedT(resolveLocale(locale))(key);
-}
+): string => i18n.getFixedT(resolveLocale(locale))(key);
