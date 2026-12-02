@@ -47,11 +47,7 @@
 .card_drop_zone[data-status='valid'] {
   border-color: var(--colors-primary);
   border-style: solid;
-  background-color: color-mix(
-    in srgb,
-    var(--colors-primary-container) 45%,
-    var(--colors-surface)
-  );
+  background-color: var(--colors-primary-container);
   color: var(--colors-on-primary-container);
   transform: scale(1.03);
   box-shadow: 0 10px 24px
