@@ -65,6 +65,7 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('placeholder="Lien personnalisé"');
     expect(html).toContain('aria-label="Adresse web ou coller un visuel"');
     expect(html).toContain('aria-label="Rétablir le visuel initial"');
+    expect(html).toContain('m3e-icon-button');
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('aria-describedby="e2-error"');
     expect(html).toContain('data-testid="e2-error"');

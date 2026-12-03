@@ -100,6 +100,7 @@ describe('Timeline Molecule', () => {
     expect(stepHtml).toContain('data-mode="step"');
     expect(stepHtml).toContain('data-labels="between"');
     expect(stepHtml).toContain('class="tl_ctrl"');
+    expect(stepHtml).toContain('m3e-icon-button');
     expect(stepHtml).toContain('1 / 2');
     expect(stepHtml).toContain('data-index="0" data-active="true"');
     expect(stepHtml).toContain('data-index="1" data-active="false"');

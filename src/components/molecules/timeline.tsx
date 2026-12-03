@@ -1,6 +1,7 @@
 import React, { type ReactElement, type UIEvent } from 'react';
-import { M3eButton } from '@m3e/react/button';
 import { M3eIcon } from '@m3e/react/icon';
+import { M3eIconButton } from '@m3e/react/icon-button';
+import { cx } from 'styled-system/css';
 import { Box } from 'styled-system/jsx';
 import { LazySentinel } from '../atoms/lazy-sentinel';
 import { LoadingSkeleton } from '../atoms/loading-skeleton';
@@ -35,12 +36,12 @@ const NAV: readonly NavSpec[] = [
 
 const lbl = (p: TimelineProps, k: A11yStringKey): string =>
   resolveA11yString(p.locale ?? DEFAULT_LOCALE, k);
-const rootCls = (c?: string) => (c ? `tl ${c}` : 'tl');
+const rootCls = (c?: string) => cx('tl', c);
 const modeName = (step: boolean) => (step ? 'step' : 'free');
 const labelMode = (between: boolean) => (between ? 'between' : 'on-node');
 
 const navBtn = (p: TimelineProps, ctx: ShellCtx, s: NavSpec) => (
-  <M3eButton
+  <M3eIconButton
     variant="tonal"
     className="tl_btn"
     disabled={
@@ -51,7 +52,7 @@ const navBtn = (p: TimelineProps, ctx: ShellCtx, s: NavSpec) => (
     onClick={(e) => ctx.select(ctx.active + s.dir, e.currentTarget)}
   >
     <M3eIcon name={s.ic} aria-hidden="true" />
-  </M3eButton>
+  </M3eIconButton>
 );
 
 const countLabel = (a: number, n: number) =>

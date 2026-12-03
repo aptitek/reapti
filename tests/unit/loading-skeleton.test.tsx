@@ -12,6 +12,7 @@ describe('LoadingSkeleton Atom', () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('data-testid="loading-skeleton"');
     expect(html).toContain('m3e-loading-indicator');
+    expect(html).toContain('m3e-skeleton');
     expect(html).toContain('m3e_skel_indicator');
     expect(html).toContain('m3e_skel_bone');
   });

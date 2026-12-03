@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Box } from 'styled-system/jsx';
 import { describe, expect, it, vi } from 'vitest';
 import { LazyPanel } from '../../src/components/molecules/lazy-panel.tsx';
-import { itemGridState } from '../../src/theme/item-grid-state.ts';
+import { runtimeDom } from '../../src/lib/dom/runtime.ts';
 
 describe('LazyPanel Molecule', () => {
   it('renders expressive skeleton while loading or lazy-pending, and children with sentinel when ready', () => {
@@ -43,10 +43,10 @@ describe('LazyPanel Molecule', () => {
     const setLoaded = vi.fn();
     const capture: { cb: (() => void) | null } = { cb: null };
     const obsSpy = vi
-      .spyOn(itemGridState, 'observeSentinel')
+      .spyOn(runtimeDom, 'observeIntersection')
       .mockImplementation((_node, cb) => {
         capture.cb = cb;
-        return undefined;
+        return () => undefined;
       });
     const stateSpy = vi
       .spyOn(React, 'useState')
@@ -64,7 +64,10 @@ describe('LazyPanel Molecule', () => {
       ).ref;
       expect(typeof gateRef).toBe('function');
       gateRef?.(null);
-      expect(obsSpy).toHaveBeenCalledWith(null, expect.any(Function), 160);
+      expect(obsSpy).toHaveBeenCalledWith(null, expect.any(Function), {
+        rootSelector: '.ig_viewport',
+        rootMargin: '160px',
+      });
       capture.cb?.();
       expect(setLoaded).toHaveBeenCalledWith(true);
       expect(onLazyLoad).toHaveBeenCalledTimes(1);

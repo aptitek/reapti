@@ -2,7 +2,7 @@ import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { LazySentinel } from '../../src/components/atoms/lazy-sentinel.tsx';
-import { itemGridState } from '../../src/theme/item-grid-state.ts';
+import { runtimeDom } from '../../src/lib/dom/runtime.ts';
 
 describe('LazySentinel Atom', () => {
   it('renders accessible load-more button with default and French labels', () => {
@@ -10,6 +10,7 @@ describe('LazySentinel Atom', () => {
       <LazySentinel onLoadMore={() => undefined} />
     );
     expect(enHtml).toContain('class="ig_footer"');
+    expect(enHtml).toContain('m3e-icon-button');
     expect(enHtml).toContain('aria-label="Load more items"');
     expect(enHtml).toContain('data-testid="item-grid-load-more"');
 
@@ -37,8 +38,8 @@ describe('LazySentinel Atom', () => {
   it('wires IntersectionObserver ref callback and button click to onLoadMore', () => {
     const onLoadMore = vi.fn();
     const obsSpy = vi
-      .spyOn(itemGridState, 'observeSentinel')
-      .mockReturnValue(undefined);
+      .spyOn(runtimeDom, 'observeIntersection')
+      .mockReturnValue(() => undefined);
     const tree = LazySentinel({ onLoadMore, marginPx: 80 });
     expect(isValidElement(tree)).toBe(true);
     const props = tree.props as {
@@ -46,7 +47,10 @@ describe('LazySentinel Atom', () => {
       children?: ReactNode;
     };
     props.ref?.(null);
-    expect(obsSpy).toHaveBeenCalledWith(null, onLoadMore, 80);
+    expect(obsSpy).toHaveBeenCalledWith(null, onLoadMore, {
+      rootSelector: '.ig_viewport',
+      rootMargin: '80px',
+    });
     if (isValidElement<{ onClick?: () => void }>(props.children)) {
       props.children.props.onClick?.();
     }

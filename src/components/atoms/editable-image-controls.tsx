@@ -1,7 +1,7 @@
 import { createElement, type ReactElement } from 'react';
-import { M3eButton } from '@m3e/react/button';
 import { M3eFab } from '@m3e/react/fab';
 import { M3eIcon } from '@m3e/react/icon';
+import { M3eIconButton } from '@m3e/react/icon-button';
 import { Box } from 'styled-system/jsx';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
 import {
@@ -100,7 +100,7 @@ const renderFile = (p: EditableImageControlsProps): ReactElement | null =>
     : null;
 
 const renderReset = (p: EditableImageControlsProps): ReactElement => (
-  <M3eButton
+  <M3eIconButton
     variant="outlined"
     className="etf_icon_btn etf_edit_btn eimg_reset_btn"
     disabled={!p.canReset}
@@ -109,7 +109,7 @@ const renderReset = (p: EditableImageControlsProps): ReactElement => (
     onClick={p.onReset}
   >
     <M3eIcon name="restart_alt" aria-hidden="true" />
-  </M3eButton>
+  </M3eIconButton>
 );
 
 const renderEditFab = (p: EditableImageControlsProps): ReactElement => (

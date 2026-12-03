@@ -1,6 +1,6 @@
 import React, { type ReactElement, type ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
-import { itemGridState } from '../../theme/item-grid-state';
+import { runtimeDom } from '../../lib/dom/runtime';
 import { LazySentinel } from '../atoms/lazy-sentinel';
 import {
   LoadingSkeleton,
@@ -34,7 +34,11 @@ const renderGate = (p: LazyPanelProps, onReady: () => void) => (
     className="m3e_lazy_gate"
     ref={
       p.lazy
-        ? (el) => itemGridState.observeSentinel(el, onReady, 160)
+        ? (el) =>
+            runtimeDom.observeIntersection(el, onReady, {
+              rootSelector: '.ig_viewport',
+              rootMargin: '160px',
+            })
         : undefined
     }
   >
