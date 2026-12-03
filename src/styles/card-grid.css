@@ -19,11 +19,12 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
+  overflow: auto;
   border-radius: 0;
   border: none;
   padding: var(--spacing-6);
   background-color: var(--colors-surface);
-  animation: card-grid-fs-in 240ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: card-grid-fs-in 180ms ease-out;
 }
 
 .card_grid_header {
@@ -65,28 +66,24 @@
   padding: var(--spacing-2);
 }
 
-.card_grid[data-fullscreen='true'] .card_grid_scroll {
-  overflow: auto;
-}
-
 .card_grid_list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--cg-min-card-w), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--cg-min-card-w), 220px));
+  justify-content: center;
   gap: var(--cg-gap);
   align-items: start;
 }
 
 .card_grid_list[data-fixed-cols='true'] {
-  grid-template-columns: repeat(var(--cg-cols, 4), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cg-cols, 4), minmax(0, 220px));
 }
 
 .card_grid_cell {
   position: relative;
   z-index: 1;
+  contain: layout style;
   border-radius: var(--radius-lg);
-  transition:
-    transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.05),
-    box-shadow var(--motion-fast) var(--motion-ease);
+  transition: box-shadow var(--motion-fast) var(--motion-ease);
 }
 
 .card_grid_cell[data-selectable='true'] {
@@ -121,11 +118,9 @@
 @keyframes card-grid-fs-in {
   from {
     opacity: 0;
-    transform: scale(0.97);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
