@@ -16,5 +16,6 @@ describe('MD3 UI Slot Recipes', () => {
       'initials',
     ]);
     expect(fieldErrorAlertRecipe.slots).toEqual(['root', 'text']);
+    expect(mediaSurfaceRecipe.base?.root?.color).toBe('onPrimaryContainer');
   });
 });

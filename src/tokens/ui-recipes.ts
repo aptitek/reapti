@@ -11,8 +11,9 @@ export const mediaSurfaceRecipe = defineSlotRecipe({
       overflow: 'hidden',
       inlineSize: 'full',
       blockSize: 'full',
-      bg: 'surfaceContainerHigh',
-      color: 'onSurface',
+      bg: 'primaryContainer',
+      color: 'onPrimaryContainer',
+      '--m3e-shape-container-color': 'var(--theme-primary-container)',
     },
     image: {
       display: 'block',

@@ -95,9 +95,12 @@ describe('runtimeDom', () => {
     });
     expect(observeSpy).toHaveBeenCalledWith(el);
 
+    const mockObs = {
+      disconnect: disconnectSpy,
+    } as unknown as IntersectionObserver;
     cbBox.fn?.(
       [{ isIntersecting: false } as IntersectionObserverEntry],
-      {} as IntersectionObserver
+      mockObs
     );
     expect(onEnter).not.toHaveBeenCalled();
 
@@ -106,16 +109,17 @@ describe('runtimeDom', () => {
         { isIntersecting: false } as IntersectionObserverEntry,
         { isIntersecting: true } as IntersectionObserverEntry,
       ],
-      {} as IntersectionObserver
+      mockObs
     );
     expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(disconnectSpy).toHaveBeenCalledTimes(1);
 
     stop();
-    expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    expect(disconnectSpy).toHaveBeenCalledTimes(2);
 
     const stopDefault = runtimeDom.observeIntersection(el, onEnter);
     stopDefault();
-    expect(disconnectSpy).toHaveBeenCalledTimes(2);
+    expect(disconnectSpy).toHaveBeenCalledTimes(3);
     Reflect.set(globalThis, 'IntersectionObserver', origIo);
   });
 });

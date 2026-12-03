@@ -23,13 +23,13 @@ export const ResponsiveAutoFill: Story = {
       ariaLabel={args.ariaLabel}
       header={<CollectionHeader title="Modules" count={3} />}
     >
-      <Card size="sm" header="Module 1">
+      <Card size="sm" role="listitem" header="Module 1">
         Foundations
       </Card>
-      <Card size="sm" header="Module 2">
+      <Card size="sm" role="listitem" header="Module 2">
         Architecture
       </Card>
-      <Card size="sm" header="Module 3">
+      <Card size="sm" role="listitem" header="Module 3">
         Verification
       </Card>
     </GridTrackLayout>

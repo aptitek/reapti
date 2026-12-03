@@ -81,8 +81,10 @@ function resolveObserverRoot(
 function createIntersectionHandler(
   onEnter: () => void
 ): IntersectionObserverCallback {
-  return (entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) onEnter();
+  return (entries, obs) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    obs.disconnect();
+    onEnter();
   };
 }
 
