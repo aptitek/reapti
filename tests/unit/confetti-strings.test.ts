@@ -21,6 +21,9 @@ describe('Confetti i18n Strings', () => {
     expect(resolveConfettiString(undefined, 'confettiLabel')).toBe(
       CONFETTI_STRINGS.en.confettiLabel
     );
+    expect(resolveConfettiString('es', 'confettiLabel')).toBe(
+      CONFETTI_STRINGS.en.confettiLabel
+    );
     expect(CONFETTI_STRINGS.en.confettiLabel).not.toBe(
       CONFETTI_STRINGS.fr.confettiLabel
     );

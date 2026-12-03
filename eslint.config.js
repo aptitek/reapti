@@ -350,7 +350,17 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/index.ts', 'src/components/organisms/error-boundary.tsx'],
+    files: ['src/index.ts'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'max-lines': [
+        'error',
+        { max: 256, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    files: ['src/components/organisms/error-boundary.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

@@ -1,4 +1,4 @@
-import { resolveLocale } from './locales';
+import { createLocaleResolver } from './locales';
 
 export const AVATAR_STRINGS = {
   en: {
@@ -22,9 +22,4 @@ export const AVATAR_STRINGS = {
 export type AvatarStringKey = keyof typeof AVATAR_STRINGS.en;
 export type AvatarDictionary = Readonly<Record<AvatarStringKey, string>>;
 
-export function resolveAvatarString(
-  locale: string | undefined,
-  key: AvatarStringKey
-): string {
-  return AVATAR_STRINGS[resolveLocale(locale)][key];
-}
+export const resolveAvatarString = createLocaleResolver(AVATAR_STRINGS);

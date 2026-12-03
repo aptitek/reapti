@@ -18,6 +18,9 @@ describe('card-tabletop-strings', () => {
     expect(resolveCardTabletopString(undefined, 'cardDeckLabel')).toBe(
       'Card draw deck'
     );
+    expect(resolveCardTabletopString('de', 'cardDeckLabel')).toBe(
+      'Card draw deck'
+    );
     expect(resolveCardTabletopString('fr', 'cardGridFullscreenClose')).toBe(
       'Fermer la vue plein écran'
     );

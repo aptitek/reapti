@@ -14,6 +14,7 @@ describe('dom-utils shared helpers', () => {
     expect(domUtils.clamp(15, 0, 10)).toBe(10);
     expect(domUtils.clamp(-3, 0, 10)).toBe(0);
     expect(domUtils.pad2(7)).toBe('07');
+    expect(domUtils.pad2(7.9)).toBe('07');
     expect(domUtils.pad2(-2)).toBe('00');
     expect(domUtils.asElement(null)).toBeNull();
     expect(domUtils.getDocRoot()).toBeNull();

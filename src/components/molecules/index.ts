@@ -1,4 +1,3 @@
-export { Accordion, AccordionItem, type AccordionItemProps } from './accordion';
 export { Calendar, CalendarSheet } from './calendar';
 export { ConfettiButton, type ConfettiButtonProps } from './confetti-button';
 export { DigitalClock, Switch } from './digital-clock';

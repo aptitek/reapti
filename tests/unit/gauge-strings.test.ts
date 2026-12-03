@@ -37,6 +37,9 @@ describe('gauge-strings i18n', () => {
     expect(resolveGaugeString('de', 'arcGaugeLabel')).toBe(
       'Circular arc gauge'
     );
+    expect(resolveGaugeString('es', 'waveGaugeLabel')).toBe(
+      'Resource wave gauge'
+    );
     expect(resolveGaugeString('fr', 'tankGaugeLabel')).toBe(
       'Jauge réservoir verticale'
     );

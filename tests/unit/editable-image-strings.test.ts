@@ -18,6 +18,9 @@ describe('editable-image-strings i18n', () => {
     expect(resolveEditableImageString('de', 'editableImageLoading')).toBe(
       'Loading picture'
     );
+    expect(resolveEditableImageString('es', 'editableImageAlt')).toBe(
+      'Preview graphic'
+    );
 
     const enKeys = Object.keys(EDITABLE_IMAGE_STRINGS.en).toSorted();
     const frKeys = Object.keys(EDITABLE_IMAGE_STRINGS.fr).toSorted();

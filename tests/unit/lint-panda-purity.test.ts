@@ -61,5 +61,6 @@ describe('Panda CSS Fortress Validator', () => {
     const result = validatePandaPurity();
     expect(result.errors).toEqual([]);
     expect(result.legacyCssCount).toBe(LEGACY_RAW_CSS_SUNSET.size);
+    expect(LEGACY_RAW_CSS_SUNSET.has('accordion.css')).toBe(false);
   });
 });

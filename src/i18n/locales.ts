@@ -11,3 +11,9 @@ export function isSupportedLocale(value: string): boolean {
 export function resolveLocale(value?: string): Locale {
   return value === 'fr' ? 'fr' : DEFAULT_LOCALE;
 }
+
+export function createLocaleResolver<K extends string>(
+  dict: Readonly<Record<Locale, Readonly<Record<K, string>>>>
+): (locale: string | undefined, key: K) => string {
+  return (locale, key) => dict[resolveLocale(locale)][key];
+}

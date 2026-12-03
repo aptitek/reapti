@@ -50,8 +50,6 @@ export {
   type SwitchSize,
 } from '../components/atoms';
 export {
-  Accordion,
-  AccordionItem,
   AvatarOverflowCard,
   Calendar,
   CalendarSheet,
@@ -78,7 +76,6 @@ export {
   Timeline,
   TimelineItem,
   VerticalAppBar,
-  type AccordionItemProps,
   type ConfettiButtonProps,
   type EditableFieldActionsProps,
   type EditableFieldValueProps,

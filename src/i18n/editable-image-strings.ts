@@ -1,4 +1,4 @@
-import { resolveLocale } from './locales';
+import { createLocaleResolver } from './locales';
 
 export const EDITABLE_IMAGE_STRINGS = {
   en: {
@@ -32,9 +32,6 @@ export type EditableImageDictionary = Readonly<
   Record<EditableImageStringKey, string>
 >;
 
-export function resolveEditableImageString(
-  locale: string | undefined,
-  key: EditableImageStringKey
-): string {
-  return EDITABLE_IMAGE_STRINGS[resolveLocale(locale)][key];
-}
+export const resolveEditableImageString = createLocaleResolver(
+  EDITABLE_IMAGE_STRINGS
+);

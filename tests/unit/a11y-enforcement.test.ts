@@ -159,7 +159,6 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'unexpectedErrorDetails',
       'switchLabel',
       'paperFoldLabel',
-      'accordionLabel',
       'analogClockLabel',
       'digitalClockLabel',
       'digitalClockIncrement',
@@ -278,12 +277,6 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'editableFieldLabel')).toBe(
       'Champ texte modifiable'
-    );
-    expect(resolveA11yString('en', 'accordionLabel')).toBe(
-      'Expandable accordion sections'
-    );
-    expect(resolveA11yString('fr', 'accordionLabel')).toBe(
-      'Sections pliables en accordéon'
     );
     expect(resolveA11yString('en', 'splitChipLabel')).toBe('Split chip group');
     expect(resolveA11yString('fr', 'splitChipLabel')).toBe('Puce fractionnée');

@@ -27,7 +27,6 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof theme.editableImageHandlers.createImageHandlers).toBe(
       'function'
     );
-    expect(typeof theme.accordionState.resolveItemPosition).toBe('function');
     expect(typeof theme.splitChipState.resolveSegmentPosition).toBe('function');
     expect(typeof theme.paperFoldSpatial.resolvePanelCount).toBe('function');
     expect(typeof theme.createHoldBindings).toBe('function');
@@ -42,9 +41,7 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof atoms.PaperFold).toBe('function');
     expect(typeof atoms.Confetti).toBe('function');
     expect(typeof atoms.HoldButton).toBe('function');
-    expect(typeof molecules.Accordion).toBe('function');
     expect(typeof molecules.ConfettiButton).toBe('function');
-    expect(typeof molecules.AccordionItem).toBe('function');
     expect(typeof molecules.EditableImage).toBe('function');
     expect(typeof organisms.CardHand).toBe('function');
     expect(typeof organisms.CardDeck).toBe('function');

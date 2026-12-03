@@ -13,7 +13,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 export const LEGACY_RAW_CSS_SUNSET: ReadonlySet<string> = new Set([
-  'accordion.css',
   'analog-clock.css',
   'animation-decorator.css',
   'avatar.css',

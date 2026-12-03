@@ -16,6 +16,7 @@ describe('Avatar i18n Strings', () => {
       expect(en).toBe(AVATAR_STRINGS.en[key]);
       expect(fr).toBe(AVATAR_STRINGS.fr[key]);
       expect(resolveAvatarString(undefined, key)).toBe(en);
+      expect(resolveAvatarString('de', key)).toBe(en);
       expect(en).not.toBe(fr);
     }
   });

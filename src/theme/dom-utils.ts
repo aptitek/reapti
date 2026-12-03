@@ -1,3 +1,5 @@
+import { scalarMath } from '../lib/math/scalar.ts';
+
 const prop = (obj: unknown, key: PropertyKey): unknown =>
   typeof obj === 'object' && obj !== null ? Reflect.get(obj, key) : null;
 
@@ -14,11 +16,10 @@ const call = (obj: unknown, key: string, arg?: unknown): unknown => {
 const closest = (target: unknown, selector: string): unknown =>
   call(target, 'closest', selector);
 
-const clamp = (value: number, min: number, max: number): number =>
-  Math.max(min, Math.min(max, value));
+const clamp = scalarMath.clamp;
 
 const pad2 = (value: number): string =>
-  String(Math.max(0, Math.floor(value))).padStart(2, '0');
+  scalarMath.pad2(Math.max(0, Math.floor(value)));
 
 const asElement = (node: unknown): Element | null =>
   typeof globalThis.Element !== 'undefined' &&

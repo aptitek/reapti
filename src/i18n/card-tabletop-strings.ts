@@ -1,4 +1,4 @@
-import { resolveLocale } from './locales';
+import { createLocaleResolver } from './locales';
 
 export const CARD_TABLETOP_STRINGS = {
   en: {
@@ -36,9 +36,6 @@ export type CardTabletopDictionary = Readonly<
   Record<CardTabletopStringKey, string>
 >;
 
-export function resolveCardTabletopString(
-  locale: string | undefined,
-  key: CardTabletopStringKey
-): string {
-  return CARD_TABLETOP_STRINGS[resolveLocale(locale)][key];
-}
+export const resolveCardTabletopString = createLocaleResolver(
+  CARD_TABLETOP_STRINGS
+);

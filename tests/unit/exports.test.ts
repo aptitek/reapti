@@ -111,9 +111,6 @@ import {
   SECURITY_ANIMATION_PRESETS,
   solarizedPalette,
   solarizedTheme,
-  Accordion,
-  AccordionItem,
-  accordionState,
   SplitChip,
   SplitChipSegmentItem,
   splitChipState,
@@ -156,9 +153,6 @@ import {
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
     expect(typeof PaperFold).toBe('function');
-    expect(typeof Accordion).toBe('function');
-    expect(typeof AccordionItem).toBe('function');
-    expect(typeof accordionState.resolveItemPosition).toBe('function');
     expect(typeof SplitChip).toBe('function');
     expect(typeof SplitChipSegmentItem).toBe('function');
     expect(typeof splitChipState.resolveSegmentPosition).toBe('function');

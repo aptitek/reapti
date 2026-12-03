@@ -1,4 +1,5 @@
 export {
+  createLocaleResolver,
   DEFAULT_LOCALE,
   isSupportedLocale,
   resolveLocale,

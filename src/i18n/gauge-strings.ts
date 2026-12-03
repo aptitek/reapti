@@ -1,4 +1,4 @@
-import { resolveLocale } from './locales';
+import { createLocaleResolver } from './locales';
 
 export const GAUGE_STRINGS = {
   en: {
@@ -23,9 +23,4 @@ export const GAUGE_STRINGS = {
 
 export type GaugeStringKey = keyof typeof GAUGE_STRINGS.en;
 
-export function resolveGaugeString(
-  locale: string | undefined,
-  key: GaugeStringKey
-): string {
-  return GAUGE_STRINGS[resolveLocale(locale)][key];
-}
+export const resolveGaugeString = createLocaleResolver(GAUGE_STRINGS);
