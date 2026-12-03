@@ -52,7 +52,15 @@
   block-size: 100%;
   aspect-ratio: var(--flip-card-ratio, auto);
   perspective: var(--flip-card-perspective, var(--perspective-default));
+  transform-style: flat;
+  transform: translateZ(0);
+  isolation: isolate;
+  z-index: 1;
   -webkit-user-select: none;
+}
+
+.flip_card_root[data-hovering='true'] {
+  z-index: 10;
 }
 
 .flip_card_root[data-interactive='true'] {
