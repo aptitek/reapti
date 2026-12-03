@@ -60,9 +60,13 @@
 }
 
 .card_grid_scroll {
-  overflow: auto;
+  overflow: visible;
   flex: 1;
   padding: var(--spacing-2);
+}
+
+.card_grid[data-fullscreen='true'] .card_grid_scroll {
+  overflow: auto;
 }
 
 .card_grid_list {
@@ -92,7 +96,6 @@
 .card_grid_cell[data-selectable='true']:hover,
 .card_grid_cell[data-selectable='true']:focus-visible {
   z-index: 10;
-  transform: translateY(-6px) scale(1.02);
 }
 
 .card_grid_cell:focus-visible {
