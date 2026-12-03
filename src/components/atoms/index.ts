@@ -55,6 +55,16 @@ export {
   type GridTrackFlow,
   type GridTrackLayoutProps,
 } from './grid-track-layout';
+export {
+  FieldErrorAlert,
+  type FieldErrorAlertProps,
+} from './field-error-alert';
+export { GaugeFrame, type GaugeFrameProps } from './gauge-frame';
+export {
+  MediaSurface,
+  type MediaSurfaceMode,
+  type MediaSurfaceProps,
+} from './media-surface';
 export { Avatar } from './avatar';
 export { WaveGauge } from './wave-gauge';
 export { ArcGauge } from './arc-gauge';

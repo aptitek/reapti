@@ -78,6 +78,7 @@
         "panda.config.ts",
         "src/tokens/md3.ts",
         "src/tokens/slot-recipes.ts",
+        "src/tokens/ui-recipes.ts",
         "package.json"
       ],
       "output": [

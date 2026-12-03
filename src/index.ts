@@ -18,7 +18,14 @@ export { CardDropZone, AvatarStack, LinearGauge, HoldButton } from './ui';
 export { LazyPanel, SplitChip, WaveGauge, TankGauge, Confetti } from './ui';
 export { Calendar, FlipCard, ItemGrid, Map3D, Timeline, CardDeck } from './ui';
 export { CardGrid, CardHand, ArcGauge, Switch, Card } from './ui';
-export { CardPlaceholder, CollectionHeader, GridTrackLayout } from './ui';
+export {
+  CardPlaceholder,
+  CollectionHeader,
+  GridTrackLayout,
+  MediaSurface,
+  FieldErrorAlert,
+  GaugeFrame,
+} from './ui';
 export type {
   CardProps,
   CardSize,
@@ -27,6 +34,10 @@ export type {
   CollectionHeaderProps,
   GridTrackFlow,
   GridTrackLayoutProps,
+  MediaSurfaceMode,
+  MediaSurfaceProps,
+  FieldErrorAlertProps,
+  GaugeFrameProps,
 } from './ui';
 export type { StrategicSectionBoundaryProps, LoadingSkeletonProps } from './ui';
 export type { EditableImageControlsProps, EditableImageMediaProps } from './ui';
@@ -80,6 +91,11 @@ export {
   md3SlotRecipes,
   pillNavRailRecipe,
 } from './tokens/slot-recipes';
+export {
+  fieldErrorAlertRecipe,
+  md3UiSlotRecipes,
+  mediaSurfaceRecipe,
+} from './tokens/ui-recipes';
 export type { ThemeSemanticPalette, SemanticColorToken } from './tokens/md3';
 export type { ThemeTargetElement, DebugNeonColorHex } from './tokens/md3';
 export type { SolarizedColorHex, ThemeInput, ThemeName } from './tokens/md3';
