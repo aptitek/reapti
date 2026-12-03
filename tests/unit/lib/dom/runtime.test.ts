@@ -55,10 +55,15 @@ describe('runtimeDom', () => {
 
     expect(runtimeDom.prefersReducedMotion()).toBe(false);
     const origWin = Reflect.get(globalThis, 'window');
+    const queries: string[] = [];
     Reflect.set(globalThis, 'window', {
-      matchMedia: () => ({ matches: true }),
+      matchMedia: (q: string) => {
+        queries.push(q);
+        return { matches: true };
+      },
     });
     expect(runtimeDom.prefersReducedMotion()).toBe(true);
+    expect(queries).toEqual(['(prefers-reduced-motion: reduce)']);
     Reflect.set(globalThis, 'window', {});
     expect(runtimeDom.prefersReducedMotion()).toBe(false);
     Reflect.set(globalThis, 'window', origWin);
@@ -73,26 +78,37 @@ describe('runtimeDom', () => {
     const cleanupNull = runtimeDom.observeIntersection(null, () => undefined);
     expect(cleanupNull()).toBeUndefined();
 
-    const cbBox: { fn?: IntersectionObserverCallback } = {};
+    const cbBox: {
+      fn?: IntersectionObserverCallback;
+      opts?: IntersectionObserverInit;
+    } = {};
     const observeSpy = vi.fn();
     const disconnectSpy = vi.fn();
     const origIo = Reflect.get(globalThis, 'IntersectionObserver');
 
     class MockIO {
-      constructor(cb: IntersectionObserverCallback) {
+      constructor(
+        cb: IntersectionObserverCallback,
+        opts?: IntersectionObserverInit
+      ) {
         cbBox.fn = cb;
+        cbBox.opts = opts;
       }
       observe = observeSpy;
       disconnect = disconnectSpy;
     }
     Reflect.set(globalThis, 'IntersectionObserver', MockIO);
 
-    const el = { closest: () => null } as unknown as HTMLElement;
+    const rootEl = { tag: 'root' } as unknown as Element;
+    const el = {
+      closest: (s: string) => (s === '.root' ? rootEl : null),
+    } as unknown as HTMLElement;
     const onEnter = vi.fn();
     const stop = runtimeDom.observeIntersection(el, onEnter, {
-      rootSelector: '.missing',
+      rootSelector: '.root',
       rootMargin: '50px',
     });
+    expect(cbBox.opts).toEqual({ root: rootEl, rootMargin: '50px' });
     expect(observeSpy).toHaveBeenCalledWith(el);
 
     const mockObs = {
@@ -118,6 +134,7 @@ describe('runtimeDom', () => {
     expect(disconnectSpy).toHaveBeenCalledTimes(2);
 
     const stopDefault = runtimeDom.observeIntersection(el, onEnter);
+    expect(cbBox.opts).toEqual({ root: null });
     stopDefault();
     expect(disconnectSpy).toHaveBeenCalledTimes(3);
 
@@ -126,6 +143,8 @@ describe('runtimeDom', () => {
     ).toBeUndefined();
     const visEvents: boolean[] = [];
     const stopVis = runtimeDom.observeVisibility(el, (v) => visEvents.push(v));
+    expect(cbBox.opts).toEqual({ threshold: 0.01 });
+    expect(observeSpy).toHaveBeenCalledTimes(3);
     cbBox.fn?.(
       [
         { isIntersecting: false } as IntersectionObserverEntry,
@@ -136,6 +155,10 @@ describe('runtimeDom', () => {
     expect(visEvents).toEqual([false, true]);
     stopVis();
     expect(disconnectSpy).toHaveBeenCalledTimes(4);
+
+    Reflect.set(globalThis, 'IntersectionObserver', undefined);
+    expect(runtimeDom.observeIntersection(el, onEnter)()).toBeUndefined();
+    expect(runtimeDom.observeVisibility(el, () => undefined)()).toBeUndefined();
     Reflect.set(globalThis, 'IntersectionObserver', origIo);
   });
 });

@@ -23,11 +23,14 @@ const layerCls = (isTop: boolean): string =>
 const layerTid = (tid: string, idx: number, isTop: boolean): string =>
   isTop ? `${tid}-top` : `${tid}-layer-${String(idx)}`;
 
-function renderTopOrBack(p: CardDeckProps, faceUp: boolean, isTop: boolean) {
-  if (!isTop) return p.backContent;
+function renderTopOrBack(
+  p: CardDeckProps,
+  ctx: Readonly<{ isTop: boolean; faceUp: boolean }>
+) {
+  if (!ctx.isTop) return p.backContent;
   return React.createElement(
     FlipCard,
-    cardDeckState.buildTopFlipProps(p, faceUp, `${resolveTestId(p)}-flip`)
+    cardDeckState.buildTopFlipProps(p, ctx.faceUp, `${resolveTestId(p)}-flip`)
   );
 }
 const isTopShowingFront = (
@@ -50,7 +53,7 @@ function renderLayer(
       data-testid={layerTid(resolveTestId(p), layer.index, ctx.isTop)}
       aria-hidden={ctx.isTop ? undefined : 'true'}
     >
-      {renderTopOrBack(p, ctx.faceUp, ctx.isTop)}
+      {renderTopOrBack(p, ctx)}
     </Box>
   );
 }

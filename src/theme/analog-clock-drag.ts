@@ -1,5 +1,4 @@
 import { analogClockMath, type ClockTime } from './analog-clock-math';
-
 type ClockHand = Parameters<typeof analogClockMath.buildPuckSvg>[1];
 type DragTarget = ClockHand | 'period-start' | 'period-end';
 type RenderState = ReturnType<typeof analogClockMath.resolveClockState>;
@@ -10,14 +9,12 @@ type KeyEvt = {
   readonly preventDefault: () => void;
 };
 type HitCandidate = { readonly target: DragTarget; readonly dist: number };
-
 const KEY_SIGN: Readonly<Record<string, number>> = {
   ArrowRight: 1,
   ArrowUp: 1,
   ArrowLeft: -1,
   ArrowDown: -1,
 };
-
 const SELECT_KEYS: Readonly<Record<string, DragTarget>> = {
   h: 'hour',
   H: 'hour',
@@ -28,53 +25,53 @@ const SELECT_KEYS: Readonly<Record<string, DragTarget>> = {
   e: 'period-end',
   E: 'period-end',
 };
-
 const isEnd = (s: RenderState): boolean => s.hasPeriod;
 const activeTime = (s: RenderState): ClockTime => (isEnd(s) ? s.end : s.start);
-
 const availableTargets = (s: RenderState): readonly DragTarget[] =>
   s.mode === 'period'
     ? ['hour', 'minute', 'period-start', 'period-end']
     : ['hour', 'minute'];
-
 const NEXT_PERIOD: Readonly<Record<DragTarget, DragTarget>> = {
   hour: 'minute',
   minute: 'period-start',
   'period-start': 'period-end',
   'period-end': 'hour',
 };
-
 function cycleTarget(cur: DragTarget, s: RenderState): DragTarget {
   if (s.mode === 'period') return NEXT_PERIOD[cur];
   return cur === 'hour' ? 'minute' : 'hour';
 }
-
 function handleDist(off: Offset, deg: number, radius: number): number {
   const px = 120 + (off.dx / off.half) * 120;
   const py = 120 + (off.dy / off.half) * 120;
   const pt = analogClockMath.polarPoint(deg, radius);
   return Math.hypot(px - pt.x, py - pt.y);
 }
-
+const TOUCH_HIT_RADIUS = 24;
 const periodHit = (
   ep: 'start' | 'end',
   off: Offset,
   degs: readonly [number, number]
 ): HitCandidate => {
   const pos = analogClockMath.periodHandlePos(ep, degs[0], degs[1]);
-  return { target: `period-${ep}`, dist: handleDist(off, pos.deg, pos.r) - 13 };
+  return {
+    target: `period-${ep}`,
+    dist: handleDist(off, pos.deg, pos.r) - TOUCH_HIT_RADIUS,
+  };
 };
-
 function hitCandidates(s: RenderState, off: Offset): readonly HitCandidate[] {
   const a = analogClockMath.timeToAngles(activeTime(s));
   const base: readonly HitCandidate[] = [
     {
       target: 'hour',
-      dist: handleDist(off, a.hourDeg, analogClockMath.R_HOUR) - 21,
+      dist:
+        handleDist(off, a.hourDeg, analogClockMath.R_HOUR) - TOUCH_HIT_RADIUS,
     },
     {
       target: 'minute',
-      dist: handleDist(off, a.minuteDeg, analogClockMath.R_MINUTE) - 16,
+      dist:
+        handleDist(off, a.minuteDeg, analogClockMath.R_MINUTE) -
+        TOUCH_HIT_RADIUS,
     },
   ];
   if (s.mode !== 'period') return base;
@@ -82,17 +79,14 @@ function hitCandidates(s: RenderState, off: Offset): readonly HitCandidate[] {
   const degs: readonly [number, number] = [st.hourDeg, st.minuteDeg];
   return [...base, periodHit('start', off, degs), periodHit('end', off, degs)];
 }
-
 function hitHandle(s: RenderState, off: Offset): DragTarget | null {
   const hits = hitCandidates(s, off)
     .filter((c) => c.dist <= 0)
     .toSorted((a, b) => a.dist - b.dist);
   return hits[0]?.target ?? null;
 }
-
 const pickRing = (off: Offset): ClockHand =>
   Math.hypot(off.dx, off.dy) / off.half < 0.62 ? 'hour' : 'minute';
-
 function pickTarget(
   locked: DragTarget | null,
   s: RenderState,
@@ -101,7 +95,6 @@ function pickTarget(
   if (locked) return locked;
   return hitHandle(s, off) ?? pickRing(off);
 }
-
 function applyHand(
   s: RenderState,
   deg: number,
@@ -114,7 +107,6 @@ function applyHand(
       : analogClockMath.applyMinuteFromAngle(deg, cur, s.minuteStep);
   return isEnd(s) ? { ...s, end: next } : { ...s, start: next };
 }
-
 function applyTarget(
   s: RenderState,
   deg: number,
@@ -134,13 +126,11 @@ function applyTarget(
   }
   return applyHand(s, deg, target);
 }
-
 const isCycleKey = (k: string): boolean => k === 'Enter' || k === ' ';
 const matchDirect = (k: string, s: RenderState): DragTarget | null => {
   const direct = SELECT_KEYS[k];
   return direct && availableTargets(s).includes(direct) ? direct : null;
 };
-
 function resolveKeySelect(
   key: string,
   cur: DragTarget,
@@ -149,21 +139,17 @@ function resolveKeySelect(
   if (isCycleKey(key)) return cycleTarget(cur, s);
   return matchDirect(key, s);
 }
-
 const isMinuteTarget = (t: DragTarget): boolean =>
   t === 'minute' || t === 'period-end';
-
 const stepAmount = (
   target: DragTarget,
   step: number,
   shift?: boolean
 ): number => (shift || !isMinuteTarget(target) ? 60 : step);
-
 const stepActive = (s: RenderState, delta: number): RenderState =>
   isEnd(s)
     ? { ...s, end: analogClockMath.stepTime(s.end, delta) }
     : { ...s, start: analogClockMath.stepTime(s.start, delta) };
-
 function stepEndpoint(
   s: RenderState,
   target: DragTarget,
@@ -177,7 +163,6 @@ function stepEndpoint(
   }
   return stepActive(s, delta);
 }
-
 const keyDelta = (
   event: KeyEvt,
   s: RenderState,
@@ -186,13 +171,11 @@ const keyDelta = (
   const sign = KEY_SIGN[event.key];
   return sign ? sign * stepAmount(selected, s.minuteStep, event.shiftKey) : 0;
 };
-
 const resolveStepDelta = (
   event: KeyEvt,
   s: RenderState,
   target: DragTarget
 ): number => (s.mode === 'readonly' ? 0 : keyDelta(event, s, target));
-
 const stepByKey = (
   event: KeyEvt,
   s: RenderState,
@@ -204,9 +187,7 @@ const stepByKey = (
   event.preventDefault();
   return stepEndpoint(s, target, delta);
 };
-
 type Angles = Record<'hour' | 'minute' | 'start' | 'end', number>;
-
 function initialAngles(s: RenderState): Angles {
   const a = analogClockMath.timeToAngles(activeTime(s));
   const st = analogClockMath.timeToAngles(s.start);
@@ -217,7 +198,6 @@ function initialAngles(s: RenderState): Angles {
     end: st.minuteDeg,
   };
 }
-
 const nextAngles = (prev: Angles | undefined, s: RenderState): Angles => {
   const c = initialAngles(s);
   if (!prev) return c;
@@ -228,7 +208,6 @@ const nextAngles = (prev: Angles | undefined, s: RenderState): Angles => {
     end: analogClockMath.shortestAngle(prev.end, c.end),
   };
 };
-
 const pointerOffset = (
   r: Record<'left' | 'top' | 'width' | 'height', number>,
   pt: Record<'clientX' | 'clientY', number>
@@ -237,7 +216,6 @@ const pointerOffset = (
   dy: pt.clientY - (r.top + r.height / 2),
   half: Math.max(1, r.width / 2),
 });
-
 export const analogClockDrag = {
   isEnd,
   activeTime,

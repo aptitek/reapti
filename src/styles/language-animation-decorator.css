@@ -19,7 +19,7 @@
 }
 
 .anim_sea_waves path {
-  stroke: color-mix(in srgb, var(--colors-base3) 22%, transparent);
+  stroke: color-mix(in srgb, var(--theme-on-primary) 22%, transparent);
   stroke-width: 1.2;
   stroke-linecap: round;
   animation: anim-wave-flow calc(var(--anim-duration) * 18) ease-in-out infinite
@@ -41,7 +41,7 @@
 }
 
 .anim_land_uk {
-  fill: var(--colors-base3);
+  fill: var(--theme-on-primary);
 }
 
 .anim_land_fr {
@@ -57,7 +57,7 @@
 .anim_decorator[data-active='true'] .anim_land_fr,
 .anim_decorator[data-trigger='hover']:hover .anim_land_fr,
 .anim_decorator[data-engaged='true'] .anim_land_fr {
-  fill: var(--colors-base3);
+  fill: var(--theme-on-primary);
 }
 
 [data-theme='debug'] .anim_land_uk,
@@ -76,7 +76,7 @@
 
 .anim_beacon {
   fill: var(--theme-error);
-  stroke: var(--colors-base3);
+  stroke: var(--theme-on-primary);
   stroke-width: 1;
   transform-box: fill-box;
   transform-origin: center;
@@ -110,13 +110,13 @@
 }
 
 .anim_flight_arc {
-  stroke: color-mix(in srgb, var(--colors-base3) 34%, transparent);
+  stroke: color-mix(in srgb, var(--theme-on-primary) 34%, transparent);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .anim_flight_dash {
-  stroke: var(--colors-base3);
+  stroke: var(--theme-on-primary);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 4 4;
@@ -139,7 +139,7 @@
 }
 
 .anim_channel_clouds {
-  fill: color-mix(in srgb, var(--colors-base3) 82%, transparent);
+  fill: color-mix(in srgb, var(--theme-on-primary) 82%, transparent);
   animation: anim-cloud-drift calc(var(--anim-duration) * 22) ease-in-out
     infinite alternate;
 }
@@ -157,7 +157,7 @@
 }
 
 .anim_flag_white {
-  fill: var(--colors-base3);
+  fill: var(--theme-on-primary);
 }
 
 .anim_flag_red {
@@ -165,7 +165,7 @@
 }
 
 .anim_flag_white_stroke {
-  stroke: var(--colors-base3);
+  stroke: var(--theme-on-primary);
   stroke-width: 8;
 }
 
@@ -175,7 +175,7 @@
 }
 
 .anim_flag_white_cross {
-  stroke: var(--colors-base3);
+  stroke: var(--theme-on-primary);
   stroke-width: 11;
 }
 
@@ -250,7 +250,7 @@
 
 .anim_plane_puck {
   fill: var(--colors-base02);
-  stroke: color-mix(in srgb, var(--colors-base3) 65%, transparent);
+  stroke: color-mix(in srgb, var(--theme-on-primary) 65%, transparent);
   stroke-width: 1.4;
   filter: drop-shadow(
     0 2px 4px color-mix(in srgb, var(--theme-shadow) 42%, transparent)
@@ -296,7 +296,8 @@
 }
 
 .anim_plane_body {
-  fill: var(--colors-base3);
+  fill: var(--theme-on-primary);
+  filter: saturate(0) brightness(1.1);
   stroke: color-mix(in srgb, var(--colors-base1) 55%, transparent);
   stroke-width: 0.7;
   transition: fill var(--anim-duration) var(--anim-ease);
@@ -308,7 +309,7 @@
 }
 
 .anim_plane_trail {
-  stroke: color-mix(in srgb, var(--colors-base3) 82%, transparent);
+  stroke: color-mix(in srgb, var(--theme-on-primary) 82%, transparent);
   stroke-width: 1.4;
   stroke-linecap: round;
   animation: anim-twinkle calc(var(--anim-duration) * 5) ease-in-out infinite;
@@ -323,7 +324,7 @@
    ========================================================================== */
 
 .anim_orb_white_diag {
-  stroke: var(--colors-base3);
+  stroke: var(--theme-on-primary);
   stroke-width: 4.5;
 }
 
@@ -333,7 +334,7 @@
 }
 
 .anim_orb_white_cross {
-  stroke: var(--colors-base3);
+  stroke: var(--theme-on-primary);
   stroke-width: 6.4;
 }
 
@@ -370,7 +371,8 @@
 }
 
 .anim_orb_plane_body {
-  fill: var(--theme-surface-container-lowest);
+  fill: var(--theme-on-primary);
+  filter: saturate(0) brightness(1.1);
   stroke: var(--theme-tertiary);
   stroke-width: 1.2;
 }

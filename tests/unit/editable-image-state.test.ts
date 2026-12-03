@@ -131,29 +131,29 @@ describe('editableImageState', () => {
     });
     expect(controlled.src).toBe('https://cdn.test/ctrl.png');
 
-    expect(editableImageState.resolveDisplayMode('', false, false)).toBe(
-      'fallback'
-    );
     expect(
-      editableImageState.resolveDisplayMode(
-        'https://cdn.test/a.png',
-        true,
-        false
-      )
-    ).toBe('loading');
-    expect(
-      editableImageState.resolveDisplayMode(
-        'https://cdn.test/a.png',
-        false,
-        true
-      )
+      editableImageState.resolveDisplayMode('', {
+        loading: false,
+        failed: false,
+      })
     ).toBe('fallback');
     expect(
-      editableImageState.resolveDisplayMode(
-        'https://cdn.test/a.png',
-        false,
-        false
-      )
+      editableImageState.resolveDisplayMode('https://cdn.test/a.png', {
+        loading: true,
+        failed: false,
+      })
+    ).toBe('loading');
+    expect(
+      editableImageState.resolveDisplayMode('https://cdn.test/a.png', {
+        loading: false,
+        failed: true,
+      })
+    ).toBe('fallback');
+    expect(
+      editableImageState.resolveDisplayMode('https://cdn.test/a.png', {
+        loading: false,
+        failed: false,
+      })
     ).toBe('image');
   });
 

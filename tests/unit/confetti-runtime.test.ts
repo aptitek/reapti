@@ -205,9 +205,35 @@ describe('confettiRuntime', () => {
       globalOptions: { resize: false, disableForReducedMotion: false },
       options: { particleCount: 4 },
     });
-    instGlobalOff?.fire();
-    expect(instGlobalOff?.getParticleCount()).toBe(4);
-    instGlobalOff?.destroy();
+    expect(instGlobalOff).not.toBeNull();
+    if (!instGlobalOff) return;
+    instGlobalOff.fire();
+    expect(instGlobalOff.getParticleCount()).toBe(4);
+    instGlobalOff.destroy();
+  });
+
+  it('uses default canvas size and pauses stepping while document is hidden', () => {
+    const { rafQueue } = installRafMock();
+    const { ctx } = createCtxStub();
+    const fallbackHost: ConfettiCanvasHost = { getContext: () => ctx };
+    const fbInst = confettiRuntime.createInstance(fallbackHost);
+    expect(fallbackHost.width).toBe(300);
+    expect(fallbackHost.height).toBe(150);
+    expect(fbInst).not.toBeNull();
+    if (!fbInst) return;
+    fbInst.fire({ particleCount: 0, disableForReducedMotion: false });
+    expect(rafQueue).toHaveLength(0);
+    fbInst.fire({ particleCount: 2, ticks: 2, disableForReducedMotion: false });
+    expect(rafQueue).toHaveLength(1);
+    Object.defineProperty(globalThis, 'document', {
+      value: { hidden: true },
+      configurable: true,
+      writable: true,
+    });
+    fbInst.renderStep();
+    expect(fbInst.getParticleCount()).toBe(2);
+    expect(rafQueue).toHaveLength(2);
+    fbInst.destroy();
   });
 
   it('mounts canvas with object ref, callback ref, manualstart, and cleanup', () => {

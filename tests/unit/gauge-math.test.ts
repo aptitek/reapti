@@ -86,7 +86,9 @@ describe('gaugeMath', () => {
       waveFrequency: 8,
     });
     expect(fullWavy.activePath.startsWith('M 50 12 L ')).toBe(true);
-    expect(fullWavy.activePath.split(' L ')).toHaveLength(55);
+    const pts = fullWavy.activePath.split(' L ');
+    expect(pts).toHaveLength(55);
+    expect(pts[1]).toBe('53.43 10.81');
     expect(fullWavy.hasTrack).toBe(true);
     expect(fullWavy.dotX).toBe(38.2);
     expect(fullWavy.dotY).toBe(13.88);

@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ArcGauge } from '../../src/components/atoms/arc-gauge.tsx';
+import { findTreeNode } from './react-tree-helper.ts';
 
 describe('ArcGauge', () => {
-  it('renders a 270-degree horseshoe arc gauge with exact SVG attributes, track, active arc, and end dot', () => {
+  it('renders M3E circular progress indicator with centered icon, value, and subtitle', () => {
     const html = renderToStaticMarkup(
       <ArcGauge
         value={72}
@@ -22,53 +23,50 @@ describe('ArcGauge', () => {
     expect(html).toContain('aria-valuetext="72%"');
     expect(html).toContain('data-tone="tertiary"');
     expect(html).toContain('data-size="lg"');
-    expect(html).toContain('data-wavy="false"');
-    expect(html).toContain('class="arc_gauge_svg"');
-    expect(html).toContain('viewBox="0 0 100 100"');
-    expect(html).toContain('fill="none"');
-    expect(html).toContain('stroke-linecap="round"');
-    expect(html).toContain('class="arc_gauge_track"');
-    expect(html).toContain('class="arc_gauge_active"');
-    expect(html).toContain('class="arc_gauge_dot"');
-    expect(html).toContain('r="2"');
+    expect(html).toContain('data-wavy="true"');
+    expect(html).toContain('m3e-circular-progress-indicator');
+    expect(html).toContain('class="arc_gauge_progress"');
+    expect(html).toContain('data-testid="arc-gauge-progress"');
     expect(html).toContain('data-testid="arc-gauge-icon"');
     expect(html).toContain('data-testid="arc-gauge-value"');
     expect(html).toContain('data-testid="arc-gauge-subtitle"');
     expect(html).toContain('>72%<');
     expect(html).toContain('>Used<');
+
+    const defaultTree = ArcGauge({ value: 72 });
+    const defaultProg = findTreeNode(
+      defaultTree,
+      (p) => p['data-testid'] === 'arc-gauge-progress'
+    );
+    expect(defaultProg?.variant).toBe('wavy');
+    expect(defaultProg?.value).toBe(72);
+    expect(defaultProg?.max).toBe(100);
   });
 
-  it('handles thin stroke dot radius floor, disabled end dot with track, and saturated wavy 360-deg arc', () => {
-    const thinDotHtml = renderToStaticMarkup(
-      <ArcGauge value={50} strokeWidth={4} />
-    );
-    expect(thinDotHtml).toContain('r="1.5"');
-
-    const noDotHtml = renderToStaticMarkup(
-      <ArcGauge value={50} showEndDot={false} />
-    );
-    expect(noDotHtml).toContain('class="arc_gauge_track"');
-    expect(noDotHtml).not.toContain('class="arc_gauge_dot"');
-
+  it('supports flat variant, localized fallback label, and optional icon/subtitle omission', () => {
     const html = renderToStaticMarkup(
       <ArcGauge
         value={100}
-        startAngle={-90}
-        sweepAngle={360}
-        wavy
-        showEndDot={false}
+        wavy={false}
         locale="fr"
         animated={false}
-        testId="arc-wavy"
+        testId="arc-flat"
       />
     );
     expect(html).toContain('aria-label="Jauge circulaire arquée"');
-    expect(html).toContain('data-wavy="true"');
+    expect(html).toContain('data-wavy="false"');
     expect(html).toContain('data-animated="false"');
-    expect(html).not.toContain('class="arc_gauge_track"');
-    expect(html).not.toContain('class="arc_gauge_dot"');
-    expect(html).toContain(' L ');
-    expect(html).not.toContain('data-testid="arc-wavy-icon"');
-    expect(html).not.toContain('data-testid="arc-wavy-subtitle"');
+    expect(html).toContain('m3e-circular-progress-indicator');
+    expect(html).toContain('data-testid="arc-flat-progress"');
+    expect(html).not.toContain('data-testid="arc-flat-icon"');
+    expect(html).not.toContain('data-testid="arc-flat-subtitle"');
+
+    const flatTree = ArcGauge({ value: 60, wavy: false, testId: 'af' });
+    const flatProg = findTreeNode(
+      flatTree,
+      (p) => p['data-testid'] === 'af-progress'
+    );
+    expect(flatProg?.variant).toBe('flat');
+    expect(flatProg?.value).toBe(60);
   });
 });

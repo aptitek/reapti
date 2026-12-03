@@ -35,10 +35,19 @@ describe('dateTimeFormat', () => {
     expect(dateTimeFormat.formatDurationHuman(90, 'en')).toBe('1h 30m');
     expect(dateTimeFormat.formatDurationHuman(45, 'en')).toBe('45m');
     expect(dateTimeFormat.formatDurationHuman(120, 'en')).toBe('2h');
+    Reflect.set(Intl, 'DurationFormat', function FakeDf() {
+      return { format: () => 'custom-df' };
+    });
+    expect(dateTimeFormat.formatDurationHuman(90, 'en')).toBe('custom-df');
+    Reflect.set(Intl, 'DurationFormat', function BadDf() {
+      return { format: 123 };
+    });
+    expect(dateTimeFormat.formatDurationHuman(90, 'en')).toBe('1h 30m');
     Reflect.set(Intl, 'DurationFormat', original);
   });
 
   it('formats relative time and calendar dates via Intl', () => {
+    expect(dateTimeFormat.formatRelativeTime(0, 'day', 'en')).toBe('today');
     expect(dateTimeFormat.formatRelativeTime(-1, 'day', 'en')).toBe(
       'yesterday'
     );

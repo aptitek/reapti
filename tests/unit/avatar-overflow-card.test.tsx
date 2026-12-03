@@ -96,5 +96,38 @@ describe('AvatarOverflowCard Molecule', () => {
     (actionEl?.onClick as () => void)();
     expect(btnSelect).toHaveBeenCalledTimes(1);
     expect(onItemSelect).toHaveBeenCalledWith(items[1]);
+
+    // Single-callback & non-interactive rows + extraCount === 0 omits footer
+    const soloItemCb = vi.fn();
+    const soloStackCb = vi.fn();
+    const htmlZero = renderToStaticMarkup(
+      <AvatarOverflowCard
+        items={[
+          { id: 's1', name: 'Solo Item', onSelect: soloItemCb },
+          { id: 's2', name: 'Static Row' },
+        ]}
+        open={true}
+        cardId="card-zero"
+        extraCount={0}
+        onClose={() => undefined}
+      />
+    );
+    expect(htmlZero).not.toContain('avatar-overflow-card-extra');
+    expect(htmlZero).toContain('avatar_overflow_action');
+    expect(htmlZero).toContain('avatar_overflow_row');
+
+    const soloTree = AvatarOverflowCard({
+      items: [{ id: 's3', name: 'Stack Only' }],
+      open: true,
+      cardId: 'card-s3',
+      onClose: () => undefined,
+      onItemSelect: soloStackCb,
+    });
+    const soloBtn = findTreeNode(
+      soloTree,
+      (p) => p.className === 'avatar_overflow_action'
+    );
+    (soloBtn?.onClick as () => void)();
+    expect(soloStackCb).toHaveBeenCalledTimes(1);
   });
 });

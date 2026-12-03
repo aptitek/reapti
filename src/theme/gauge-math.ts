@@ -1,10 +1,8 @@
 import type { ShapeName } from '@m3e/react/shape';
-
 type GaugeShape = ShapeName;
 type GaugeSize = 'sm' | 'md' | 'lg' | 'xl';
 type GaugeTone =
   'primary' | 'secondary' | 'tertiary' | 'error' | 'warning' | 'info';
-
 interface GaugeBaseProps {
   readonly value: number;
   readonly min?: number;
@@ -19,7 +17,6 @@ interface GaugeBaseProps {
   readonly className?: string;
   readonly testId?: string;
 }
-
 export interface WaveGaugeProps extends GaugeBaseProps {
   readonly shape?: GaugeShape;
   readonly morphOnLoad?: boolean;
@@ -29,7 +26,6 @@ export interface WaveGaugeProps extends GaugeBaseProps {
   readonly badgeText?: string;
   readonly badgeAlert?: boolean;
 }
-
 export interface ArcGaugeProps extends GaugeBaseProps {
   readonly startAngle?: number;
   readonly sweepAngle?: number;
@@ -40,7 +36,6 @@ export interface ArcGaugeProps extends GaugeBaseProps {
   readonly icon?: string;
   readonly subtitle?: string;
 }
-
 export interface TankGaugeProps extends GaugeBaseProps {
   readonly icon?: string;
   readonly subtitle?: string;
@@ -49,14 +44,12 @@ export interface TankGaugeProps extends GaugeBaseProps {
   readonly activeIcon?: string;
   readonly active?: boolean;
 }
-
 export interface LinearGaugeProps extends GaugeBaseProps {
   readonly wavy?: boolean;
   readonly waveFrequency?: number;
   readonly showEndDot?: boolean;
   readonly showValue?: boolean;
 }
-
 interface ArcGeometry {
   readonly activePath: string;
   readonly trackPath: string;
@@ -65,7 +58,6 @@ interface ArcGeometry {
   readonly dotY: number;
   readonly hasDot: boolean;
 }
-
 interface ArcCalcInput {
   readonly ratio: number;
   readonly startAngle: number;
@@ -74,33 +66,26 @@ interface ArcCalcInput {
   readonly wavy: boolean;
   readonly waveFrequency: number;
 }
-
 interface FillStyleHost {
   readonly style: { setProperty(name: string, value: string): void };
 }
-
 const DEG_TO_RAD = Math.PI / 180;
 const round2 = (n: number): number => Math.round(n * 100) / 100;
-
 function isValidRange(value: number, min: number, max: number): boolean {
   return Number.isFinite(value) && max > min;
 }
-
 function clampRatio(value: number, min: number, max: number): number {
   const valid = isValidRange(value, min, max);
   return valid ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
 }
-
 function formatPercent(ratio: number, decimals = 0): string {
   const pct = clampRatio(ratio, 0, 1) * 100;
   return `${decimals > 0 ? pct.toFixed(decimals) : Math.round(pct)}%`;
 }
-
 function resolveLoadShape(ratio: number): GaugeShape {
   if (ratio >= 0.8) return 'soft-burst';
   return ratio >= 0.4 ? 'sunny' : '4-sided-cookie';
 }
-
 function resolveMorphShape(
   ratio: number,
   fallback: GaugeShape,
@@ -108,7 +93,6 @@ function resolveMorphShape(
 ): GaugeShape {
   return morphOnLoad ? resolveLoadShape(ratio) : fallback;
 }
-
 function buildWaveSegment(i: number, wl: number, amp: number): string {
   const x = i * wl;
   const q1 = round2(x + wl * 0.25);
@@ -117,7 +101,6 @@ function buildWaveSegment(i: number, wl: number, amp: number): string {
   const end = round2(x + wl);
   return `Q ${q1},0 ${mid},${round2(amp)} Q ${q3},${round2(amp * 2)} ${end},${round2(amp)}`;
 }
-
 function buildWavePath(waves = 2, amplitude = 6): string {
   const count = Math.max(1, Math.round(waves)) * 2;
   const wl = 200 / count;
@@ -127,7 +110,6 @@ function buildWavePath(waves = 2, amplitude = 6): string {
   ).join(' ');
   return `M 0,${round2(amp)} ${segs} L 200,120 L 0,120 Z`;
 }
-
 function polarPoint(r: number, deg: number) {
   const rad = deg * DEG_TO_RAD;
   return {
@@ -135,7 +117,6 @@ function polarPoint(r: number, deg: number) {
     y: round2(50 + r * Math.sin(rad)),
   };
 }
-
 function buildSmoothArc(r: number, startDeg: number, sweepDeg: number): string {
   const safeSweep = Math.min(359.9, Math.max(0.5, sweepDeg));
   const start = polarPoint(r, startDeg);
@@ -143,7 +124,6 @@ function buildSmoothArc(r: number, startDeg: number, sweepDeg: number): string {
   const large = safeSweep > 180 ? 1 : 0;
   return `M ${start.x} ${start.y} A ${round2(r)} ${round2(r)} 0 ${large} 1 ${end.x} ${end.y}`;
 }
-
 function buildWavyArc(
   r: number,
   sweepDeg: number,
@@ -160,12 +140,10 @@ function buildWavyArc(
     return `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
   }).join(' ');
 }
-
 function resolveFullCircleOffset(sweepAngle: number, gapDeg: number) {
   const full = sweepAngle >= 360;
   return { gapMult: full ? 2 : 1, dotGap: full ? gapDeg : 0 };
 }
-
 function resolveArcTrack(r: number, input: ArcCalcInput, activeSweep: number) {
   const gapDeg = Math.min(24, ((input.strokeWidth + 4) / r) * (180 / Math.PI));
   const { gapMult, dotGap } = resolveFullCircleOffset(input.sweepAngle, gapDeg);
@@ -181,7 +159,6 @@ function resolveArcTrack(r: number, input: ArcCalcInput, activeSweep: number) {
     hasDot: hasTrack,
   };
 }
-
 function resolveArcGeometry(input: ArcCalcInput): ArcGeometry {
   const r = Math.max(16, 46 - input.strokeWidth);
   const clamped = Math.max(0.01, Math.min(1, input.ratio));
@@ -194,7 +171,6 @@ function resolveArcGeometry(input: ArcCalcInput): ArcGeometry {
     ...resolveArcTrack(r, input, activeSweep),
   };
 }
-
 function buildWavyLinePath(
   width: number,
   amplitude = 2.6,
@@ -210,25 +186,20 @@ function buildWavyLinePath(
     return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
   }).join(' ');
 }
-
 function syncFillRatio(el: FillStyleHost | null, ratio: number): void {
   if (!el) return;
   const pct = round2(clampRatio(ratio, 0, 1) * 100);
   el.style.setProperty('--gauge-pct', `${pct}%`);
   el.style.setProperty('--gauge-rem', `${round2(100 - pct)}%`);
 }
-
 const resolveBounds = (props: GaugeBaseProps) => ({
   min: props.min ?? 0,
   max: props.max ?? 100,
 });
-
 const resolveMeterLabel = (props: GaugeBaseProps, fallback: string): string =>
   props.ariaLabel ?? props.label ?? fallback;
-
 const joinGaugeClass = (base: string, extra?: string): string =>
   extra ? `${base} ${extra}` : base;
-
 function resolveMeter(
   props: GaugeBaseProps,
   fallbackLabel: string,
@@ -248,7 +219,6 @@ function resolveMeter(
     rootClass: joinGaugeClass(baseClass, props.className),
   };
 }
-
 export const gaugeMath = {
   clampRatio,
   formatPercent,

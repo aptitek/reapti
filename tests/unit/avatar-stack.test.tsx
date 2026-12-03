@@ -148,4 +148,55 @@ describe('AvatarStack Organism', () => {
     (openCard?.onClose as () => void)();
     expect(opened.setOpen).toHaveBeenCalledTimes(2);
   });
+
+  it('supports single-source callbacks and per-item shape/tone overrides', () => {
+    const onlyItemCb = vi.fn();
+    const onlyItem = renderStackWithState(
+      {
+        items: [
+          {
+            id: 'x',
+            name: 'Only Item',
+            shape: 'flower',
+            tone: 'error',
+            onSelect: onlyItemCb,
+          },
+          { id: 'y', name: 'Plain Item' },
+        ],
+        shape: 'circle',
+        tone: 'primary',
+      },
+      false
+    );
+    const avX = findTreeNode(
+      onlyItem.tree,
+      (p) => p.testId === 'avatar-stack-avatar-x'
+    );
+    const avY = findTreeNode(
+      onlyItem.tree,
+      (p) => p.testId === 'avatar-stack-avatar-y'
+    );
+    expect(avX?.shape).toBe('flower');
+    expect(avX?.tone).toBe('error');
+    expect(avY?.shape).toBe('circle');
+    expect(avY?.tone).toBe('primary');
+    expect(avY?.onSelect).toBeUndefined();
+    (avX?.onSelect as () => void)();
+    expect(onlyItemCb).toHaveBeenCalledTimes(1);
+
+    const onlyStackCb = vi.fn();
+    const onlyStack = renderStackWithState(
+      {
+        items: [{ id: 'z', name: 'Stack Only' }],
+        onItemSelect: onlyStackCb,
+      },
+      false
+    );
+    const avZ = findTreeNode(
+      onlyStack.tree,
+      (p) => p.testId === 'avatar-stack-avatar-z'
+    );
+    (avZ?.onSelect as () => void)();
+    expect(onlyStackCb).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,10 +1,9 @@
 import { M3eIcon } from '@m3e/react/icon';
-import { createElement, type ReactElement } from 'react';
+import { M3eCircularProgressIndicator } from '@m3e/react/progress-indicator';
+import type { ReactElement } from 'react';
 import { Box } from 'styled-system/jsx';
 import { resolveGaugeString } from '../../i18n/gauge-strings';
 import { type ArcGaugeProps, gaugeMath } from '../../theme/gauge-math';
-
-type ArcGeometry = ReturnType<typeof gaugeMath.resolveArcGeometry>;
 
 const DEFAULTS = {
   min: 0,
@@ -12,7 +11,7 @@ const DEFAULTS = {
   startAngle: -225,
   sweepAngle: 270,
   strokeWidth: 8,
-  wavy: false,
+  wavy: true,
   waveFrequency: 8,
   showEndDot: true,
   tone: 'primary',
@@ -21,53 +20,21 @@ const DEFAULTS = {
   testId: 'arc-gauge',
 } as const;
 
-function buildArcPath(
-  d: string,
-  cls: string,
-  strokeWidth: number
-): ReactElement {
-  return createElement('path', {
-    d,
-    className: cls,
-    strokeWidth,
-    fill: 'none',
-    strokeLinecap: 'round',
-  });
-}
+const renderArcIcon = (icon: string | undefined, testId: string) =>
+  icon ? (
+    <M3eIcon
+      name={icon}
+      className="arc_gauge_icon"
+      data-testid={`${testId}-icon`}
+    />
+  ) : null;
 
-function buildEndDot(
-  geom: ArcGeometry,
-  strokeWidth: number,
-  showEndDot: boolean
-): ReactElement | null {
-  if (!showEndDot || !geom.hasDot) return null;
-  return createElement('circle', {
-    cx: geom.dotX,
-    cy: geom.dotY,
-    r: Math.max(1.5, strokeWidth * 0.25),
-    className: 'arc_gauge_dot',
-  });
-}
-
-function buildArcSvg(
-  geom: ArcGeometry,
-  strokeWidth: number,
-  showEndDot: boolean
-): ReactElement {
-  return createElement(
-    'svg',
-    {
-      className: 'arc_gauge_svg',
-      viewBox: '0 0 100 100',
-      'aria-hidden': 'true',
-    },
-    geom.hasTrack
-      ? buildArcPath(geom.trackPath, 'arc_gauge_track', strokeWidth)
-      : null,
-    buildArcPath(geom.activePath, 'arc_gauge_active', strokeWidth),
-    buildEndDot(geom, strokeWidth, showEndDot)
-  );
-}
+const renderArcSubtitle = (subtitle: string | undefined, testId: string) =>
+  subtitle ? (
+    <Box className="arc_gauge_subtitle" data-testid={`${testId}-subtitle`}>
+      {subtitle}
+    </Box>
+  ) : null;
 
 function renderArcCenter(
   props: ArcGaugeProps,
@@ -76,21 +43,11 @@ function renderArcCenter(
 ): ReactElement {
   return (
     <Box className="arc_gauge_center" aria-hidden="true">
-      {props.icon ? (
-        <M3eIcon
-          name={props.icon}
-          className="arc_gauge_icon"
-          data-testid={`${testId}-icon`}
-        />
-      ) : null}
+      {renderArcIcon(props.icon, testId)}
       <Box className="arc_gauge_value" data-testid={`${testId}-value`}>
         {displayText}
       </Box>
-      {props.subtitle ? (
-        <Box className="arc_gauge_subtitle" data-testid={`${testId}-subtitle`}>
-          {props.subtitle}
-        </Box>
-      ) : null}
+      {renderArcSubtitle(props.subtitle, testId)}
     </Box>
   );
 }
@@ -102,22 +59,26 @@ function buildArcCtx(props: ArcGaugeProps) {
     resolveGaugeString(cfg.locale, 'arcGaugeLabel'),
     'arc_gauge'
   );
-  return {
-    cfg,
-    meter,
-    geom: gaugeMath.resolveArcGeometry({
-      ratio: meter.ratio,
-      startAngle: cfg.startAngle,
-      sweepAngle: cfg.sweepAngle,
-      strokeWidth: cfg.strokeWidth,
-      wavy: cfg.wavy,
-      waveFrequency: cfg.waveFrequency,
-    }),
-  };
+  return { cfg, meter };
 }
 
+const renderArcProgress = (
+  wavy: boolean,
+  ratio: number,
+  testId: string
+): ReactElement => (
+  <M3eCircularProgressIndicator
+    className="arc_gauge_progress"
+    variant={wavy ? 'wavy' : 'flat'}
+    value={Math.round(ratio * 100)}
+    max={100}
+    aria-hidden="true"
+    data-testid={`${testId}-progress`}
+  />
+);
+
 export function ArcGauge(props: ArcGaugeProps): ReactElement {
-  const { cfg, meter, geom } = buildArcCtx(props);
+  const { cfg, meter } = buildArcCtx(props);
   return (
     <Box
       className={meter.rootClass}
@@ -133,7 +94,7 @@ export function ArcGauge(props: ArcGaugeProps): ReactElement {
       aria-valuenow={meter.now}
       aria-valuetext={meter.displayText}
     >
-      {buildArcSvg(geom, cfg.strokeWidth, cfg.showEndDot)}
+      {renderArcProgress(cfg.wavy, meter.ratio, cfg.testId)}
       {renderArcCenter(props, meter.displayText, cfg.testId)}
     </Box>
   );

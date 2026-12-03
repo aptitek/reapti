@@ -142,11 +142,10 @@ const hasLiveImage = (src: string, failed: boolean): boolean =>
 
 const resolveDisplayMode = (
   src: string,
-  loading: boolean,
-  failed: boolean
+  flags: Readonly<{ loading: boolean; failed: boolean }>
 ): EditableImageDisplayMode => {
-  if (loading) return 'loading';
-  return hasLiveImage(src, failed) ? 'image' : 'fallback';
+  if (flags.loading) return 'loading';
+  return hasLiveImage(src, flags.failed) ? 'image' : 'fallback';
 };
 
 const emitErr = (p: EditableImageProps, k: EditableImageErrorKey): void => {

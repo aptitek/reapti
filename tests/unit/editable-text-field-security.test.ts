@@ -105,6 +105,40 @@ describe('editableTextFieldSecurity', () => {
     expect(
       editableTextFieldSecurity.verifyComposedIntegrity('hello', 'hello', PLAIN)
     ).toBe(true);
+    expect(
+      editableTextFieldSecurity.verifyComposedIntegrity('x', 'a@x@b', {
+        prefix: 'a@',
+        suffix: 'b',
+        separator: '@',
+      })
+    ).toBe(true);
+    expect(editableTextFieldSecurity.isValidEmail('alice@ok.bad_lbl.fr')).toBe(
+      false
+    );
+    expect(
+      editableTextFieldSecurity.validateEditableValue('ok-Bad', URL_AFFIX, {
+        ...BASE_CFG,
+        mode: 'slug',
+      })
+    ).toStrictEqual({
+      valid: false,
+      errorKey: 'editableFieldErrFormat',
+      customError: null,
+    });
+    expect(
+      editableTextFieldSecurity.validateEditableValue('abc', PLAIN, {
+        ...BASE_CFG,
+        minLength: 3,
+        maxLength: 3,
+      })
+    ).toStrictEqual({ valid: true, errorKey: null, customError: null });
+    expect(
+      editableTextFieldSecurity.validateEditableValue('', PLAIN, {
+        ...BASE_CFG,
+        minLength: 3,
+        pattern: /^[A-Z]+$/,
+      })
+    ).toStrictEqual({ valid: true, errorKey: null, customError: null });
 
     expect(
       editableTextFieldSecurity.extractEditableSegment(

@@ -73,6 +73,18 @@ describe('CardDeck', () => {
     );
     expect(defaultFaceUpAria).toContain('aria-label="Face-up deck pile (3)"');
     expect(defaultFaceUpAria).toContain('data-count="3"');
+
+    const faceDownWithTop = renderToStaticMarkup(
+      <CardDeck count={2} faceUp={false} topCard="TOP" backContent="BACK" />
+    );
+    expect(faceDownWithTop).toContain('data-top="true" data-face-up="false"');
+
+    const emptyStatic = renderToStaticMarkup(<CardDeck count={0} />);
+    expect(emptyStatic).toContain('aria-label="Empty deck pile"');
+    expect(emptyStatic).toContain('role="region"');
+
+    const negativeCount = renderToStaticMarkup(<CardDeck count={-1} />);
+    expect(negativeCount).toContain('aria-label="Empty deck pile"');
   });
 
   it('wires layer ref transforms and interactive click/keyboard draw handlers', () => {

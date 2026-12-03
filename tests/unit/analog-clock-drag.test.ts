@@ -41,7 +41,7 @@ describe('analog-clock-drag interaction module', () => {
     expect(
       analogClockDrag.hitHandle(single, { dx: 0, dy: -108, half: 120 })
     ).toBe(null);
-    // Exact hour puck hit (dist === 0 at y=56-21=35 -> dy=-85), closest-handle tie-break, and 0.62 ring boundary
+    // 48px touchscreen target (radius 24) on hour/minute/period handles + closest-handle tie-break
     const noon = analogClockMath.resolveClockState({
       mode: 'single',
       value: { hours: 12, minutes: 0 },
@@ -49,7 +49,7 @@ describe('analog-clock-drag interaction module', () => {
     expect(analogClockDrag.hitHandle(noon, { dx: 0, dy: -52, half: 120 })).toBe(
       'hour'
     );
-    expect(analogClockDrag.hitHandle(noon, { dx: 0, dy: -31, half: 120 })).toBe(
+    expect(analogClockDrag.hitHandle(noon, { dx: 0, dy: -28, half: 120 })).toBe(
       'hour'
     );
     expect(analogClockDrag.hitHandle(noon, { dx: 0, dy: -72, half: 120 })).toBe(
@@ -58,9 +58,9 @@ describe('analog-clock-drag interaction module', () => {
     expect(analogClockDrag.hitHandle(noon, { dx: 0, dy: -63, half: 120 })).toBe(
       'hour'
     );
-    expect(analogClockDrag.hitHandle(noon, { dx: 0, dy: -75, half: 120 })).toBe(
-      'minute'
-    );
+    expect(
+      analogClockDrag.hitHandle(noon, { dx: 0, dy: -102, half: 120 })
+    ).toBe('minute');
     expect(
       analogClockDrag.pickTarget(null, noon, { dx: 62, dy: 0, half: 100 })
     ).toBe('minute');
@@ -69,7 +69,7 @@ describe('analog-clock-drag interaction module', () => {
       value: { hours: 9, minutes: 0 },
     });
     expect(
-      analogClockDrag.hitHandle(singleAt9, { dx: -108, dy: 0, half: 120 })
+      analogClockDrag.hitHandle(singleAt9, { dx: -116, dy: 0, half: 120 })
     ).toBe(null);
     expect(analogClockDrag.availableTargets(single)).toEqual([
       'hour',
