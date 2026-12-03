@@ -125,16 +125,26 @@ describe('EditableTextField Molecule', () => {
       tree,
       (p) => p.testId === 'ce' && p.editing === true
     );
+    const actionsSlot = findNode(
+      tree,
+      (p) =>
+        typeof p.onConfirm === 'function' && typeof p.onCancel === 'function'
+    );
     expect(root).not.toBeNull();
     expect(valSlot).not.toBeNull();
-    if (!root || !valSlot) return;
+    expect(actionsSlot).not.toBeNull();
+    if (!root || !valSlot || !actionsSlot) return;
 
     expect(root['data-editing']).toBe('true');
     expect(root['data-invalid']).toBe('true');
+    expect(Array.isArray(root.children)).toBe(false);
     expect(typeof valSlot.onBlur).toBe('function');
+    expect(actionsSlot.onBlur).toBe(valSlot.onBlur);
     expect(valSlot.hasError).toBe(true);
     expect(valSlot.errorId).toBe('course-email-error');
-    expect(typeof valSlot.errorText).toBe('string');
+    expect(valSlot.errorText).toBe(
+      'Le préfixe, séparateur ou suffixe fixe est protégé'
+    );
   });
 
   it('renders custom error text and ignores empty error objects', () => {

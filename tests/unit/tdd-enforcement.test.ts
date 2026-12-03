@@ -182,7 +182,7 @@ describe('TDD Test Companion Verification', () => {
     expect(pkg.scripts['check:push']).toBe('wireit');
     expect(pkg.scripts['test:quick']).toBe('wireit');
     expect(pkg.wireit['check:quick']?.dependencies).toContain('test:unit');
-    expect(pkg.wireit['check:commit']?.dependencies).toContain('test:coverage');
+    expect(pkg.wireit['check:commit']?.dependencies).toContain('test:unit');
     expect(pkg.wireit['check:push']?.dependencies).toEqual(['lint', 'test']);
     expect(strykerConfig.incremental).toBe(true);
     expect(strykerConfig.incrementalFile).toBe(

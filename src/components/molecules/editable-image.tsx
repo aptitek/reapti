@@ -93,11 +93,10 @@ const renderCtrl = (p: EditableImageProps, c: Ctx): ReactElement | null =>
 
 const renderMedia = (p: EditableImageProps, c: Ctx): ReactElement => (
   <EditableImageMedia
-    mode={editableImageState.resolveDisplayMode(
-      c.src,
-      Boolean(p.loading),
-      c.st.failed
-    )}
+    mode={editableImageState.resolveDisplayMode(c.src, {
+      loading: Boolean(p.loading),
+      failed: c.st.failed,
+    })}
     src={c.src}
     alt={resolveAlt(p)}
     shape={editableImageState.resolveShape(p)}

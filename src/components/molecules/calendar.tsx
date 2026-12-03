@@ -15,7 +15,6 @@ const label = (p: CalendarProps, k: A11yStringKey): string =>
 const isGrid = (v: Resolved['view']): boolean => v === 'week' || v === 'month';
 
 const renderNav = (dir: 1 | -1, s: Resolved, p: CalendarProps) => {
-  if (s.isReadonly) return null;
   const m = calendarMath.getNavMeta(dir);
   return (
     <M3eButton
@@ -100,7 +99,7 @@ const renderBody = (s: Resolved, p: CalendarProps): ReactElement => (
 
 const renderHead = (s: Resolved, p: CalendarProps): ReactElement => (
   <Box className="calendar_header">
-    {renderNav(-1, s, p)}
+    {s.isReadonly ? null : renderNav(-1, s, p)}
     <Box className="calendar_title_group">
       <Box className="calendar_month" data-testid="calendar-month">
         {calendarMath.formatMonth(s.date.month, s.locale)}
@@ -109,7 +108,7 @@ const renderHead = (s: Resolved, p: CalendarProps): ReactElement => (
         {String(s.date.year)}
       </Box>
     </Box>
-    {renderNav(1, s, p)}
+    {s.isReadonly ? null : renderNav(1, s, p)}
   </Box>
 );
 

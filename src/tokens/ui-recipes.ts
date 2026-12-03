@@ -1,4 +1,41 @@
 import { defineSlotRecipe } from '@pandacss/dev';
+import type { ReactNode } from 'react';
+
+export type PillNavRailSide = 'left' | 'right';
+export type PillNavRailMode = 'compact' | 'expanded';
+export type PillNavRailSection = 'top' | 'bottom';
+
+export interface PillNavRailItem {
+  readonly id: string;
+  readonly label: ReactNode;
+  readonly icon?: string;
+  readonly selectedIcon?: string;
+  readonly ariaLabel?: string;
+  readonly badge?: string | number;
+  readonly disabled?: boolean;
+  readonly href?: string;
+  readonly target?: string;
+  readonly section?: PillNavRailSection;
+  readonly separator?: boolean;
+}
+
+export interface PillNavRailProps {
+  readonly items: readonly PillNavRailItem[];
+  readonly side?: PillNavRailSide;
+  readonly mode?: PillNavRailMode;
+  readonly selectedIndex?: number;
+  readonly selectedId?: string;
+  readonly defaultIndex?: number;
+  readonly onSelect?: (index: number, item: PillNavRailItem) => void;
+  readonly home?: ReactNode;
+  readonly header?: ReactNode;
+  readonly footer?: ReactNode;
+  readonly children?: ReactNode;
+  readonly ariaLabel?: string;
+  readonly locale?: string;
+  readonly className?: string;
+  readonly dataTestId?: string;
+}
 
 export const mediaSurfaceRecipe = defineSlotRecipe({
   className: 'reapti-media-surface',
@@ -22,6 +59,10 @@ export const mediaSurfaceRecipe = defineSlotRecipe({
       objectFit: 'cover',
     },
     fallback: {
+      position: 'absolute',
+      inset: '0',
+      inlineSize: 'full',
+      blockSize: 'full',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -30,33 +71,45 @@ export const mediaSurfaceRecipe = defineSlotRecipe({
       fontSize: 'md',
       fontWeight: '700',
       letterSpacing: '0.02em',
+      lineHeight: '1',
       userSelect: 'none',
     },
   },
 });
 
-export const fieldErrorAlertRecipe = defineSlotRecipe({
-  className: 'reapti-field-error',
-  slots: ['root', 'text'],
+export const blackholeRecipe = defineSlotRecipe({
+  className: 'reapti-blackhole',
+  slots: ['root', 'canvas', 'content'],
   base: {
     root: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '2',
-      paddingBlock: '1',
-      paddingInline: '2',
-      borderRadius: 'small',
-      bg: 'errorContainer',
-      color: 'onErrorContainer',
-      fontSize: 'md',
+      position: 'relative',
+      display: 'block',
+      width: 'full',
+      height: 'full',
+      overflow: 'clip',
+      userSelect: 'none',
+      bg: 'surfaceContainerLowest',
+      color: 'onSurface',
     },
-    text: {
-      minInlineSize: '0',
+    canvas: {
+      position: 'absolute',
+      inset: '0',
+      width: 'full',
+      height: 'full',
+      zIndex: 1,
+    },
+    content: {
+      position: 'absolute',
+      inset: '0',
+      zIndex: 2,
+      display: 'grid',
+      placeItems: 'center',
+      pointerEvents: 'none',
     },
   },
 });
 
 export const md3UiSlotRecipes = {
   mediaSurface: mediaSurfaceRecipe,
-  fieldErrorAlert: fieldErrorAlertRecipe,
+  blackhole: blackholeRecipe,
 };

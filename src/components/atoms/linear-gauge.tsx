@@ -1,4 +1,5 @@
-import { createElement, type ReactElement } from 'react';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
+import type { ReactElement } from 'react';
 import { Box } from 'styled-system/jsx';
 import { resolveGaugeString } from '../../i18n/gauge-strings';
 import { gaugeMath, type LinearGaugeProps } from '../../theme/gauge-math';
@@ -39,45 +40,22 @@ function renderHeader(
   );
 }
 
-function buildWavySvg(ratio: number, waveFrequency: number): ReactElement {
-  const activeW = Math.max(4, Math.round(ratio * 200));
-  return createElement(
-    'svg',
-    {
-      className: 'linear_gauge_wavy_svg',
-      viewBox: '0 0 200 16',
-      preserveAspectRatio: 'none',
-      'aria-hidden': 'true',
-    },
-    createElement('path', {
-      d: gaugeMath.buildWavyLinePath(activeW, 3.2, waveFrequency),
-      className: 'linear_gauge_wavy_path',
-      fill: 'none',
-      strokeWidth: 4,
-      strokeLinecap: 'round',
-    })
-  );
-}
-
-function buildActiveBar(
+function renderProgressBar(
   ratio: number,
   wavy: boolean,
-  waveFrequency: number
+  testId: string
 ): ReactElement {
-  if (wavy) return buildWavySvg(ratio, waveFrequency);
-  return <Box className="linear_gauge_indicator" />;
-}
-
-function renderTrackRow(
-  ratio: number,
-  wavy: boolean,
-  waveFrequency: number
-): ReactElement {
-  const showTrack = ratio < 0.98;
   return (
     <Box className="linear_gauge_track_row" aria-hidden="true">
-      {buildActiveBar(ratio, wavy, waveFrequency)}
-      {showTrack ? <Box className="linear_gauge_track" /> : null}
+      <M3eLinearProgressIndicator
+        className="linear_gauge_progress"
+        variant={wavy ? 'wavy' : 'flat'}
+        mode="determinate"
+        value={Math.round(ratio * 100)}
+        max={100}
+        aria-hidden="true"
+        data-testid={`${testId}-progress`}
+      />
     </Box>
   );
 }
@@ -112,7 +90,7 @@ export function LinearGauge(props: LinearGaugeProps): ReactElement {
       aria-label={meter.ariaLabel}
     >
       {renderHeader(cfg.label, meter.displayText, cfg.showValue)}
-      {renderTrackRow(meter.ratio, cfg.wavy, cfg.waveFrequency)}
+      {renderProgressBar(meter.ratio, cfg.wavy, cfg.testId)}
     </Box>
   );
 }

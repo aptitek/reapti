@@ -1,21 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
-  fieldErrorAlertRecipe,
+  blackholeRecipe,
   md3UiSlotRecipes,
   mediaSurfaceRecipe,
 } from '../../src/tokens/ui-recipes.ts';
 
 describe('MD3 UI Slot Recipes', () => {
-  it('registers mediaSurface and fieldErrorAlert slot recipes with paired MD3 tokens', () => {
+  it('registers mediaSurface slot recipe with paired MD3 tokens', () => {
     expect(md3UiSlotRecipes.mediaSurface).toBe(mediaSurfaceRecipe);
-    expect(md3UiSlotRecipes.fieldErrorAlert).toBe(fieldErrorAlertRecipe);
     expect(mediaSurfaceRecipe.slots).toEqual([
       'root',
       'image',
       'fallback',
       'initials',
     ]);
-    expect(fieldErrorAlertRecipe.slots).toEqual(['root', 'text']);
     expect(mediaSurfaceRecipe.base?.root?.color).toBe('onPrimaryContainer');
+  });
+
+  it('registers blackhole slot recipe with paired MD3 tokens', () => {
+    expect(md3UiSlotRecipes.blackhole).toBe(blackholeRecipe);
+    expect(blackholeRecipe.slots).toEqual(['root', 'canvas', 'content']);
+    expect(blackholeRecipe.base?.root?.color).toBe('onSurface');
   });
 });

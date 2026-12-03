@@ -451,4 +451,42 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     });
     expect(getRect).toHaveBeenCalledTimes(2);
   });
+
+  it('resolves finish flags and prioritizes aspectRatio over legacy ratio when syncing host', () => {
+    expect(flipCardMotion.resolveFinishFlags()).toEqual({
+      filigree: false,
+      holo: false,
+    });
+    expect(flipCardMotion.resolveFinishFlags('clean')).toEqual({
+      filigree: false,
+      holo: false,
+    });
+    expect(flipCardMotion.resolveFinishFlags('cosmic')).toEqual({
+      filigree: true,
+      holo: true,
+    });
+    expect(flipCardMotion.resolveFinishFlags('filigree')).toEqual({
+      filigree: true,
+      holo: false,
+    });
+    expect(flipCardMotion.resolveFinishFlags('holo')).toEqual({
+      filigree: false,
+      holo: true,
+    });
+
+    const { host, vars } = createFakeCardHost();
+    flipCardMotion.syncCardHost(
+      host,
+      { frontContent: 'F', aspectRatio: '3/4', ratio: '63/88' },
+      false
+    );
+    expect(vars.get('--flip-card-ratio')).toBe('3/4');
+
+    flipCardMotion.syncCardHost(
+      host,
+      { frontContent: 'F', aspectRatio: 1.5 },
+      false
+    );
+    expect(vars.get('--flip-card-ratio')).toBe('1.5');
+  });
 });

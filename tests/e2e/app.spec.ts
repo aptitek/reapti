@@ -358,12 +358,72 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
       await page.goto(
         `${baseUrl}/iframe.html?id=molecules-pillnavrail--compact-hover-pills&viewMode=story&theme=solarized&mode=light`
       );
+      const coursesEntry = page.locator(
+        '[data-testid="pill-nav-rail-item-courses"]'
+      );
+      const coursesNavItem = coursesEntry.locator('m3e-nav-item');
+      await expect(coursesNavItem).toHaveText('');
       const pill = page.locator('[data-testid="pill-nav-rail-pill-courses"]');
       await expect(pill).toHaveAttribute('role', 'tooltip');
       expect(await readHoverPillOpacity(page)).toBe('0');
 
-      await page.locator('[data-testid="pill-nav-rail-item-courses"]').hover();
+      await coursesEntry.hover();
       await expect.poll(() => readHoverPillOpacity(page)).toBe('1');
+      await expect(pill).toContainText('Courses');
+      const railBox = await page
+        .locator('[data-testid="pill-nav-rail"]')
+        .boundingBox();
+      const iconBox = await coursesNavItem.locator('m3e-icon').boundingBox();
+      const pillBox = await pill.boundingBox();
+      const labelBox = await pill.locator('> div').first().boundingBox();
+      expect(railBox).not.toBeNull();
+      expect(iconBox).not.toBeNull();
+      expect(pillBox).not.toBeNull();
+      expect(labelBox).not.toBeNull();
+      if (railBox && iconBox && pillBox && labelBox) {
+        expect(railBox.width).toBeLessThanOrEqual(96);
+        expect(pillBox.x).toBeLessThanOrEqual(iconBox.x);
+        expect(labelBox.x).toBeGreaterThanOrEqual(iconBox.x + iconBox.width);
+        expect(
+          Math.abs(
+            pillBox.y + pillBox.height / 2 - (iconBox.y + iconBox.height / 2)
+          )
+        ).toBeLessThanOrEqual(1);
+        expect(pillBox.x + pillBox.width).toBeGreaterThan(
+          railBox.x + railBox.width
+        );
+      }
+
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-pillnavrail--expanded-rail&viewMode=story&theme=solarized&mode=light`
+      );
+      await expect(
+        page.locator('[data-testid="pill-nav-rail"]')
+      ).toHaveAttribute('data-mode', 'expanded');
+      const expRailBox = await page
+        .locator('[data-testid="pill-nav-rail"]')
+        .boundingBox();
+      const expHomeIcon = await page
+        .locator('[data-testid="pill-nav-rail-item-home"] m3e-icon')
+        .boundingBox();
+      const expCoursesIcon = await page
+        .locator('[data-testid="pill-nav-rail-item-courses"] m3e-icon')
+        .boundingBox();
+      expect(expRailBox).not.toBeNull();
+      expect(expHomeIcon).not.toBeNull();
+      expect(expCoursesIcon).not.toBeNull();
+      if (expRailBox && expHomeIcon && expCoursesIcon) {
+        expect(Math.abs(expHomeIcon.x - expCoursesIcon.x)).toBeLessThanOrEqual(
+          2
+        );
+        expect(expHomeIcon.x - expRailBox.x).toBeLessThanOrEqual(48);
+      }
+      await expect(
+        page.locator('[data-testid="pill-nav-rail-item-courses"] m3e-nav-item')
+      ).toContainText('Courses');
+      await expect(
+        page.locator('[data-testid="pill-nav-rail-pill-courses"]')
+      ).toHaveCount(0);
 
       await page.goto(
         `${baseUrl}/iframe.html?id=molecules-pillnavrail--right-side-rail&viewMode=story&theme=solarized&mode=dark`

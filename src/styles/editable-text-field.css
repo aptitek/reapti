@@ -201,7 +201,7 @@
   color: var(--theme-on-error-container);
 }
 
-/* Single Unified Text & Affix Row */
+/* Single Unified Text & Affix Row (M3eFormField) */
 .etf_row {
   display: inline-flex;
   align-items: baseline;
@@ -213,6 +213,25 @@
   line-height: var(--etf-line-height);
   font-weight: var(--etf-font-weight);
   letter-spacing: var(--etf-letter-spacing);
+}
+
+.etf_form_field {
+  inline-size: 100%;
+  --m3e-form-field-width: 100%;
+  --m3e-form-field-font-size: var(--etf-font-size);
+  --m3e-form-field-line-height: var(--etf-line-height);
+  --m3e-form-field-font-weight: var(--etf-font-weight);
+  --m3e-form-field-tracking: var(--etf-letter-spacing);
+  --m3e-form-field-outline-color: transparent;
+  --m3e-form-field-hover-outline-color: transparent;
+  --m3e-form-field-focused-outline-color: transparent;
+  --m3e-form-field-container-color: transparent;
+  --m3e-form-field-invalid-color: var(--theme-on-error-container);
+}
+
+.etf_suffix_group {
+  display: inline-flex;
+  align-items: baseline;
 }
 
 .etf_affix {
@@ -291,24 +310,30 @@
   transform: scale(1);
 }
 
-.etf_icon_btn {
-  --m3e-icon-button-container-shape: var(--radius-full);
+.etf_action_btn {
+  flex-shrink: 0;
+  opacity: 0.65;
+  --m3e-button-extra-small-leading-space: 6px;
+  --m3e-button-extra-small-trailing-space: 6px;
+  --m3e-button-extra-small-container-height: 28px;
+  transition: opacity var(--motion-spring-fast)
+    var(--motion-expressive-fast-effects);
 }
 
-/* Validation Error Supporting Text */
-.etf_error {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-block-start: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-xs);
-  background-color: var(--theme-error-container);
-  color: var(--theme-on-error-container);
-  font-family: var(--font-body);
-  font-size: var(--font-size-min);
-  font-weight: 500;
-  line-height: 1.33;
+.etf_action_btn:hover,
+.etf_action_btn:focus-visible {
+  opacity: 1;
+}
+
+.etf_validity_proxy {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 @keyframes etf-shake {

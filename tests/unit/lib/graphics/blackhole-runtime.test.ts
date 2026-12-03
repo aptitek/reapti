@@ -94,22 +94,19 @@ describe('blackholeRuntime', () => {
     const inst = blackholeRuntime.getInstance(root);
     expect(inst).toBe(blackholeRuntime.getInstance(canvas));
 
-    expect(canvas.closest).toHaveBeenCalledWith(
-      '[data-blackhole-card-back="true"]'
-    );
+    expect(canvas.closest).toHaveBeenCalledWith('[data-blackhole="true"]');
     const saveBefore = ctx.save.mock.calls.length;
     const restoreBefore = ctx.restore.mock.calls.length;
     const prevCalls = ctx.setTransform.mock.calls.length;
     inst?.renderFrame(2.5);
     expect(ctx.setTransform.mock.calls.length).toBe(prevCalls + 1);
-    expect(ctx.save.mock.calls.length - saveBefore).toBe(8);
-    expect(ctx.restore.mock.calls.length - restoreBefore).toBe(8);
+    expect(ctx.save.mock.calls.length - saveBefore).toBe(10);
+    expect(ctx.restore.mock.calls.length - restoreBefore).toBe(10);
 
     const starsBefore = ctx.quadraticCurveTo.mock.calls.length;
     blackholeRuntime.syncRoot(
       root,
       blackholeSimulation.resolveBlackholeConfig({
-        size: 'nano',
         disableAnimation: true,
         seed: 421337,
       })
@@ -119,7 +116,6 @@ describe('blackholeRuntime', () => {
     blackholeRuntime.syncRoot(
       root,
       blackholeSimulation.resolveBlackholeConfig({
-        size: 'nano',
         disableAnimation: true,
         seed: 99,
       })
@@ -231,7 +227,7 @@ describe('blackholeRuntime', () => {
     }
   });
 
-  it('rebuilds the particle field only when size or seed changes', () => {
+  it('rebuilds the particle field only when seed changes', () => {
     const createFieldSpy = vi.spyOn(
       blackholeSimulation,
       'createBlackholeField'
@@ -240,7 +236,6 @@ describe('blackholeRuntime', () => {
     const cleanup = blackholeRuntime.mount(
       canvas,
       blackholeSimulation.resolveBlackholeConfig({
-        size: 'full',
         seed: 10,
         disableAnimation: true,
       })
@@ -250,7 +245,6 @@ describe('blackholeRuntime', () => {
     blackholeRuntime.syncRoot(
       root,
       blackholeSimulation.resolveBlackholeConfig({
-        size: 'full',
         seed: 10,
         disableAnimation: true,
       })
@@ -260,22 +254,11 @@ describe('blackholeRuntime', () => {
     blackholeRuntime.syncRoot(
       root,
       blackholeSimulation.resolveBlackholeConfig({
-        size: 'nano',
-        seed: 10,
-        disableAnimation: true,
-      })
-    );
-    expect(createFieldSpy).toHaveBeenCalledTimes(2);
-
-    blackholeRuntime.syncRoot(
-      root,
-      blackholeSimulation.resolveBlackholeConfig({
-        size: 'nano',
         seed: 20,
         disableAnimation: true,
       })
     );
-    expect(createFieldSpy).toHaveBeenCalledTimes(3);
+    expect(createFieldSpy).toHaveBeenCalledTimes(2);
     cleanup?.();
   });
 });

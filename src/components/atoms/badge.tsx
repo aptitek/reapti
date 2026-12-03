@@ -15,11 +15,12 @@ import type {
 } from '../../theme/avatar-state';
 
 export type BadgeTone = AvatarTone | 'inverse';
+export type BadgeSizeOption = BadgeSize | AvatarSize;
 
 export interface BadgeProps {
   readonly children?: ReactNode;
   readonly shape?: AvatarShape;
-  readonly size?: AvatarSize;
+  readonly size?: BadgeSizeOption;
   readonly badgeSize?: BadgeSize;
   readonly tone?: BadgeTone;
   readonly ring?: boolean;
@@ -36,21 +37,26 @@ export interface BadgeProps {
 }
 
 const DEFAULT_BADGE = {
-  size: 'md',
+  size: 'medium',
   tone: 'error',
   testId: 'badge',
 } as const;
 
-const NATIVE_SIZE_MAP: Record<AvatarSize, BadgeSize> = {
-  xs: 'small',
+const NATIVE_SIZE_MAP: Record<BadgeSizeOption, BadgeSize> = {
+  small: 'small',
+  medium: 'medium',
+  large: 'large',
+  xs: 'medium',
   sm: 'medium',
   md: 'large',
   lg: 'large',
   xl: 'large',
 };
 
-const resolveNativeSize = (size: AvatarSize, explicit?: BadgeSize): BadgeSize =>
-  explicit ?? NATIVE_SIZE_MAP[size];
+const resolveNativeSize = (
+  size: BadgeSizeOption,
+  explicit?: BadgeSize
+): BadgeSize => explicit ?? NATIVE_SIZE_MAP[size];
 
 function renderNativeBadge(
   props: BadgeProps,

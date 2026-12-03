@@ -1,14 +1,19 @@
 #!/usr/bin/env sh
 
-# Block modifications to protected configuration and linter scripts without explicit approval
+# Ensure mise shims are on PATH for non-interactive Git GUIs / subshells
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+
+# 1. Block modifications to protected configuration and linter scripts without explicit approval
 node scripts/verify-config-lock.ts
 
-# Mechanically enforce TDD: require tests when src/ or scripts/ is modified
+# 2. Mechanically enforce TDD: require tests when src/ or scripts/ is modified
 node scripts/verify-tdd-staged.ts
 
-# Surgical staged-file enforcement via lint-staged (with ESLint + Prettier metadata caches)
+# 3. Fast Rust + BLAKE3 incremental analysis & secret scan on staged files
+garde check --staged --format agent
+
+# 4. Surgical staged-file auto-fix & formatting (with ESLint + Prettier metadata caches)
 pnpm exec lint-staged
 
-# Tier 2 (Serious Commit Gate): single parallel Wireit graph with incremental & metadata caches
-pnpm run check:commit
-
+# 5. Tier 2 (Lightweight Commit Gate): incremental typecheck + core invariants + fast unit tests
+task check:commit

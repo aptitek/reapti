@@ -109,6 +109,7 @@ describe('animation-presets domain module', () => {
     expect(
       animationDecorator.resolveMarkup('celestial-orb', '<svg id="c"/>')
     ).toBe('<svg id="c"/>');
+    expect(animationDecorator.resolveMarkup('celestial-orb', '')).toBe('');
     expect(animationDecorator.resolveMarkup(undefined, undefined)).toBe('');
 
     expect(animationDecorator.resolveStageKey('celestial-orb', undefined)).toBe(
@@ -117,6 +118,9 @@ describe('animation-presets domain module', () => {
     expect(
       animationDecorator.resolveStageKey('celestial-orb', '<svg id="c"/>')
     ).toBe('custom:<svg id="c"/>');
+    expect(animationDecorator.resolveStageKey('celestial-orb', '')).toBe(
+      'custom:'
+    );
     expect(animationDecorator.resolveStageKey(undefined, undefined)).toBe(
       'empty'
     );

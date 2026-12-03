@@ -181,4 +181,48 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     staticEl.props.onPointerLeave?.({ currentTarget: host });
     expect(vars.get('--mouse-x')).toBe('50%');
   });
+
+  it('supports card size, aspectRatio, finish, and independent backFinish', () => {
+    const html = renderToStaticMarkup(
+      <FlipCard
+        frontContent={<Box data-testid="front" />}
+        backContent={<Box data-testid="back" />}
+        size="nano"
+        aspectRatio="5/7"
+        finish="clean"
+        backFinish="cosmic"
+      />
+    );
+    expect(html).toContain('data-size="nano"');
+    expect(html).toContain('data-finish="clean"');
+    expect(html).not.toContain('data-testid="flip-card-front-filigree"');
+    expect(html).not.toContain('data-testid="flip-card-front-holo"');
+    expect(html).toContain('data-testid="flip-card-back-filigree"');
+    expect(html).toContain('data-testid="flip-card-back-holo"');
+
+    const filigreeHtml = renderToStaticMarkup(
+      <FlipCard
+        frontContent={<Box />}
+        size="medium"
+        finish="filigree"
+        aspectRatio="5/7"
+      />
+    );
+    expect(filigreeHtml).toContain('data-size="medium"');
+    expect(filigreeHtml).toContain('data-finish="filigree"');
+    expect(filigreeHtml).toContain('data-testid="flip-card-front-filigree"');
+    expect(filigreeHtml).not.toContain('data-testid="flip-card-front-holo"');
+
+    const vars = new Map<string, string>();
+    const host: FlipCardHost = {
+      style: { setProperty: (k, v) => void vars.set(k, v) },
+    };
+    const el = FlipCard({
+      frontContent: <Box />,
+      aspectRatio: '5/7',
+      finish: 'holo',
+    });
+    el.props.ref?.(host);
+    expect(vars.get('--flip-card-ratio')).toBe('5/7');
+  });
 });

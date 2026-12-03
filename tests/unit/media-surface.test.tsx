@@ -43,12 +43,20 @@ describe('MediaSurface Atom', () => {
         className="extra_media"
       />
     );
+    expect(initials).toContain('data-mode="initials"');
     expect(initials).toContain('data-testid="media-surface-shape"');
     expect(initials).toContain('data-testid="media-surface-initials"');
     expect(initials).toContain('reapti-media-surface__fallback');
     expect(initials).toContain('reapti-media-surface__initials');
     expect(initials).toContain('AB');
     expect(initials).toContain('extra_media');
+
+    const initialsNode = findTreeNode(
+      MediaSurface({ mode: 'initials', initials: 'AB', shape: 'circle' }),
+      (p) => p['data-testid'] === 'media-surface-initials'
+    );
+    expect(initialsNode?.className).toContain('reapti-media-surface__fallback');
+    expect(initialsNode?.className).toContain('reapti-media-surface__initials');
 
     const initialsFallback = renderToStaticMarkup(
       <MediaSurface mode="initials" />

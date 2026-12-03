@@ -100,7 +100,7 @@
   outline-offset: 4px;
 }
 
-.card_grid_cell[data-selected='true'] {
+.card_grid_cell[data-selected='true'] .flip_card_face {
   outline: var(--border-focus) solid var(--colors-primary);
   outline-offset: 3px;
   box-shadow: 0 10px 22px

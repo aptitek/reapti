@@ -105,8 +105,9 @@ const RECT_CACHE = new WeakMap<object, DomRectLike>();
 const measureRect = (host: {
   readonly getBoundingClientRect?: () => DomRectLike;
 }): DomRectLike | undefined => {
-  const fresh = host.getBoundingClientRect?.();
-  if (fresh) RECT_CACHE.set(host, fresh);
+  if (!host.getBoundingClientRect) return undefined;
+  const fresh = host.getBoundingClientRect();
+  RECT_CACHE.set(host, fresh);
   return fresh;
 };
 
@@ -117,7 +118,7 @@ const readCachedRect = (
   host ? (RECT_CACHE.get(host) ?? measureRect(host)) : undefined;
 
 const clearCachedRect = (host: object | null | undefined): void => {
-  if (host) RECT_CACHE.delete(host);
+  RECT_CACHE.delete(Object(host));
 };
 
 export const domUtils = {

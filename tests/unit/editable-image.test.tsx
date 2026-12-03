@@ -227,4 +227,58 @@ describe('EditableImage Molecule', () => {
       });
     }
   });
+
+  it('resolves EditableImageMedia display mode from options object for image, failed fallback, and loading', () => {
+    type MediaTree = {
+      readonly children: {
+        readonly props: {
+          readonly children: readonly [
+            { readonly props: { readonly mode: string } },
+            unknown,
+          ];
+        };
+      };
+    };
+    const getMode = (tree: ReturnType<typeof EditableImage>): string =>
+      (tree.props as MediaTree).children.props.children[0].props.mode;
+
+    const loaded = renderWithState(
+      { src: 'https://cdn.test/ok.png' },
+      {
+        editing: false,
+        src: 'https://cdn.test/ok.png',
+        urlInput: '',
+        dragging: false,
+        failed: false,
+        errorKey: null,
+      }
+    );
+    expect(getMode(loaded.tree)).toBe('image');
+
+    const failed = renderWithState(
+      { src: 'https://cdn.test/broken.png' },
+      {
+        editing: false,
+        src: 'https://cdn.test/broken.png',
+        urlInput: '',
+        dragging: false,
+        failed: true,
+        errorKey: null,
+      }
+    );
+    expect(getMode(failed.tree)).toBe('fallback');
+
+    const loadingFailed = renderWithState(
+      { src: 'https://cdn.test/broken.png', loading: true },
+      {
+        editing: false,
+        src: 'https://cdn.test/broken.png',
+        urlInput: '',
+        dragging: false,
+        failed: true,
+        errorKey: null,
+      }
+    );
+    expect(getMode(loadingFailed.tree)).toBe('loading');
+  });
 });

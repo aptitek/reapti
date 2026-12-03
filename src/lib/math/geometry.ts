@@ -68,7 +68,14 @@ function isInRange(value: number, min: number, max: number): boolean {
   return value >= min && value <= max;
 }
 
+const STAR_VERTICES: readonly Point2D[] = Array.from({ length: 10 }, (_, i) => {
+  const r = i % 2 === 0 ? 1 : 0.45;
+  const a = (i * Math.PI) / 5 - Math.PI / 2;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+});
+
 export const geometryMath = {
+  STAR_VERTICES,
   polarToCartesian,
   cartesianToAngleDeg,
   pointerToLocal,

@@ -1,0 +1,19 @@
+title = "reapti gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore build caches, generated bundles, and third-party agent skill docs"
+paths = [
+  '''^\.wireit/''',
+  '''^\.task/''',
+  '''^\.garde-fou-cache/''',
+  '''^storybook-static/''',
+  '''^dist/''',
+  '''^coverage/''',
+  '''^reports/''',
+  '''^styled-system/''',
+  '''^node_modules/''',
+  '''^\.agents/skills/''',
+]

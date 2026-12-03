@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   checkDirectDependencies,
@@ -6,12 +6,6 @@ import {
   checkUnpinnedInManifest,
   findDeprecatedInLockfile,
 } from '../../scripts/lint-deprecated-deps.ts';
-import {
-  collectWorkspaceFiles,
-  scanContentForSecrets,
-  scanFilesForSecrets,
-} from '../../scripts/lint-secrets.ts';
-import { hasSnykAuth } from '../../scripts/lint-security.ts';
 
 describe('Deprecated & Unpinned Dependency Gate', () => {
   it('detects deprecated packages inside lockfile content', () => {
@@ -45,50 +39,40 @@ packages:
   });
 });
 
-describe('Snyk Security Gate Configuration', () => {
-  it('detects SNYK_TOKEN when present in environment', () => {
-    expect(hasSnykAuth({ SNYK_TOKEN: 'secret-token' }, '/non-existent')).toBe(
-      true
+describe('Garde-fou, Mise & Taskfile Fortress Configuration', () => {
+  it('enforces sealed garde-fou.toml with BLAKE3 cache and scanners', () => {
+    const gardeConfig = readFileSync('garde-fou.toml', 'utf-8');
+    expect(gardeConfig).toContain('require_lock = true');
+    expect(gardeConfig).toContain('secrets = "auto"');
+    expect(gardeConfig).toContain('vulns = "auto"');
+    expect(gardeConfig).toContain('enabled = true');
+    expect(existsSync('garde.lock')).toBe(true);
+    expect(readFileSync('garde.lock', 'utf-8')).toContain('blake3 = "');
+    expect(existsSync('.gitleaks.toml')).toBe(true);
+  });
+
+  it('pins all toolchain versions in mise.toml without "latest" or "*"', () => {
+    const miseToml = readFileSync('mise.toml', 'utf-8');
+    expect(miseToml).toContain('"github:aptitek/garde-fou" =');
+    expect(miseToml).toContain('gitleaks =');
+    expect(miseToml).toContain('osv-scanner =');
+    expect(miseToml).toContain('task =');
+    expect(miseToml).toContain('pnpm =');
+    expect(miseToml).not.toContain('"latest"');
+    expect(miseToml).not.toContain('"*"');
+  });
+
+  it('exposes unified Storybook, Garde-fou, and 3-tier check workflows in Taskfile.yml', () => {
+    const taskfile = readFileSync('Taskfile.yml', 'utf-8');
+    expect(taskfile).toContain('aliases: [storybook, sb]');
+    expect(taskfile).toContain('garde:staged:');
+    expect(taskfile).toContain('garde:full:');
+    expect(taskfile).toContain('check:quick:');
+    expect(taskfile).toContain('check:commit:');
+    expect(taskfile).toContain('check:push:');
+    expect(taskfile).toContain('garde check --lcov coverage/lcov.info');
+    expect(taskfile).toContain(
+      'garde check --mutants reports/mutation/mutation.json'
     );
-    expect(hasSnykAuth({ SNYK_TOKEN: '' }, '/non-existent')).toBe(false);
-  });
-});
-
-describe('Secret Scanner & JSCPD Pipeline Quality Gates', () => {
-  it('detects leaked AWS keys, GitHub PATs, Private Keys, and DB credentials via secret-scanner', () => {
-    const fakeAws = ['AKIA', '1234567890ABCDEF'].join('');
-    const fakeGh = ['ghp_', 'a'.repeat(36)].join('');
-    const fakeKeyHeader = ['-----BEGIN RSA ', 'PRIVATE KEY-----'].join('');
-    const fakeDbUrl = [
-      'postgres://admin:',
-      'supersecret@db.internal:5432/app',
-    ].join('');
-
-    const findings = scanContentForSecrets(
-      [fakeAws, fakeGh, fakeKeyHeader, fakeDbUrl].join('\n'),
-      'mock-leaks.ts'
-    );
-
-    const ruleIds = findings.map((f) => f.ruleId);
-    expect(ruleIds).toContain('aws-access-key-id');
-    expect(ruleIds).toContain('github-token');
-    expect(ruleIds).toContain('private-key');
-    expect(ruleIds).toContain('database-credentials-uri');
-  });
-
-  it('verifies zero exposed secrets across all repository files', () => {
-    const files = collectWorkspaceFiles();
-    expect(files.length).toBeGreaterThan(10);
-    expect(files.some((file) => file.endsWith('src/index.ts'))).toBe(true);
-    expect(scanFilesForSecrets(files)).toEqual([]);
-  });
-
-  it('enforces zero code duplication threshold in .jscpd.json across src, tests, and scripts', () => {
-    const jscpdConfig = JSON.parse(readFileSync('.jscpd.json', 'utf-8')) as {
-      threshold: number;
-      path: string[];
-    };
-    expect(jscpdConfig.threshold).toBe(0);
-    expect(jscpdConfig.path).toEqual(['src', 'tests', 'scripts']);
   });
 });

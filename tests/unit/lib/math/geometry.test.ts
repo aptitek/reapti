@@ -64,4 +64,14 @@ describe('geometryMath', () => {
     expect(geometryMath.isInRange(-1, 0, 10)).toBe(false);
     expect(geometryMath.isInRange(11, 0, 10)).toBe(false);
   });
+
+  it('defines 10 alternating outer and inner vertices for a 5-point star', () => {
+    expect(geometryMath.STAR_VERTICES).toHaveLength(10);
+    expect(geometryMath.STAR_VERTICES[0]?.x).toBeCloseTo(0, 6);
+    expect(geometryMath.STAR_VERTICES[0]?.y).toBeCloseTo(-1, 6);
+    const radii = geometryMath.STAR_VERTICES.map((pt) =>
+      Number(Math.hypot(pt.x, pt.y).toFixed(2))
+    );
+    expect(radii).toEqual([1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45]);
+  });
 });

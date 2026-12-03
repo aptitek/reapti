@@ -54,7 +54,7 @@
   transform: translate3d(0, -36px, 0) scale(1.08) rotate(0deg);
 }
 
-.card_hand_slot[data-selected='true'] .card_hand_card_inner {
+.card_hand_slot[data-selected='true'] .flip_card_face {
   outline: var(--border-focus) solid var(--colors-primary);
   outline-offset: 2px;
   box-shadow: 0 14px 28px

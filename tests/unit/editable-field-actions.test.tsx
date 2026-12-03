@@ -44,6 +44,7 @@ describe('EditableFieldActions Atom', () => {
     }>;
     const readBtnProps = readTree.props.children.props;
     expect(readBtnProps.variant).toBe('text');
+    expect(readBtnProps.size).toBe('extra-small');
     expect(readBtnProps.className).toBe('etf_action_btn etf_edit_btn');
     const readIcon = readBtnProps.children as ReactElement<{
       readonly name: string;
@@ -55,6 +56,7 @@ describe('EditableFieldActions Atom', () => {
     const noop = () => undefined;
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
+    const onBlur = vi.fn();
     const editTree = EditableFieldActions({
       editing: true,
       canEdit: true,
@@ -63,12 +65,14 @@ describe('EditableFieldActions Atom', () => {
       onEnterEdit: noop,
       onConfirm,
       onCancel,
+      onBlur,
     }) as ReactElement<{
       readonly children: readonly ReactElement<Record<string, unknown>>[];
     }>;
     expect(isValidElement(editTree)).toBe(true);
     const confirmProps = editTree.props.children[0].props;
     expect(confirmProps.variant).toBe('tonal');
+    expect(confirmProps.size).toBe('extra-small');
     expect(confirmProps.className).toBe('etf_action_btn etf_confirm_btn');
     expect(confirmProps['data-testid']).toBe('a-confirm-btn');
     expect(confirmProps['aria-label']).toBe('Enregistrer les modifications');
@@ -81,9 +85,14 @@ describe('EditableFieldActions Atom', () => {
       preventDefault: prevent,
     });
     expect(prevent).toHaveBeenCalledTimes(1);
+    (confirmProps.onClick as () => void)();
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    (confirmProps.onBlur as (e: Record<string, unknown>) => void)({});
+    expect(onBlur).toHaveBeenCalledTimes(1);
 
     const cancelProps = editTree.props.children[1].props;
     expect(cancelProps.variant).toBe('text');
+    expect(cancelProps.size).toBe('extra-small');
     expect(cancelProps.className).toBe('etf_action_btn etf_cancel_btn');
     expect(cancelProps['data-testid']).toBe('a-cancel-btn');
     expect(cancelProps['aria-label']).toBe('Annuler la modification');
@@ -93,6 +102,8 @@ describe('EditableFieldActions Atom', () => {
     expect(cancelIcon.props.name).toBe('close');
     (cancelProps.onClick as () => void)();
     expect(onCancel).toHaveBeenCalledTimes(1);
+    (cancelProps.onBlur as (e: Record<string, unknown>) => void)({});
+    expect(onBlur).toHaveBeenCalledTimes(2);
     (cancelProps.onMouseDown as (e: { preventDefault: () => void }) => void)({
       preventDefault: prevent,
     });

@@ -1,5 +1,6 @@
 import { createElement, type ReactElement } from 'react';
 import { M3eFab } from '@m3e/react/fab';
+import { M3eFormField } from '@m3e/react/form-field';
 import { M3eIcon } from '@m3e/react/icon';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import { Box } from 'styled-system/jsx';
@@ -45,27 +46,19 @@ const lbl = (locale: string | undefined, k: EditableImageStringKey): string =>
 const renderError = (p: EditableImageControlsProps): ReactElement | null =>
   p.errorKey ? (
     <Box
+      slot="error"
       id={p.errorId}
-      className="etf_error"
       role="alert"
-      aria-live="polite"
       data-testid={`${p.testId}-error`}
     >
-      <M3eIcon name="error" aria-hidden="true" />
       {lbl(p.locale, p.errorKey)}
     </Box>
   ) : null;
 
-const resolvePh = (p: EditableImageControlsProps): string =>
-  p.placeholder ?? lbl(p.locale, 'editableImageUrlPlaceholder');
-
 const errAttrs = (p: EditableImageControlsProps) =>
   p.errorKey ? { 'aria-invalid': 'true', 'aria-describedby': p.errorId } : {};
 
-const renderUrlInput = (
-  p: EditableImageControlsProps,
-  open: boolean
-): ReactElement =>
+const renderUrlInput = (p: EditableImageControlsProps, open: boolean) =>
   createElement('input', {
     id: p.inputId,
     type: 'text',
@@ -73,7 +66,7 @@ const renderUrlInput = (
     tabIndex: open ? 0 : -1,
     className: 'eimg_url_input',
     value: p.urlValue,
-    placeholder: resolvePh(p),
+    placeholder: p.placeholder ?? lbl(p.locale, 'editableImageUrlPlaceholder'),
     'aria-label': lbl(p.locale, 'editableImageUrlLabel'),
     ...errAttrs(p),
     'data-testid': `${p.testId}-url-input`,
@@ -84,6 +77,18 @@ const renderUrlInput = (
     onDragLeave: p.onDragLeave,
     onDrop: p.onDrop,
   });
+
+const renderUrlField = (p: EditableImageControlsProps, open: boolean) => (
+  <M3eFormField
+    variant="outlined"
+    error={Boolean(p.errorKey)}
+    hideSubscript="auto"
+    className="etf_form_field"
+  >
+    {renderUrlInput(p, open)}
+    {renderError(p)}
+  </M3eFormField>
+);
 
 const renderFile = (p: EditableImageControlsProps): ReactElement | null =>
   p.fileId
@@ -117,10 +122,7 @@ const renderEditFab = (p: EditableImageControlsProps): ReactElement => (
     size="small"
     variant="primary-container"
     className="eimg_edit_fab"
-    aria-label={resolveA11yString(
-      p.locale ?? DEFAULT_LOCALE,
-      'editableFieldEdit'
-    )}
+    aria-label={resolveA11yString(p.locale, 'editableFieldEdit')}
     data-testid={`${p.testId}-edit-btn`}
     onClick={p.onEnterEdit}
   >
@@ -149,10 +151,9 @@ export function EditableImageControls(
         data-testid={`${props.testId}-popover`}
       >
         <Box className="eimg_controls" data-testid={`${props.testId}-controls`}>
-          {renderUrlInput(props, open)}
+          {renderUrlField(props, open)}
           {open ? props.actionsSlot : null}
         </Box>
-        {renderError(props)}
       </Box>
     </>
   );

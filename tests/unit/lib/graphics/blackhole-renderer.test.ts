@@ -103,17 +103,16 @@ describe('blackholeRenderer', () => {
       ],
     };
     blackholeRenderer.renderBlackholeFrame(ctx, {
-      width: 150,
-      height: 210,
+      width: 220,
+      height: 300,
       timeSec: 0.25,
-      size: 'nano',
       field: customField,
       palette: DEFAULT_BLACKHOLE_PALETTE,
     });
     const ticks = 0.25 * 60;
     const backA = -Math.PI / 4 + 0.01 * ticks;
     const frontA = Math.PI / 3 + 0.01 * ticks;
-    expect(raw.translate).toHaveBeenCalledWith(75, 105);
+    expect(raw.translate).toHaveBeenCalledWith(110, 150);
     expect(raw.scale).toHaveBeenCalledWith(1, 1);
     expect(raw.arc).toHaveBeenCalledWith(
       Math.cos(backA) * 50,
@@ -163,14 +162,14 @@ describe('blackholeRenderer', () => {
     );
     expect(raw.setLineDash).toHaveBeenCalledWith([10, 5]);
     expect(raw.setLineDash).toHaveBeenCalledWith([]);
-    expect(raw.ellipse).toHaveBeenCalledTimes(4);
+    expect(raw.ellipse).toHaveBeenCalledTimes(6);
     expect(raw.quadraticCurveTo).toHaveBeenCalledTimes(8);
     expect(raw.fillRect).toHaveBeenCalledTimes(3);
-    expect(raw.fillRect).toHaveBeenNthCalledWith(1, 0, 0, 150, 210);
-    expect(raw.fillRect).toHaveBeenNthCalledWith(2, 0, 0, 150, 210);
-    expect(raw.fillRect).toHaveBeenNthCalledWith(3, 0, 0, 150, 210);
-    expect(raw.save).toHaveBeenCalledTimes(7);
-    expect(raw.restore).toHaveBeenCalledTimes(7);
+    expect(raw.fillRect).toHaveBeenNthCalledWith(1, 0, 0, 220, 300);
+    expect(raw.fillRect).toHaveBeenNthCalledWith(2, 0, 0, 220, 300);
+    expect(raw.fillRect).toHaveBeenNthCalledWith(3, 0, 0, 220, 300);
+    expect(raw.save).toHaveBeenCalledTimes(9);
+    expect(raw.restore).toHaveBeenCalledTimes(9);
     expect(raw.rotate).toHaveBeenCalledTimes(4);
     expect(raw.rotate).toHaveBeenCalledWith(BLACKHOLE_TILT_RAD);
     expect(raw.arc).toHaveBeenCalledWith(0, 0, 90, 0, Math.PI * 2);
@@ -181,18 +180,16 @@ describe('blackholeRenderer', () => {
       0,
       Math.PI * 2
     );
-    expect(raw.beginPath).toHaveBeenCalledTimes(13);
+    expect(raw.beginPath).toHaveBeenCalledTimes(15);
 
     const field = blackholeSimulation.createBlackholeField(
-      'nano',
       DEFAULT_BLACKHOLE_PALETTE,
       421337
     );
     blackholeRenderer.renderBlackholeFrame(ctx, {
-      width: 150,
-      height: 210,
+      width: 220,
+      height: 300,
       timeSec: 1.6,
-      size: 'nano',
       field,
       palette: DEFAULT_BLACKHOLE_PALETTE,
     });

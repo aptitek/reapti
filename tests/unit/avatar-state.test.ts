@@ -51,13 +51,42 @@ describe('avatarState pure helpers', () => {
   });
 
   it('formats overflow counts and extra labels', () => {
+    expect(avatarState.formatOverflowCount(0)).toBe('+0');
     expect(avatarState.formatOverflowCount(1)).toBe('+1');
+    expect(avatarState.formatOverflowCount(98)).toBe('+98');
     expect(avatarState.formatOverflowCount(99)).toBe('+99');
     expect(avatarState.formatOverflowCount(100)).toBe('+99');
     expect(avatarState.formatOverflowCount(420)).toBe('+99');
     expect(avatarState.formatExtraLabel(12, 'more members')).toBe(
       '+12 more members'
     );
+  });
+
+  it('resolves accessible avatar labels with initials prefix only when interactive in initials mode', () => {
+    expect(
+      avatarState.resolveAccessibleLabel({
+        base: 'Ada Lovelace',
+        initials: 'AL',
+        mode: 'initials',
+        isInteractive: true,
+      })
+    ).toBe('AL - Ada Lovelace');
+    expect(
+      avatarState.resolveAccessibleLabel({
+        base: 'Ada Lovelace',
+        initials: 'AL',
+        mode: 'initials',
+        isInteractive: false,
+      })
+    ).toBe('Ada Lovelace');
+    expect(
+      avatarState.resolveAccessibleLabel({
+        base: 'Ada Lovelace',
+        initials: 'AL',
+        mode: 'image',
+        isInteractive: true,
+      })
+    ).toBe('Ada Lovelace');
   });
 
   it('partitions stack items, handles totalCount extra items, and clamps negative limits', () => {

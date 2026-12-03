@@ -168,6 +168,13 @@
   color: var(--m3e-av-fg);
 }
 
+.avatar_icon_glyph {
+  --m3e-icon-size: var(--av-icon-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .avatar_link,
 .avatar_btn {
   display: inline-flex;
@@ -196,8 +203,7 @@
 
 /* Generic MD3 Shaped Badge (wraps native @m3e/react/badge) */
 .badge {
-  --av-size: 40px;
-  --bd-font-size: 0.7875rem;
+  --av-size: 22px;
   --av-bg: var(--theme-error);
   --m3e-av-fg: var(--theme-on-error);
   --av-ring-color: var(--theme-surface);
@@ -209,29 +215,36 @@
   block-size: var(--av-size);
 }
 
+.badge[data-size='small'] {
+  --av-size: 6px;
+}
+
+.badge[data-size='medium'] {
+  --av-size: 22px;
+}
+
+.badge[data-size='large'] {
+  --av-size: 28px;
+}
+
 .badge[data-size='xs'] {
   --av-size: 24px;
-  --bd-font-size: 0.625rem;
 }
 
 .badge[data-size='sm'] {
   --av-size: 32px;
-  --bd-font-size: 0.6875rem;
 }
 
 .badge[data-size='md'] {
   --av-size: 40px;
-  --bd-font-size: 0.7875rem;
 }
 
 .badge[data-size='lg'] {
   --av-size: 48px;
-  --bd-font-size: 0.875rem;
 }
 
 .badge[data-size='xl'] {
   --av-size: 64px;
-  --bd-font-size: 1.125rem;
 }
 
 .badge[data-tone='surface'] {
@@ -277,10 +290,6 @@
 .badge_native {
   --m3e-badge-container-color: var(--av-bg);
   --m3e-badge-color: var(--m3e-av-fg);
-  --m3e-badge-medium-font-size: var(--bd-font-size);
-  --m3e-badge-large-font-size: var(--bd-font-size);
-  --m3e-badge-large-font-weight: 700;
-  --m3e-badge-medium-font-weight: 700;
 }
 
 .badge_shape > .badge_native {
@@ -292,6 +301,7 @@
   --m3e-badge-container-color: transparent;
   --m3e-badge-color: var(--m3e-av-fg);
   --m3e-badge-shape: 0px;
+  --m3e-badge-small-size: var(--av-size);
   --m3e-badge-medium-size: var(--av-size);
   --m3e-badge-large-size: var(--av-size);
 }

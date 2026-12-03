@@ -5,8 +5,28 @@ schema_version = 1
 name = "reapti"
 archetype = "software"
 languages = ["typescript", "css", "toml"]
-features = ["task-runner", "ui", "storybook", "panda-css"]
+features = [
+  "git-hooks",
+  "task-runner",
+  "ui",
+  "i18n",
+  "panda-css",
+  "m3e",
+  "w3c",
+]
 frameworks = ["react", "nodejs"]
+
+[limits]
+max_file_lines = 250
+max_function_lines = 50
+max_parameters = 3
+max_cyclomatic_complexity = 8
+max_cognitive_complexity = 10
+max_nesting_depth = 3
+max_imports_per_file = 15
+max_methods_per_type = 10
+min_clone_lines = 15
+min_clone_nodes = 40
 
 [domains]
 forme_globs = [
@@ -28,15 +48,36 @@ forbid_single_impl_traits = false
 [integrity]
 require_lock = true
 
+[agents]
+sync_policy = "auto"
+remote_skills = false
+
+[tools.typescript]
+oxlint = "off"
+biome = "off"
+tsc = "off"
+
+[scanners]
+secrets = "auto"
+vulns = "auto"
+
 [paths]
 # Config-locked files protected by scripts/verify-config-lock.ts,
-# plus src/index.css (Vite build-time CSS entrypoint required by scripts/lint-exports.ts)
+# legacy raw CSS tracked by scripts/lint-panda-purity.ts (LEGACY_RAW_CSS_SUNSET),
+# plus scopes affected by known Garde-fou v0.5.0 false positives
+# (MONGO-SCHEMA-STRICTNESS / REACT-RULES-OF-HOOKS on CSF3 stories,
+#  CF-FORBIDDEN-NODE-API on non-Cloudflare Node tests).
 ignore_paths = [
   ".github/**",
   ".husky/**",
+  ".storybook/**",
   "eslint.config.js",
   "scripts/**",
   "src/index.css",
+  "src/styles/**",
+  "**/*.stories.tsx",
+  "tests/**",
+  "TODO.md",
 ]
 entrypoints = ["src/index.ts"]
 

@@ -1,0 +1,326 @@
+version: '3'
+
+# Unified Taskfile for reapti (run via mise shims: `task <name>`)
+# Uses checksum fingerprinting (`sources` / `generates`) + Wireit + tool caches
+# so unchanged checks complete in milliseconds.
+
+vars:
+  ESLINT_CACHE: --cache --cache-location node_modules/.cache/eslint/ --cache-strategy metadata
+  PRETTIER_CACHE: --cache --cache-location node_modules/.cache/prettier/.prettiercache --cache-strategy metadata
+
+tasks:
+  default:
+    desc: List all available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  # ---------------------------------------------------------------------------
+  # Development & Storybook
+  # ---------------------------------------------------------------------------
+  dev:
+    desc: Launch Storybook dev server on port 6006
+    aliases: [storybook, sb]
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec storybook dev -p 6006
+
+  # ---------------------------------------------------------------------------
+  # Codegen & Build (checksum-cached)
+  # ---------------------------------------------------------------------------
+  codegen:panda:
+    desc: Generate Panda CSS styled-system (cached by config & token checksums)
+    run: once
+    method: checksum
+    sources:
+      - panda.config.ts
+      - src/tokens/md3.ts
+      - src/tokens/slot-recipes.ts
+      - src/tokens/ui-recipes.ts
+      - package.json
+    generates:
+      - styled-system/css/index.mjs
+      - styled-system/jsx/index.mjs
+      - styled-system/recipes/index.mjs
+    cmds:
+      - pnpm exec panda codegen
+
+  build:lib:
+    desc: Build ESM library bundle and TypeScript declarations
+    deps: [codegen:panda]
+    method: checksum
+    sources:
+      - src/**/*.{ts,tsx,css}
+      - vite.config.ts
+      - tsconfig.json
+      - tsconfig.app.json
+      - tsconfig.lib.json
+      - package.json
+    generates:
+      - dist/index.js
+      - dist/index.d.ts
+    cmds:
+      - pnpm exec vite build
+      - pnpm exec tsc -p tsconfig.lib.json
+
+  build:storybook:
+    desc: Build static Storybook bundle
+    deps: [codegen:panda]
+    method: checksum
+    sources:
+      - src/**/*.{ts,tsx,css,mdx}
+      - .storybook/**/*
+      - tsconfig.json
+      - package.json
+    generates:
+      - storybook-static/index.html
+    cmds:
+      - pnpm exec storybook build
+
+  build:
+    desc: Build library and static Storybook bundle in parallel
+    deps: [build:lib, build:storybook]
+
+  # ---------------------------------------------------------------------------
+  # Garde-fou (Rust + BLAKE3 cache)
+  # ---------------------------------------------------------------------------
+  garde:
+    desc: Run Garde-fou BLAKE3-cached static analysis (agent Markdown format)
+    cmds:
+      - garde check --format agent
+
+  garde:staged:
+    desc: Run fast incremental Garde-fou check on staged Git files only
+    cmds:
+      - garde check --staged --format agent
+
+  garde:full:
+    desc: Run strict full-workspace Garde-fou check (gitleaks + osv-scanner, no cache)
+    cmds:
+      - garde check --strict-tools --no-cache --format agent
+
+  garde:lock:
+    desc: Cryptographically seal garde-fou.toml into garde.lock (BLAKE3)
+    cmds:
+      - garde lock
+
+  garde:sync:
+    desc: Sync AGENTS.md, .agents/skills/garde-fou, and garde.lock
+    cmds:
+      - garde sync --offline
+
+  # ---------------------------------------------------------------------------
+  # Static Analysis Gates (domain-specific complements to Garde-fou)
+  # ---------------------------------------------------------------------------
+  lint:eslint:
+    desc: Run ESLint with metadata cache and zero warnings
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec eslint {{.ESLINT_CACHE}} --max-warnings 0 .
+
+  lint:prettier:
+    desc: Verify Prettier formatting with metadata cache
+    cmds:
+      - pnpm exec prettier --check {{.PRETTIER_CACHE}} .
+
+  lint:typecheck:
+    desc: Run incremental TypeScript checks across app, node, and lib tsconfigs
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec tsc --noEmit --incremental -p tsconfig.app.json
+      - pnpm exec tsc --noEmit --incremental -p tsconfig.node.json
+      - pnpm exec tsc --noEmit -p tsconfig.lib.json
+
+  lint:knip:
+    desc: Check unused files, exports, and dependencies (cached)
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec knip --cache --cache-location node_modules/.cache/knip/
+
+  lint:depcruise:
+    desc: Verify dependency graph, zero cycles, and atomic layer boundaries (cached)
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec depcruise src scripts --config .dependency-cruiser.cjs --cache node_modules/.cache/dependency-cruiser --cache-strategy content
+
+  lint:deprecated:
+    desc: Forbid deprecated packages and unpinned specifiers in package.json / lockfile
+    cmds:
+      - node scripts/lint-deprecated-deps.ts
+
+  lint:audit:
+    desc: Audit production dependencies via pnpm audit
+    cmds:
+      - pnpm audit --prod --audit-level=moderate
+
+  lint:markdown:
+    desc: Validate Markdown structure and remark lint rules
+    cmds:
+      - pnpm exec remark --frail README.md
+      - node scripts/lint-markdown-structure.ts
+
+  lint:mdx:
+    desc: Validate MDX purity and en/fr i18n dictionary entropy
+    cmds:
+      - node scripts/lint-mdx-purity.ts
+
+  lint:tdd:
+    desc: Verify every src/ and scripts/ module has a companion unit test
+    cmds:
+      - node scripts/lint-tdd-companions.ts
+
+  lint:storybook:
+    desc: Verify Storybook story coverage across UI components
+    cmds:
+      - node scripts/lint-storybook-coverage.ts
+
+  lint:boundaries:
+    desc: Verify ErrorBoundary coverage and zero production stack leaks
+    cmds:
+      - node scripts/lint-error-boundaries.ts
+
+  lint:exports:
+    desc: Verify explicit canonical barrel exports in src/index.ts
+    cmds:
+      - node scripts/lint-exports.ts
+
+  lint:panda:
+    desc: Verify Panda CSS fortress and legacy CSS sunset ratchet
+    cmds:
+      - node scripts/lint-panda-purity.ts
+
+  lint:size:
+    desc: Verify ESM bundle and CSS size budgets
+    deps: [build:lib]
+    cmds:
+      - pnpm exec size-limit
+
+  lint:
+    desc: Run all static analysis gates + Garde-fou in parallel
+    deps:
+      - garde
+      - lint:eslint
+      - lint:prettier
+      - lint:typecheck
+      - lint:knip
+      - lint:depcruise
+      - lint:deprecated
+      - lint:markdown
+      - lint:mdx
+      - lint:tdd
+      - lint:storybook
+      - lint:boundaries
+      - lint:exports
+      - lint:panda
+      - lint:size
+
+  lint:fix:
+    desc: Auto-fix ESLint, Knip, and Prettier issues
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec eslint . --fix {{.ESLINT_CACHE}}
+      - pnpm exec knip --fix
+      - pnpm exec prettier --write {{.PRETTIER_CACHE}} .
+
+  format:
+    desc: Format codebase with Prettier (cached)
+    aliases: [fmt]
+    cmds:
+      - pnpm exec prettier --write {{.PRETTIER_CACHE}} .
+
+  # ---------------------------------------------------------------------------
+  # Test Suites (Vitest, LCOV + Garde-fou, Stryker Mutation, Storybook, Playwright)
+  # ---------------------------------------------------------------------------
+  test:unit:
+    desc: Run fast unit tests (Vitest project=unit)
+    aliases: [test:quick, tq]
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec vitest run --project=unit
+
+  test:tdd:
+    desc: Run unit tests in interactive watch mode
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec vitest --project=unit --watch
+
+  test:coverage:
+    desc: Run unit tests with V8 coverage + LCOV report verified by Garde-fou (GF050)
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec vitest run --coverage --project=unit
+      - garde check --lcov coverage/lcov.info --format agent
+
+  test:mutation:
+    desc: Run incremental StrykerJS mutation tests verified by Garde-fou (GF052)
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec stryker run
+      - garde check --mutants reports/mutation/mutation.json --format agent
+
+  test:stories:
+    desc: Run headless Chromium Storybook component tests
+    deps: [codegen:panda]
+    cmds:
+      - pnpm exec vitest run --project=storybook
+
+  test:e2e:
+    desc: Run Playwright WCAG 2.2 AA E2E tests against built Storybook
+    deps: [build:lib, build:storybook]
+    cmds:
+      - pnpm exec playwright test
+
+  test:
+    desc: Run all 4 test suites (coverage, mutation, stories, e2e)
+    deps:
+      - test:coverage
+      - test:mutation
+      - test:stories
+      - test:e2e
+
+  # ---------------------------------------------------------------------------
+  # 3-Tier Verification Workflows (Quick / Commit / Push)
+  # ---------------------------------------------------------------------------
+  check:quick:
+    desc: 'Tier 1: Fast inner-loop check (Garde-fou staged + ESLint + typecheck + unit tests)'
+    aliases: [cq]
+    deps:
+      - garde:staged
+      - lint:eslint
+      - lint:typecheck
+      - lint:boundaries
+      - lint:exports
+      - lint:panda
+      - lint:tdd
+      - test:unit
+
+  check:commit:
+    desc: 'Tier 2: Lightweight, fast pre-commit gate (staged Garde-fou + incremental typecheck + core invariants + unit tests)'
+    aliases: [cc]
+    deps:
+      - garde:staged
+      - lint:typecheck
+      - lint:boundaries
+      - lint:exports
+      - lint:panda
+      - lint:tdd
+      - lint:mdx
+      - test:unit
+
+  check:push:
+    desc: 'Tier 3: Complete pre-push fortress (all lints + strict Garde-fou + audit + all 4 test suites + build)'
+    aliases: [cp, check]
+    deps:
+      - lint
+      - garde:full
+      - lint:audit
+      - test
+      - build
+
+  # ---------------------------------------------------------------------------
+  # Cleanup
+  # ---------------------------------------------------------------------------
+  clean:
+    desc: Remove build, coverage, cache, and report artifacts
+    cmds:
+      - rm -rf dist build storybook-static coverage reports .stryker-tmp test-results playwright-report .wireit .garde-fou-cache node_modules/.cache styled-system

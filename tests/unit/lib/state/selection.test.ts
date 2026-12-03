@@ -68,15 +68,21 @@ describe('selectionState', () => {
       { item: sectioned[2], idx: 2 },
       { item: sectioned[3], idx: 3 },
     ]);
+    expect(selectionState.partitionBySection([])).toEqual({
+      top: [],
+      bottom: [],
+    });
   });
 
   it('resolves rail side, rail mode, and item aria label with defaults', () => {
     expect(selectionState.resolveRailSide('right')).toBe('right');
     expect(selectionState.resolveRailSide('left')).toBe('left');
+    expect(selectionState.resolveRailSide('other')).toBe('left');
     expect(selectionState.resolveRailSide(undefined)).toBe('left');
 
     expect(selectionState.resolveRailMode('compact')).toBe('compact');
     expect(selectionState.resolveRailMode('expanded')).toBe('expanded');
+    expect(selectionState.resolveRailMode('other')).toBe('expanded');
     expect(selectionState.resolveRailMode(undefined)).toBe('expanded');
 
     expect(selectionState.resolveItemAria('Custom Aria', 'Label')).toBe(

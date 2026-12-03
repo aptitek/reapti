@@ -43,6 +43,9 @@ export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
       'tests/unit/md3-tokens.test.ts',
       'tests/unit/architecture-enforcement.test.ts',
     ],
+    'scripts/eslint/clean-code-guidance-plugin.ts': [
+      'tests/unit/clean-code-guidance-plugin.test.ts',
+    ],
     'scripts/eslint/css-tokens-helpers.ts': ['tests/unit/css-lint.test.ts'],
     'scripts/eslint/css-tokens-plugin.ts': ['tests/unit/css-lint.test.ts'],
     'scripts/eslint/m3-tokens-plugin.ts': ['tests/unit/md3-tokens.test.ts'],
@@ -62,8 +65,6 @@ export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
     'scripts/lint-exports.ts': ['tests/unit/exports.test.ts'],
     'scripts/lint-markdown-structure.ts': ['tests/unit/markdown-lint.test.ts'],
     'scripts/lint-mdx-purity.ts': ['tests/unit/markdown-lint.test.ts'],
-    'scripts/lint-secrets.ts': ['tests/unit/security-and-deprecation.test.ts'],
-    'scripts/lint-security.ts': ['tests/unit/security-and-deprecation.test.ts'],
     'scripts/lint-storybook-coverage.ts': [
       'tests/unit/storybook-enforcement.test.ts',
     ],

@@ -4,7 +4,7 @@ import { LinearGauge } from '../../src/components/atoms/linear-gauge.tsx';
 import { findTreeNode } from './react-tree-helper.ts';
 
 describe('LinearGauge', () => {
-  it('renders segmented linear gauge with header, indicator, remaining track, end dot, and fill ref', () => {
+  it('renders M3E linear progress indicator with header, flat variant, and synced fill ratio ref', () => {
     const html = renderToStaticMarkup(
       <LinearGauge
         value={64}
@@ -22,12 +22,21 @@ describe('LinearGauge', () => {
     expect(html).toContain('data-dot="true"');
     expect(html).toContain('>CPU Thermal<');
     expect(html).toContain('>64°C<');
-    expect(html).toContain('class="linear_gauge_indicator"');
-    expect(html).toContain('class="linear_gauge_track"');
+    expect(html).toContain('m3e-linear-progress-indicator');
+    expect(html).toContain('data-testid="linear-gauge-progress"');
+    expect(html).toContain('class="linear_gauge_progress"');
 
     const captured: Record<string, string> = {};
     const tree = LinearGauge({ value: 64, testId: 'ref-linear' });
     const node = findTreeNode(tree, (p) => p['data-testid'] === 'ref-linear');
+    const prog = findTreeNode(
+      tree,
+      (p) => p['data-testid'] === 'ref-linear-progress'
+    );
+    expect(prog?.variant).toBe('flat');
+    expect(prog?.value).toBe(64);
+    expect(prog?.max).toBe(100);
+    expect(prog?.mode).toBe('determinate');
     (node?.ref as (el: unknown) => void)({
       style: {
         setProperty(prop: string, val: string) {
@@ -39,7 +48,7 @@ describe('LinearGauge', () => {
     expect(captured['--gauge-rem']).toBe('36%');
   });
 
-  it('renders wavy SVG path with exact attributes, handles 98% boundary, and supports label/value toggles', () => {
+  it('renders animated wavy M3E linear progress indicator and supports label/value toggles', () => {
     const html = renderToStaticMarkup(
       <LinearGauge
         value={98}
@@ -55,14 +64,16 @@ describe('LinearGauge', () => {
     expect(html).toContain('data-wavy="true"');
     expect(html).toContain('data-dot="false"');
     expect(html).not.toContain('linear_gauge_header');
-    expect(html).toContain('class="linear_gauge_wavy_svg"');
-    expect(html).toContain('viewBox="0 0 200 16"');
-    expect(html).toContain('preserveAspectRatio="none"');
-    expect(html).toContain('class="linear_gauge_wavy_path"');
-    expect(html).toContain('fill="none"');
-    expect(html).toContain('stroke-linecap="round"');
-    expect(html).toContain('L 196 8');
-    expect(html).not.toContain('class="linear_gauge_track"');
+    expect(html).toContain('m3e-linear-progress-indicator');
+    expect(html).toContain('data-testid="linear-wavy-progress"');
+
+    const wavyTree = LinearGauge({ value: 55, wavy: true, testId: 'wavy-t' });
+    const wavyProg = findTreeNode(
+      wavyTree,
+      (p) => p['data-testid'] === 'wavy-t-progress'
+    );
+    expect(wavyProg?.variant).toBe('wavy');
+    expect(wavyProg?.value).toBe(55);
 
     const noDotHtml = renderToStaticMarkup(
       <LinearGauge value={50} showEndDot={false} />

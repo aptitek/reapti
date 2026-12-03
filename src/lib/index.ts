@@ -17,7 +17,11 @@ export {
   type BlackholeViewport,
   type StarDrawSpec,
 } from './graphics/blackhole-backdrop.ts';
-export { blackholeHorizon } from './graphics/blackhole-horizon.ts';
+export {
+  blackholeHorizon,
+  type AccretionRibbonSpec,
+} from './graphics/blackhole-horizon.ts';
+export { drawAccretionRibbons } from './graphics/blackhole-ribbons.ts';
 export {
   blackholeObservers,
   type BlackholeDriverState,
@@ -43,9 +47,7 @@ export {
   type BlackholeConfig,
   type BlackholeDust,
   type BlackholeField,
-  type BlackholeFinish,
   type BlackholePalette,
-  type BlackholeSize,
   type BlackholeStar,
 } from './graphics/blackhole-simulation.ts';
 export {

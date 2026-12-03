@@ -1,0 +1,12 @@
+- ✅ Fix Schedule view responsive for the header
+- ⬜ Implement an error management and display system (snackbars ?)
+- ⬜ Decks, Hand and Grid of FlipCards with drag and drop support and animations
+- ✅ 'Accordeon' Hierarchical list for property cards ?
+- ✅ Editable Text fields That displays formated text and transition with animation into a standard text field
+- ✅ EmailField variant with lockable domain
+- ✅ Allow Holding button to be used as a floating action button
+- ✅ Timeline skeleton have nothing to do with the actual display breaking skeleton contract with the user
+- ✅ ImageField with readonly display, Universal URL/CopyPaste/Drag&Drop area and reset holdbutton
+- ✅ SplitChip with indepenant colors and icons
+- ✅ Chevron variant to split chip
+- ✅ <https://materialstyle.github.io/materialstyle/3.0/components/accordion/>

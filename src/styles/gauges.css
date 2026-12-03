@@ -280,25 +280,13 @@
   --ag-val-size: 1.65rem;
 }
 
-.arc_gauge_svg {
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
+.arc_gauge_progress {
   fill: none;
-}
-
-.arc_gauge_track {
-  stroke: var(--m3e-gauge-track);
-  transition: stroke var(--motion-normal) var(--motion-ease);
-}
-
-.arc_gauge_active {
-  stroke: var(--m3e-gauge-accent);
-  transition: stroke var(--motion-normal) var(--motion-ease);
-}
-
-.arc_gauge_dot {
-  fill: var(--m3e-gauge-accent);
+  --m3e-progress-indicator-color: var(--m3e-gauge-accent);
+  --m3e-progress-indicator-track-color: var(--m3e-gauge-track);
+  --m3e-circular-flat-progress-indicator-diameter: var(--ag-size);
+  --m3e-circular-wavy-progress-indicator-diameter: var(--ag-size);
+  --m3e-circular-progress-indicator-thickness: 8px;
 }
 
 .arc_gauge_center {
@@ -379,18 +367,39 @@
   clip-path: inset(0 var(--gauge-rem, 100%) 0 0);
 }
 
+.tank_gauge_waves {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--gauge-rem, 100%);
+  block-size: 24px;
+  transform: translateY(-10px);
+  overflow: hidden;
+  pointer-events: none;
+  transition: inset-block-start var(--motion-spring-slow)
+    var(--motion-expressive-default-spatial);
+}
+
 .tank_gauge_wave {
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: -4px;
+  inset-block-start: 0;
   inline-size: 200%;
-  block-size: 22px;
-  fill: color-mix(in srgb, var(--m3e-gauge-on-accent) 16%, transparent);
+  block-size: 100%;
+  fill: var(--m3e-gauge-accent);
   pointer-events: none;
 }
 
-.tank_gauge[data-animated='true'] .tank_gauge_wave {
-  animation: gauge_wave_drift 4.2s linear infinite;
+.tank_gauge_wave_back {
+  opacity: 0.45;
+  inset-block-start: -3px;
+}
+
+.tank_gauge[data-animated='true'] .tank_gauge_wave_front {
+  animation: gauge_wave_drift 3.8s linear infinite;
+}
+
+.tank_gauge[data-animated='true'] .tank_gauge_wave_back {
+  animation: gauge_wave_drift_alt 5.2s linear infinite;
 }
 
 .tank_gauge_layer {
@@ -493,58 +502,25 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  block-size: 14px;
-}
-
-.linear_gauge_indicator {
-  inline-size: var(--gauge-pct, 0%);
-  block-size: 6px;
-  border-radius: var(--radius-full);
-  background-color: var(--m3e-gauge-accent);
-  transition: inline-size var(--motion-spring-default)
-    var(--motion-expressive-default-spatial);
-}
-
-.linear_gauge[data-size='lg'] .linear_gauge_indicator,
-.linear_gauge[data-size='lg'] .linear_gauge_track {
-  block-size: 10px;
-}
-
-.linear_gauge_track {
-  inline-size: var(--gauge-rem, 100%);
-  block-size: 6px;
-  border-radius: var(--radius-full);
-  background-color: var(--m3e-gauge-track);
-  transition: inline-size var(--motion-spring-default)
-    var(--motion-expressive-default-spatial);
-}
-
-.linear_gauge[data-wavy='true'] .linear_gauge_track {
-  margin-inline-start: auto;
-}
-
-.linear_gauge[data-dot='true'] .linear_gauge_track_row::after {
-  content: '';
-  position: absolute;
-  inset-inline-end: 2px;
-  inline-size: 4px;
-  block-size: 4px;
-  border-radius: var(--radius-full);
-  background-color: var(--m3e-gauge-accent);
-}
-
-.linear_gauge_wavy_svg {
-  position: absolute;
-  inset-inline-start: 0;
   inline-size: 100%;
-  block-size: 14px;
-  overflow: visible;
-  fill: none;
+  min-block-size: 14px;
 }
 
-.linear_gauge_wavy_path {
-  stroke: var(--m3e-gauge-accent);
+.linear_gauge_progress {
+  fill: none;
+  inline-size: 100%;
+  --m3e-progress-indicator-color: var(--m3e-gauge-accent);
+  --m3e-progress-indicator-track-color: var(--m3e-gauge-track);
+  --m3e-linear-progress-indicator-thickness: 6px;
+  --m3e-linear-wavy-progress-indicator-amplitude: 3px;
+}
+
+.linear_gauge[data-size='lg'] .linear_gauge_progress {
+  --m3e-linear-progress-indicator-thickness: 10px;
+}
+
+.linear_gauge[data-animated='false'] .linear_gauge_progress {
+  --m3e-linear-wavy-progress-indicator-amplitude: 0px;
 }
 
 /* 5. ScrollingHistogram — Caelestia NetworkCard Dual-Series Telemetry */
@@ -672,6 +648,24 @@
 }
 
 .scrolling_histogram_empty {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scrolling_histogram_skeleton {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.scrolling_histogram_empty_label {
+  position: relative;
+  z-index: 1;
   font-size: 0.8125rem;
   color: var(--theme-on-surface-variant);
 }
@@ -711,7 +705,8 @@
 @media (prefers-reduced-motion: reduce) {
   .wave_gauge_svg_front,
   .wave_gauge_svg_back,
-  .tank_gauge_wave,
+  .tank_gauge_wave_front,
+  .tank_gauge_wave_back,
   .tank_gauge_active_icon,
   .scrolling_histogram_live_dot {
     animation: none;
@@ -719,8 +714,7 @@
 
   .wave_gauge_fill,
   .tank_gauge_fill,
-  .linear_gauge_indicator,
-  .linear_gauge_track {
+  .tank_gauge_waves {
     transition: none;
   }
 }

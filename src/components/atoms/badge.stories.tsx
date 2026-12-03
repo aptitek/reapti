@@ -20,13 +20,16 @@ const meta = {
   parameters: { layout: 'centered' },
   argTypes: {
     shape: { control: 'select', options: [undefined, ...AVATAR_SHAPES] },
-    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl'] },
+    size: {
+      control: 'inline-radio',
+      options: ['small', 'medium', 'large'],
+    },
     tone: { control: 'select', options: [...TONES] },
   },
   args: {
     children: '+12',
     shape: 'circle',
-    size: 'md',
+    size: 'medium',
     tone: 'primary',
   },
 } satisfies Meta<typeof Badge>;
@@ -40,7 +43,7 @@ export const NativeM3ePill: Story = {
   args: {
     shape: undefined,
     tone: 'error',
-    size: 'sm',
+    size: 'medium',
     children: '99+',
   },
 };
@@ -63,7 +66,7 @@ export const ExpressiveShapes: Story = {
         <Badge
           key={shape}
           shape={shape}
-          size="md"
+          size="large"
           tone={TONES[idx % TONES.length]}
           ring
           testId={`badge-shape-${shape}`}

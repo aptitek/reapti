@@ -39,7 +39,13 @@ export type {
 export { MapPin } from './map-pin';
 export { ScheduleCard } from './schedule-card';
 export { type SplitFlapProps, SplitFlap } from './split-flap';
-export { Badge, type BadgeProps, type BadgeTone } from './badge';
+export {
+  Badge,
+  type BadgeProps,
+  type BadgeSizeOption,
+  type BadgeTone,
+} from './badge';
+export { BlackHole, type BlackHoleProps } from './blackhole';
 export { Card, type CardProps, type CardSize } from './card';
 export {
   CardPlaceholder,
@@ -55,10 +61,6 @@ export {
   type GridTrackFlow,
   type GridTrackLayoutProps,
 } from './grid-track-layout';
-export {
-  FieldErrorAlert,
-  type FieldErrorAlertProps,
-} from './field-error-alert';
 export { GaugeFrame, type GaugeFrameProps } from './gauge-frame';
 export {
   MediaSurface,

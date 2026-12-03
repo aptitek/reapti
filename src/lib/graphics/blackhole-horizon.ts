@@ -1,12 +1,17 @@
 import { solarizedPalette } from '../../tokens/md3.ts';
-import { canvasGraphics } from './canvas-lifecycle.ts';
 import {
-  BLACKHOLE_DISK_ASPECT,
+  drawAccretionRibbons,
+  type AccretionRibbonSpec,
+} from './blackhole-ribbons.ts';
+import {
   BLACKHOLE_HORIZON_RADIUS,
   BLACKHOLE_TILT_RAD,
   blackholeSimulation,
   type BlackholePalette,
 } from './blackhole-simulation.ts';
+import { canvasGraphics } from './canvas-lifecycle.ts';
+
+export type { AccretionRibbonSpec };
 
 const LENS_SPECS = {
   upper: {
@@ -28,8 +33,8 @@ const LENS_SPECS = {
     cy: 1,
     rx: 36,
     ry: 33,
-    start: 0.02,
-    end: Math.PI * 0.98,
+    start: -0.02,
+    end: Math.PI * 1.02,
   },
 } as const;
 
@@ -123,27 +128,6 @@ function drawEventHorizon(
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   canvasGraphics.fillPath(ctx);
   ctx.restore();
-}
-
-function drawAccretionRibbons(
-  ctx: CanvasRenderingContext2D,
-  palette: BlackholePalette,
-  timeSec: number
-): void {
-  const grad = ctx.createLinearGradient(-90, 0, 90, 0);
-  [0, 0.35, 0.75, 1].forEach((stop, i) =>
-    grad.addColorStop(stop, accentAt(palette, i, palette.voidRim))
-  );
-  Object.assign(ctx, { lineWidth: 4, strokeStyle: grad });
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 70, 70 * BLACKHOLE_DISK_ASPECT, 0, -0.12, Math.PI + 0.12);
-  ctx.stroke();
-  Object.assign(ctx, { lineWidth: 2, lineDashOffset: -timeSec * 24 });
-  ctx.setLineDash([10, 5]);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 48, 48 * BLACKHOLE_DISK_ASPECT, 0, -0.08, Math.PI + 0.08);
-  ctx.stroke();
-  ctx.setLineDash([]);
 }
 
 export const blackholeHorizon = {

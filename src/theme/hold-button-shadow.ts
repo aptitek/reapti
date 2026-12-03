@@ -10,7 +10,7 @@ const FAB_SIZES = {
 } as const satisfies Readonly<Record<string, FabSize>>;
 const SHAPE_SELECTOR =
   ':host([data-shape="$1"]) .base,:host([data-shape="$1"]) .wrapper';
-const SHADOW_BORDER_CSS = `@property --hold-angle{syntax:"<angle>";initial-value:0deg;inherits:false}.elevation,.state-layer,.ripple{display:none!important}.base,.wrapper{box-sizing:border-box!important;position:relative;transition:clip-path 350ms var(--motion-ease),border-radius 350ms var(--motion-ease),background-color var(--motion-fast,150ms) var(--motion-ease)!important}.base{overflow:hidden!important;padding:var(--hold-border-width,3px)!important;outline:none!important;border-radius:9999px!important;background:transparent!important}:host([data-mode="fab"][data-shape="rounded"]) .base{border-radius:var(--_hold-fab-radius,var(--radius-lg))!important}.base::before{--hold-angle:0deg;content:"";position:absolute;top:50%;left:50%;width:500%;aspect-ratio:1/1;transform:translate(-50%,-50%) scaleY(0.22);pointer-events:none;background-image:conic-gradient(from 0deg,var(--hold-border-color,var(--theme-secondary)) var(--hold-angle,0deg),var(--_hold-rest,transparent) 0deg);transition:--hold-angle var(--hold-retract-duration,350ms) cubic-bezier(0.34,1.3,0.64,1)!important}:host(:not([data-shape="rounded"])) .base{border-radius:0!important}:host([data-holding="true"]) .base::before{--hold-angle:360deg;transition:--hold-angle var(--hold-duration,1000ms) linear!important}:host([data-completed="true"]) .base::before{--hold-angle:360deg}.wrapper{z-index:1;width:100%;height:100%;border-radius:inherit;background-color:var(--_hold-bg,var(--theme-primary))}`;
+const SHADOW_BORDER_CSS = `@property --hold-angle{syntax:"<angle>";initial-value:0deg;inherits:false}.elevation,.state-layer,.ripple{display:none!important}.base,.wrapper{box-sizing:border-box!important;position:relative;transition:clip-path 350ms var(--motion-ease),border-radius 350ms var(--motion-ease),background-color var(--motion-fast,150ms) var(--motion-ease)!important}.base{--_hold-r:9999px;overflow:hidden!important;border:0!important;padding:var(--hold-border-width,3px)!important;outline:none!important;border-radius:var(--_hold-r)!important;background:transparent!important}:host([data-mode="fab"][data-shape="rounded"]) .base{--_hold-r:var(--_hold-fab-radius,var(--radius-lg))}.base::before{--hold-angle:0deg;content:"";position:absolute;top:50%;left:50%;width:max(220%,220px);aspect-ratio:1/1;transform:translate(-50%,-50%);pointer-events:none;background-image:conic-gradient(from 0deg,var(--hold-border-color,var(--theme-secondary)) var(--hold-angle,0deg),var(--_hold-rest,transparent) 0deg);transition:--hold-angle var(--hold-retract-duration,350ms) cubic-bezier(0.34,1.3,0.64,1)!important}:host(:not([data-shape="rounded"])) .base{--_hold-r:0px;border-radius:0!important}:host([data-holding="true"]) .base::before{--hold-angle:360deg;transition:--hold-angle var(--hold-duration,1000ms) linear!important}:host([data-completed="true"]) .base::before{--hold-angle:360deg}.wrapper{z-index:1;width:100%;height:100%;margin:0!important;min-width:0!important;min-height:0!important;border-radius:max(0px,calc(var(--_hold-r) - var(--hold-border-width,3px)))!important;background-color:var(--_hold-bg,var(--theme-primary))}`;
 
 export type HoldButtonBorderWidth = keyof typeof WIDTHS | number;
 export type HoldButtonMode = 'button' | 'fab';
@@ -53,6 +53,24 @@ type HoldConfig = {
 
 type MaybeHost = HoldButtonHost | null | undefined;
 const TIMERS = new WeakMap<HoldButtonHost, ReturnType<typeof setTimeout>>();
+const REGISTERED = new Set<string>();
+
+const getCssRegisterProperty = () =>
+  typeof globalThis.CSS?.registerProperty === 'function'
+    ? globalThis.CSS.registerProperty
+    : null;
+
+function ensureHoldAngleProperty(): void {
+  const reg = REGISTERED.has('--hold-angle') ? null : getCssRegisterProperty();
+  if (!reg) return;
+  REGISTERED.add('--hold-angle');
+  reg({
+    name: '--hold-angle',
+    syntax: '<angle>',
+    inherits: false,
+    initialValue: '0deg',
+  });
+}
 
 export const resolveHoldBorderPx = (width?: HoldButtonBorderWidth): number =>
   typeof width === 'number' ? Math.max(0, width) : WIDTHS[width ?? 'thick'];
@@ -91,6 +109,7 @@ const isHoldKey = (e: HoldButtonEvent) =>
 
 function initHoldHost(host: HoldButtonHost | null, p: HoldConfig): void {
   if (!host) return;
+  ensureHoldAngleProperty();
   host.style.setProperty('--hold-duration', `${holdMs(p)}ms`);
   host.style.setProperty('--hold-retract-duration', `${retractMs(p)}ms`);
   host.style.setProperty(

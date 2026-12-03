@@ -71,7 +71,10 @@ const renderInitials = (
 ): ReactElement => {
   if (!props.initials) return renderIconFallback(props, styles, tid);
   return (
-    <Box className={styles.initials} data-testid={`${tid}-initials`}>
+    <Box
+      className={cx(styles.fallback, styles.initials)}
+      data-testid={`${tid}-initials`}
+    >
       {props.initials}
     </Box>
   );

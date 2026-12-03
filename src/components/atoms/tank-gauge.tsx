@@ -64,20 +64,29 @@ function renderTankLayer(
   );
 }
 
-function buildCrestSvg(wavy: boolean): ReactElement | null {
-  if (!wavy) return null;
-  return createElement(
+const buildTankWaveSvg = (path: string, cls: string): ReactElement =>
+  createElement(
     'svg',
     {
-      className: 'tank_gauge_wave',
+      className: cls,
       viewBox: '0 0 200 120',
       preserveAspectRatio: 'none',
       'aria-hidden': 'true',
     },
     createElement('path', {
-      d: gaugeMath.buildWavePath(2, 5),
+      d: path,
       className: 'tank_gauge_wave_path',
     })
+  );
+
+function buildCrestWaves(wavy: boolean): ReactElement | null {
+  if (!wavy) return null;
+  const path = gaugeMath.buildWavePath(2, 6);
+  return (
+    <Box className="tank_gauge_waves" aria-hidden="true">
+      {buildTankWaveSvg(path, 'tank_gauge_wave tank_gauge_wave_back')}
+      {buildTankWaveSvg(path, 'tank_gauge_wave tank_gauge_wave_front')}
+    </Box>
   );
 }
 
@@ -105,8 +114,8 @@ const renderTankBody = (
       ctx.meter.displayText,
       'tank_gauge_layer tank_gauge_base'
     )}
+    {buildCrestWaves(ctx.showCrest)}
     <Box className="tank_gauge_fill" data-testid={`${ctx.cfg.testId}-fill`}>
-      {buildCrestSvg(ctx.showCrest)}
       {renderTankLayer(
         props,
         ctx.meter.displayText,

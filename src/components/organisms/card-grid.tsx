@@ -38,8 +38,9 @@ const renderFsBtn = (p: CardGridProps, fs: boolean, onToggle: () => void) => {
   );
 };
 
-const renderHeader = (p: CardGridProps, fs: boolean, onToggle: () => void) =>
-  cardGridState.hasHeader(p) ? (
+const renderHeader = (p: CardGridProps, fs: boolean, onToggle: () => void) => {
+  if (!cardGridState.hasHeader(p)) return null;
+  return (
     <Box className="card_grid_header" data-testid={`${tidOf(p)}-header`}>
       <Box className="card_grid_title_group">
         {p.title ? <Box className="card_grid_title">{p.title}</Box> : null}
@@ -49,7 +50,8 @@ const renderHeader = (p: CardGridProps, fs: boolean, onToggle: () => void) =>
       </Box>
       {renderFsBtn(p, fs, onToggle)}
     </Box>
-  ) : null;
+  );
+};
 
 const renderCellCard = (p: CardGridProps, card: CardItem, flip: GridFlipCtx) =>
   React.createElement(

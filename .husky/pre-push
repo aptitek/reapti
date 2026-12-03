@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
-# Tier 3 (Full Push Gate): single parallel Wireit graph running all 20 lint checks + all 4 cached test suites
-pnpm run check:push
+# Ensure mise shims are on PATH for non-interactive Git GUIs / subshells
+export PATH="$HOME/.local/share/mise/shims:$PATH"
 
+# Tier 3 (Complete Push Fortress): all static gates + strict Garde-fou + all 4 test suites + build
+task check:push

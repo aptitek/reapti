@@ -95,6 +95,10 @@
   transition: transform 600ms var(--motion-ease);
 }
 
+.flip_card_root[data-flipped='true'] .flip_card_flip {
+  transform: rotateY(var(--flip-card-flip-angle, 180deg));
+}
+
 .flip_card_face {
   position: absolute;
   inset: 0;
@@ -240,7 +244,43 @@
   opacity: calc(0.14 + var(--holo-intensity, 0) * 0.48);
 }
 
+.flip_card_filigree {
+  position: absolute;
+  inset: var(--spacing-2);
+  border-radius: var(--radius-md);
+  border: var(--border-hairline) solid var(--colors-secondary);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.flip_card_root[data-size='nano'] .flip_card_face,
+.flip_card_root[data-size='nano']:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+.flip_card_root[data-size='nano'] .flip_card_filigree {
+  inset: var(--spacing-1);
+  border-radius: var(--radius-xs);
+}
+
+.flip_card_root[data-size='medium'] .flip_card_face,
+.flip_card_root[data-size='medium']:focus-visible {
+  border-radius: var(--radius-md);
+}
+
+.flip_card_root[data-size='medium'] .flip_card_filigree {
+  inset: var(--spacing-2);
+  border-radius: var(--radius-sm);
+}
+
+.flip_card_root[data-size='full'] .flip_card_face,
+.flip_card_root[data-size='full']:focus-visible {
+  border-radius: var(--radius-lg);
+}
+
 .flip_card_face.is-facing-away .flip_card_holo,
+.flip_card_face.is-facing-away .flip_card_filigree,
 .flip_card_face.is-facing-away .flip_card_sheen,
 .flip_card_face.is-facing-away .flip_card_shine {
   opacity: 0;

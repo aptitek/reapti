@@ -49,6 +49,8 @@ describe('schedule-math pure layout and navigation', () => {
     expect(scheduleMath.formatDuration(540, 600)).toBe('1h');
     expect(scheduleMath.formatDuration(540, 585)).toBe('45m');
     expect(scheduleMath.formatDuration(540, 630)).toBe('1h 30m');
+    expect(scheduleMath.formatDuration(600, 600)).toBe('0m');
+    expect(scheduleMath.formatDuration(600, 540)).toBe('0m');
     expect(scheduleMath.buildHours(8, 11)).toEqual([8, 9, 10]);
 
     const laid = scheduleMath.layoutDayEvents(EVENTS, '2026-12-01', {

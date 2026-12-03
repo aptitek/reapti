@@ -58,6 +58,23 @@ describe('Badge Atom (M3E Badge + MD3 Shapes)', () => {
       (p) => p['data-testid'] === 'badge-native'
     );
     expect(mappedNative?.size).toBe('medium');
+
+    const sizeExpectations = [
+      ['small', 'small'],
+      ['medium', 'medium'],
+      ['large', 'large'],
+      ['xs', 'medium'],
+      ['md', 'large'],
+      ['lg', 'large'],
+      ['xl', 'large'],
+    ] as const;
+    for (const [inputSize, expectedNative] of sizeExpectations) {
+      const node = findTreeNode(
+        Badge({ size: inputSize, children: 2 }),
+        (p) => p['data-testid'] === 'badge-native'
+      );
+      expect(node?.size).toBe(expectedNative);
+    }
   });
 
   it('renders interactive trigger button with ARIA attributes and invokes onSelect/onKeyDown', () => {

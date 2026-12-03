@@ -44,5 +44,6 @@ export {
   type PillNavRailItem,
   type PillNavRailMode,
   type PillNavRailProps,
+  type PillNavRailSection,
   type PillNavRailSide,
 } from './pill-nav-rail';

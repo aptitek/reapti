@@ -39,6 +39,7 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof theme.cardDropZoneState.handleDrop).toBe('function');
     expect(typeof theme.cardGridState.toggleFullscreen).toBe('function');
     expect(typeof atoms.PaperFold).toBe('function');
+    expect(typeof atoms.BlackHole).toBe('function');
     expect(typeof atoms.Card).toBe('function');
     expect(typeof atoms.CardPlaceholder).toBe('function');
     expect(typeof atoms.CollectionHeader).toBe('function');
@@ -56,6 +57,9 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof organisms.CardGrid).toBe('function');
     expect(typeof organisms.ScheduleCalendar).toBe('function');
     expect(typeof ui.Confetti).toBe('function');
+    expect(typeof ui.BlackHole).toBe('function');
+    expect(ui.BlackHole).toBe(atoms.BlackHole);
+    expect(typeof theme.resolveFlipCardFinish).toBe('function');
     expect(typeof ui.ConfettiButton).toBe('function');
     expect(typeof i18nBarrel.resolveConfettiString).toBe('function');
     expect(typeof theme.confettiPhysics.spawnBurst).toBe('function');

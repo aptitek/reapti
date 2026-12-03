@@ -15,6 +15,7 @@ import storybook from 'eslint-plugin-storybook';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import { createA11yConfig } from './scripts/eslint/a11y-config.ts';
+import { cleanCodeGuidancePlugin } from './scripts/eslint/clean-code-guidance-plugin.ts';
 import { cssTokensPlugin } from './scripts/eslint/css-tokens-plugin.ts';
 import { m3TokensPlugin } from './scripts/eslint/m3-tokens-plugin.ts';
 import { pandaRecipesPlugin } from './scripts/eslint/panda-recipes-plugin.ts';
@@ -39,6 +40,8 @@ export default defineConfig([
     'test-results',
     'playwright-report',
     '.wireit',
+    '.task',
+    '.garde-fou-cache',
     'node_modules',
   ]),
   {
@@ -52,25 +55,28 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
+    plugins: {
+      'clean-code': cleanCodeGuidancePlugin,
+    },
     settings: {
       react: {
         version: '19.2',
       },
     },
     rules: {
-      // Complexity and Cognitive Strictness
-      complexity: ['error', 8],
-      'max-lines': [
+      // Complexity and Cognitive Strictness (with SRP / DRY / KISS coaching guidance)
+      'clean-code/complexity': ['error', 8],
+      'clean-code/max-lines': [
         'error',
         { max: 256, skipBlankLines: true, skipComments: true },
       ],
-      'max-lines-per-function': [
+      'clean-code/max-lines-per-function': [
         'error',
         { max: 64, skipBlankLines: true, skipComments: true },
       ],
-      'max-depth': ['error', 3],
-      'max-params': ['error', 3],
-      'max-nested-callbacks': ['error', 3],
+      'clean-code/max-depth': ['error', 3],
+      'clean-code/max-params': ['error', 3],
+      'clean-code/max-nested-callbacks': ['error', 3],
 
       // TypeScript Mathematical Supremacy
       '@typescript-eslint/no-explicit-any': 'error',
@@ -132,13 +138,13 @@ export default defineConfig([
       ],
     },
     rules: {
-      complexity: ['error', 3],
-      'max-depth': ['error', 1],
-      'max-lines': [
+      'clean-code/complexity': ['error', 3],
+      'clean-code/max-depth': ['error', 1],
+      'clean-code/max-lines': [
         'error',
         { max: 150, skipBlankLines: true, skipComments: true },
       ],
-      'max-lines-per-function': [
+      'clean-code/max-lines-per-function': [
         'error',
         { max: 28, skipBlankLines: true, skipComments: true },
       ],
@@ -353,7 +359,7 @@ export default defineConfig([
     files: ['src/index.ts'],
     rules: {
       'react-refresh/only-export-components': 'off',
-      'max-lines': [
+      'clean-code/max-lines': [
         'error',
         { max: 256, skipBlankLines: true, skipComments: true },
       ],
@@ -368,7 +374,7 @@ export default defineConfig([
   {
     files: ['src/tokens/**/*.{ts,tsx}', 'src/theme/**/*.{ts,tsx}'],
     rules: {
-      'max-lines': [
+      'clean-code/max-lines': [
         'error',
         { max: 256, skipBlankLines: true, skipComments: true },
       ],
@@ -440,10 +446,10 @@ export default defineConfig([
     files: ['**/*.stories.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     rules: {
       'i18next/no-literal-string': 'off',
-      complexity: ['error', 8],
-      'max-depth': ['error', 3],
-      'max-lines': 'off',
-      'max-lines-per-function': 'off',
+      'clean-code/complexity': ['error', 8],
+      'clean-code/max-depth': ['error', 3],
+      'clean-code/max-lines': 'off',
+      'clean-code/max-lines-per-function': 'off',
       'security/detect-non-literal-fs-filename': 'off',
     },
   },

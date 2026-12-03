@@ -95,9 +95,35 @@ describe('EditableFieldValue Atom', () => {
     expect(editHtml).toContain('data-testid="ed-value"');
     expect(editHtml).toContain('aria-invalid="true"');
     expect(editHtml).toContain('aria-describedby="t-err"');
+    expect(editHtml).toContain('slot="error"');
+    expect(editHtml).toContain('id="t-err"');
     expect(editHtml).toContain('role="alert"');
+    expect(editHtml).toContain('aria-live="polite"');
     expect(editHtml).toContain('data-testid="ed-error"');
     expect(editHtml).toContain('Invalid value');
+
+    const formFieldErr = EditableFieldValue({
+      affix: { prefix: '', separator: '', suffix: '' },
+      editing: true,
+      canEdit: true,
+      displayText: 'alice',
+      seedDraft: 'alice',
+      placeholderText: 'Empty',
+      ariaName: 'Title',
+      errorId: 't-err',
+      errorText: 'Invalid value',
+      testId: 'ed',
+      hasError: true,
+      onEnterEdit: noop,
+      onInput: noop,
+      onReadKeyDown: noop,
+      onEditKeyDown: noop,
+    }).props as Record<string, unknown>;
+    expect(formFieldErr.variant).toBe('outlined');
+    expect(formFieldErr.floatLabel).toBe('always');
+    expect(formFieldErr.hideSubscript).toBe('auto');
+    expect(formFieldErr.error).toBe(true);
+    expect(formFieldErr.className).toBe('etf_row etf_form_field');
 
     const editOkHtml = renderToStaticMarkup(
       <EditableFieldValue
@@ -109,6 +135,7 @@ describe('EditableFieldValue Atom', () => {
         placeholderText="Empty"
         ariaName="Title"
         errorId="t-err"
+        errorText={null}
         testId="ed-ok"
         hasError={false}
         onEnterEdit={noop}
@@ -121,6 +148,7 @@ describe('EditableFieldValue Atom', () => {
     expect(editOkHtml).toContain('role="textbox"');
     expect(editOkHtml).not.toContain('aria-invalid');
     expect(editOkHtml).not.toContain('aria-describedby');
+    expect(editOkHtml).not.toContain('slot="error"');
   });
 
   it('renders suffix group when only separator or only suffix is provided', () => {

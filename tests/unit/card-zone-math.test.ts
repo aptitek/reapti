@@ -137,6 +137,20 @@ describe('cardZoneMath', () => {
         ['a']
       )
     ).toBe(false);
+    expect(cardZoneMath.resolveCardFlipped({ id: 'a', label: 'A' })).toBe(
+      false
+    );
+    expect(
+      cardZoneMath.resolveCardFlipped({ id: 'a', label: 'A', isFlipped: true })
+    ).toBe(true);
+
+    const labellessFlip = cardZoneMath.buildTabletopFlipProps(
+      { id: 'c', content: 'C' },
+      { flipped: false, testId: 'hand-flip-c' }
+    );
+    expect(labellessFlip.frontContent).toBe('C');
+    expect(labellessFlip.ratio).toBe('63/88');
+    expect(labellessFlip.isFlipped).toBe(false);
 
     const flipProps = cardZoneMath.buildTabletopFlipProps(
       { id: 'a', label: 'Ace', content: 'ACE', backContent: 'BACK' },

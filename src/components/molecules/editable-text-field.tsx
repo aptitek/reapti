@@ -16,7 +16,6 @@ import {
   EditableFieldActions,
   type EditableFieldActionsProps,
 } from '../atoms/editable-field-actions';
-import { FieldErrorAlert } from '../atoms/field-error-alert';
 import {
   EditableFieldValue,
   type EditableFieldValueProps,
@@ -54,17 +53,11 @@ const resolveErrorText = (
   err: EditableValidationResult | null
 ): string | null => (err && !err.valid ? pickErrText(p, err) : null);
 
-const renderError = (id: string, tid: string, text: string | null) =>
-  text ? (
-    <FieldErrorAlert
-      id={id}
-      message={text}
-      className="etf_error"
-      dataTestId={`${tid}-error`}
-    />
-  ) : null;
-
-const renderValueSlot = (p: EditableTextFieldProps, ctx: Ctx, err: boolean) => (
+const renderValueSlot = (
+  p: EditableTextFieldProps,
+  ctx: Ctx,
+  err: string | null
+) => (
   <EditableFieldValue
     affix={ctx.affix}
     editing={ctx.state.editing}
@@ -74,8 +67,9 @@ const renderValueSlot = (p: EditableTextFieldProps, ctx: Ctx, err: boolean) => (
     placeholderText={p.placeholder ?? lbl(p, 'editableFieldEmpty')}
     ariaName={resolveAria(p)}
     errorId={ctx.ids.errorId}
+    errorText={err}
     testId={ctx.ids.testId}
-    hasError={err}
+    hasError={Boolean(err)}
     onEnterEdit={ctx.onEnterEdit}
     onInput={ctx.onInput}
     onReadKeyDown={ctx.onReadKeyDown}
@@ -84,7 +78,11 @@ const renderValueSlot = (p: EditableTextFieldProps, ctx: Ctx, err: boolean) => (
   />
 );
 
-const renderFrame = (p: EditableTextFieldProps, ctx: Ctx, err: boolean) => (
+const renderFrame = (
+  p: EditableTextFieldProps,
+  ctx: Ctx,
+  err: string | null
+) => (
   <Box className="etf_frame" data-testid={`${ctx.ids.testId}-frame`}>
     <Box
       id={ctx.ids.labelId}
@@ -102,6 +100,7 @@ const renderFrame = (p: EditableTextFieldProps, ctx: Ctx, err: boolean) => (
       onEnterEdit={ctx.onEnterEdit}
       onConfirm={ctx.onConfirm}
       onCancel={ctx.onCancel}
+      onBlur={ctx.onBlur}
     />
   </Box>
 );
@@ -121,8 +120,7 @@ const renderRoot = (p: EditableTextFieldProps, ctx: Ctx): ReactElement => {
       data-readonly={String(Boolean(p.readOnly))}
       data-testid={ctx.ids.testId}
     >
-      {renderFrame(p, ctx, Boolean(err))}
-      {renderError(ctx.ids.errorId, ctx.ids.testId, err)}
+      {renderFrame(p, ctx, err)}
     </Box>
   );
 };

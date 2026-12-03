@@ -82,10 +82,26 @@ describe('PaperFold Spatial & Canvas Attribute Helpers', () => {
       expect(frames).toHaveLength(1);
 
       attrs.set('data-folded', 'true');
-      paperFoldSpatial.handleToggle({ defaultFolded: true }, rootHost);
+      const onToggle = vi.fn();
+      expect(
+        paperFoldSpatial.handleToggle(
+          { defaultFolded: true, onToggle },
+          rootHost
+        )
+      ).toBe(false);
+      expect(attrs.get('data-folded')).toBe('false');
+      expect(attrs.get('aria-expanded')).toBe('true');
+      expect(onToggle).toHaveBeenLastCalledWith(false);
       expect(frames).toHaveLength(2);
       frames[1]?.(performance.now() + 600);
       expect(getPaperFoldMeshController(rootHost)?.getProgress()).toBe(0);
+
+      expect(
+        paperFoldSpatial.handleToggle({ isFolded: false, onToggle }, rootHost)
+      ).toBe(true);
+      expect(attrs.get('data-folded')).toBe('false');
+      expect(attrs.get('aria-expanded')).toBe('true');
+      expect(onToggle).toHaveBeenLastCalledWith(true);
 
       cleanup?.();
     } finally {

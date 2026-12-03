@@ -130,17 +130,20 @@ In `tests/**/*.{ts,tsx}`, `eslint.config.js` and `stryker.config.mjs` forbid:
 
 ---
 
-## 3. Code Complexity, Size Limits & Guardian Script Constraints
+## 3. Code Complexity, Size Limits & Architectural Remediation Matrix
 
-Every module is subject to strict KISS and DRY (`jscpd` threshold `0`) constraints in `eslint.config.js`:
+Every module is subject to strict SRP, DRY (`garde` `GF020` AST clone detection), and KISS constraints enforced by `scripts/eslint/clean-code-guidance-plugin.ts` (`clean-code/*`) and `garde-fou.toml`.
 
-| Metric | Production Code (`src/**`) | Guardian Scripts (`scripts/**`) & Tests (`tests/**`) |
-| --- | --- | --- |
-| **Cyclomatic complexity (`complexity`)** | `<= 3` | `<= 8` |
-| **Max nesting depth (`max-depth`)** | `<= 1` (and zero `else`) | `<= 3` |
-| **Max lines per function (`max-lines-per-function`)** | `<= 28` | `<= 64` (`scripts/**`) |
-| **Max lines per file (`max-lines`)** | `<= 150` (`<= 256` for `src/tokens/**`) | `<= 256` (`scripts/**`) |
-| **Max parameters per function (`max-params`)** | `<= 3` | `<= 3` |
+**NEVER compress code onto unreadable single lines or delete logic to stay under a limit.** Each limit corresponds to a specific clean-code principle and concrete structural refactoring:
+
+| Metric & ESLint Rule | `src/**` | `scripts/**` / `tests/**` | Principle | What the Agent MUST Do When Exceeded |
+| --- | --- | --- | --- | --- |
+| **File length (`clean-code/max-lines`)** | `<= 150` (`<= 256` tokens/theme) | `<= 256` (`scripts/**`) | **SRP (Single Responsibility)** | Split cohesive responsibilities into separate modules: pure logic to `src/lib/`, Panda recipes to `src/tokens/slot-recipes.ts`, or dedicated sub-components. |
+| **Function length (`clean-code/max-lines-per-function`)** | `<= 28` | `<= 64` (`scripts/**`) | **SRP (Function Decomposition)** | Extract named, single-purpose helper functions or small sub-components. |
+| **Cyclomatic complexity (`clean-code/complexity`)** | `<= 3` | `<= 8` | **DRY & Declarative Design** | Replace branching chains with lookup tables (`Record<K, V>`), discriminated unions, or shared pure helpers. |
+| **Nesting depth (`clean-code/max-depth`)** | `<= 1` (zero `else`) | `<= 3` | **KISS (Guard Clauses)** | Flatten nested blocks using early returns and functional pipelines (`.map()`, `.filter()`, `.reduce()`). |
+| **Parameter count (`clean-code/max-params`)** | `<= 3` | `<= 3` | **KISS (Parameter Object)** | Consolidate related arguments into a single typed `options` or `props` interface. |
+| **Nested callbacks (`clean-code/max-nested-callbacks`)** | `<= 3` | `<= 3` | **KISS (Pipeline Composition)** | Extract named callback helpers or compose small pure functions instead of nesting closures. |
 
 * **Guardian Script Independence & TDD (`scripts/**`)**:
   * `.dependency-cruiser.cjs` (`scripts-independence` via `depcruise src scripts`) forbids `scripts/**` from importing runtime modules from `src/` or `tests/`. Guardian scripts inspect `src/` via the TypeScript Compiler AST (`ts.createSourceFile`).
@@ -148,105 +151,80 @@ Every module is subject to strict KISS and DRY (`jscpd` threshold `0`) constrain
 
 ---
 
-## 4. `mise` Toolchain, Shell Aliases & Task Runner (`mise.toml`)
+## 4. Mandatory `mise` Shims & `Taskfile.yml` Workflow (`task`)
 
-`mise` manages the repository's runtime toolchain, interactive shell aliases, and project tasks in `mise.toml`:
+**ALL future sessions and AI agents MUST execute project commands through `mise` shims (`$HOME/.local/share/mise/shims`) and `task` (`Taskfile.yml`).**
 
-* **Pinned Tools (`[tools]`)**:
-  * `node = "26"` (`>=26.0.0`)
-  * `pnpm = "latest"`
-  * `snyk = "latest"`
-* **Interactive Shell Aliases (`[shell_alias]`)** (automatically loaded on directory entry when `mise activate` is enabled in the shell):
-  * `cmd <script>` -> `pnpm run <script>` (e.g., `cmd storybook`, `cmd check:quick`, `cmd test:quick`, `cmd lint`, `cmd build`)
-  * `storybook` / `sb` -> `pnpm run storybook` (launches Storybook dev server on port `6006`)
-* **Mise Tasks (`[tasks]`)** (runnable via `mise <task>`, `mise run <task>`, or `cmd <task>`):
+* **Never** call raw `node_modules/.bin/*`, global system `node`/`npm`, or unpinned binaries directly.
+* If running in a non-interactive shell where `mise` is not activated, prepend the shims directory first:
+  ```bash
+  export PATH="$HOME/.local/share/mise/shims:$PATH"
+  ```
+* **Pinned Toolchain (`mise.toml`)** (zero `"latest"` / `"*"` specifiers):
+  * `"github:aptitek/garde-fou" = "0.5.0"` (`garde` Rust static analyzer + BLAKE3 cache)
+  * `node = "26.13.1"`, `pnpm = "12.14.0"`, `task = "3.54.0"`
+  * `gitleaks = "8.30.1"` (secrets scanner for `garde` `GF041`)
+  * `osv-scanner = "2.7.1"` (supply-chain CVE scanner for `garde` `GF042`)
 
-| Command (`cmd`) | `mise` Task / Shorthand | Underlying `pnpm` Script | Purpose |
-| --- | --- | --- | --- |
-| `cmd <script>` | `mise cmd <script>` | `pnpm run <script>` | Run any script defined in `package.json` |
-| `cmd storybook` (`sb`) | `mise storybook` (`mise sb`) | `pnpm run storybook` | Launch Storybook dev server on port `6006` |
-| `cmd dev` | `mise dev` | `pnpm run dev` | Launch Storybook dev server on port `6006` |
-| `cmd check:quick` | `mise check:quick` (`mise cq`) | `pnpm run check:quick` | **Tier 1**: Fast static checks + unit tests (~1s cached) |
-| `cmd check:commit` | `mise check:commit` (`mise cc`) | `pnpm run check:commit` | **Tier 2**: Pre-commit gates + 100% unit coverage (~2s cached) |
-| `cmd check:push` | `mise check:push` (`mise cp`) | `pnpm run check:push` | **Tier 3**: All 20 lint gates + all 4 test suites |
-| `cmd check` | `mise check` | `pnpm run check` | Alias for `check:push` |
-| `cmd test:quick` | `mise test:quick` (`mise tq`) | `pnpm run test:quick` | Run cached unit tests only (`vitest run --project=unit`) |
-| `cmd test:tdd` | `mise test:tdd` | `pnpm run test:tdd` | Run unit tests in watch mode |
-| `cmd test` | `mise test` | `pnpm run test` | Run all 4 test suites (`coverage`, `mutation`, `stories`, `e2e`) |
-| `cmd lint` | `mise lint` | `pnpm run lint` | Run all Wireit static analysis gates |
-| `cmd lint:fix` | `mise lint:fix` | `pnpm run lint:fix` | Run ESLint `--fix`, `knip --fix`, and Prettier `--write` |
-| `cmd format` | `mise format` (`mise fmt`) | `pnpm run format` | Format codebase with Prettier (cached) |
-| `cmd build` | `mise build` | `pnpm run build` | Build library (`dist/`) and Storybook (`storybook-static/`) |
-| `cmd clean` | `mise clean` | `pnpm run clean` | Remove build, coverage, cache, and report artifacts |
+### Canonical `Taskfile.yml` Commands (`task <name>`)
+
+| `task` Command | Alias | Purpose |
+| --- | --- | --- |
+| `task storybook` | `task sb` / `task dev` | Launch Storybook dev server on port `6006` (auto-runs cached `codegen:panda`) |
+| `task garde` | — | Run BLAKE3-cached Garde-fou workspace check (`--format agent`) |
+| `task garde:staged` | — | Fast incremental Garde-fou check on staged Git files only |
+| `task garde:full` | — | Strict full Garde-fou check (`--strict-tools --no-cache`: `gitleaks` + `osv-scanner`) |
+| `task check:quick` | `task cq` | **Tier 1**: Fast inner-loop (`garde:staged` + ESLint + incremental `tsc` + core invariants + `test:unit`) |
+| `task check:commit` | `task cc` | **Tier 2**: Lightweight, fast pre-commit gate (staged `garde` + incremental `tsc` + core invariants + `test:unit`) |
+| `task check:push` | `task cp` / `task check` | **Tier 3**: Complete pre-push fortress (all lints + `garde:full` + `pnpm audit` + all 4 test suites + `build`) |
+| `task test:unit` | `task tq` / `task test:quick` | Run fast unit tests (`vitest run --project=unit`) |
+| `task test:tdd` | — | Run unit tests in interactive watch mode |
+| `task test:coverage` | — | Run unit tests with V8 coverage + LCOV verified by `garde check --lcov coverage/lcov.info` |
+| `task test:mutation` | — | Run incremental StrykerJS mutation tests verified by `garde check --mutants reports/mutation/mutation.json` |
+| `task test:stories` | — | Run headless Chromium Storybook component tests |
+| `task test:e2e` | — | Run Playwright WCAG 2.2 AA E2E tests against built Storybook |
+| `task test` | — | Run all 4 test suites (`coverage`, `mutation`, `stories`, `e2e`) in parallel |
+| `task lint` | — | Run Garde-fou + all domain-specific static gates in parallel |
+| `task lint:fix` | — | Auto-fix ESLint, Knip, and Prettier issues |
+| `task format` | `task fmt` | Format codebase with Prettier (metadata cache) |
+| `task build` | — | Checksum-cached parallel library ESM + declaration + Storybook static build |
+| `task clean` | — | Clean build, coverage, `.task`, `.wireit`, `.garde-fou-cache`, and report artifacts |
 
 ---
 
-## 5. Complete Reference of Quality Gates & 3-Tier Cached Verification
+## 5. Streamlined Garde-fou + Taskfile Fortress & 3-Tier Caching
 
-All lint, build, and test gates are orchestrated via **Wireit** (`package.json`) with fine-grained input globs, output fingerprinting (`.wireit/`), and persistent tool caches:
-* **Vite & Vitest**: `node_modules/.cache/vite`
-* **StrykerJS Incremental Mutation**: `node_modules/.cache/stryker/incremental.json` (`incremental: true` in `stryker.config.mjs`)
-* **TypeScript Incremental**: `node_modules/.cache/tsbuildinfo/`
-* **ESLint & Prettier Metadata**: `node_modules/.cache/eslint/` & `node_modules/.cache/prettier/.prettiercache`
-* **Dependency Cruiser & Knip**: `node_modules/.cache/dependency-cruiser` & `node_modules/.cache/knip/`
+All heavy duplication (`jscpd`, `secretlint`, `snyk`, `@sonar/scan`) has been migrated to **Garde-fou** (`garde`) and **Taskfile** (`Taskfile.yml`) with layered caching:
+* **Garde-fou BLAKE3 AST & Scanner Cache**: `.garde-fou-cache/`
+* **Taskfile Checksum Cache**: `.task/` (`method: checksum` on `codegen:panda`, `build:lib`, `build:storybook`)
+* **ESLint & Prettier Metadata Caches**: `node_modules/.cache/eslint/` & `node_modules/.cache/prettier/.prettiercache`
+* **TypeScript Incremental Build Info**: `node_modules/.cache/tsbuildinfo/`
+* **Dependency Cruiser & Knip Caches**: `node_modules/.cache/dependency-cruiser` & `node_modules/.cache/knip/`
+* **StrykerJS Incremental Mutation Cache**: `node_modules/.cache/stryker/incremental.json`
 
-### The 20 Static Analysis & Commit Gates
+### 3-Tier Verification Strategy (Light Commit / Complete Push)
 
-| Gate | Command / Script | Enforced Invariant |
-| --- | --- | --- |
-| **1. ESLint (`lint:eslint`)** | `cmd lint:eslint` | Zero warnings, 6 AST architectural locks, cognitive/cyclomatic complexity, SonarJS, unicorn, JSX-a11y |
-| **2. Prettier (`lint:prettier`)** | `cmd lint:prettier` | Deterministic code formatting across all source, config, and doc files |
-| **3. TypeScript (`lint:typecheck`)** | `cmd lint:typecheck` | Strict incremental typechecking across `tsconfig.app.json`, `tsconfig.node.json`, and `tsconfig.lib.json` |
-| **4. Knip (`lint:knip`)** | `cmd lint:knip` | Zero unused files, unused exports, or unused dependencies |
-| **5. Dependency Cruiser (`lint:depcruise`)** | `cmd lint:depcruise` | Zero circular dependencies, atomic layer hierarchy, and `scripts/` independence |
-| **6. Deprecated Deps (`lint:deprecated`)** | `cmd lint:deprecated` | Zero deprecated packages in `pnpm-lock.yaml` and zero unpinned version ranges (`latest`, `*`) |
-| **7. Security Audit (`lint:security`)** | `cmd lint:security` | Zero known vulnerabilities via `pnpm audit --prod` and Snyk policy check |
-| **8. Secret Scanner (`lint:secrets`)** | `cmd lint:secrets` | Zero leaked credentials, private keys, or high-entropy secrets (`secretlint` + custom scanner) |
-| **9. Copy-Paste Detector (`lint:jscpd`)** | `cmd lint:jscpd` | Zero code duplication (`0%` threshold in `.jscpd.json`) |
-| **10. Markdown Structure (`lint:markdown`)** | `cmd lint:markdown` | Remark lint + pure Markdown validation (no raw HTML tags, balanced code fences & `:::` divs) |
-| **11. MDX & i18n Entropy (`lint:mdx`)** | `cmd lint:mdx` | Zero JavaScript logic in `.mdx` files and 100% `en` <-> `fr` translation dictionary parity/entropy |
-| **12. Sonar (`lint:sonar`)** | `cmd lint:sonar` | SonarQube scanner verification when `SONAR_TOKEN` / `SONAR_HOST_URL` are present |
-| **13. TDD Companions (`lint:tdd`)** | `cmd lint:tdd` | Every module in `src/**` and `scripts/**` has a non-empty unit test in `tests/unit/*.test.{ts,tsx}` |
-| **14. Storybook Coverage (`lint:storybook`)** | `cmd lint:storybook` | Every UI component in `src/components/**`, `src/i18n/**`, and `src/theme/**` has a `.stories.tsx` file |
-| **15. Error Boundaries (`lint:boundaries`)** | `cmd lint:boundaries` | Root/composite trees wrap children in an Error Boundary and never leak `error.stack` in production |
-| **16. Barrel Exports (`lint:exports`)** | `cmd lint:exports` | `src/index.ts` explicitly exports 100% of public components, hooks, tokens, i18n helpers, and types |
-| **17. Bundle Size (`lint:size`)** | `cmd lint:size` | Library ESM bundle and CSS stay strictly within `.size-limit.json` budgets (`<= 50 kB` JS, `<= 25 kB` CSS) |
-| **18. Config Lock (`verify-config-lock.ts`)** | Pre-commit hook | Blocks unapproved edits (`ALLOW_CONFIG_EDIT=1`) to `scripts/`, linter configs, and `.husky/` |
-| **19. Staged TDD Lock (`verify-tdd-staged.ts`)** | Pre-commit hook | Requires staging the companion `tests/unit/*.test.{ts,tsx}` whenever a `src/` or `scripts/` file is staged |
-| **20. Commitlint (`commitlint.config.mjs`)** | Commit-msg hook | Enforces `<type>(<scope>): <subject>` with valid architectural scope and subject `>= 15` chars |
-
-### The 4 Test Suites (`cmd test` / `mise test` / `pnpm run test`)
-
-| Suite | Command | Threshold / Scope |
-| --- | --- | --- |
-| **1. Unit & Coverage (`test:coverage`)** | `cmd test:coverage` | **100%** statements, branches, functions, and lines across `src/**` (Vitest V8) |
-| **2. Mutation (`test:mutation`)** | `cmd test:mutation` | **>= 95%** mutation score (`break: 95`) via incremental StrykerJS (`stryker.config.mjs`) |
-| **3. Storybook Browser (`test:stories`)** | `cmd test:stories` | Headless Chromium Playwright component tests for all `.stories.tsx` files |
-| **4. Accessibility E2E (`test:e2e`)** | `cmd test:e2e` | Playwright + `@axe-core/playwright` zero-violation WCAG 2.2 AA & responsive geometry checks |
-
-### 3-Tier Verification Workflow
-
-1. **Tier 1 — Quick Check for AI Agents & Inner-Loop TDD (`cmd check:quick` / `mise cq` / `pnpm run check:quick`)**:
-   * Runs fast static checks (`lint:eslint`, `lint:typecheck`, `lint:boundaries`, `lint:exports`, `lint:storybook`, `lint:tdd`, `lint:mdx`) + unit tests (`test:unit`) in a single parallel Wireit graph (~1s cached).
-   * Use `cmd test:quick` (`mise tq` / `pnpm run test:quick`) when you only want to run cached unit tests (`vitest run --project=unit`).
-2. **Tier 2 — Serious Pre-Commit Gate (`cmd check:commit` / `mise cc` / `pnpm run check:commit`)**:
-   * Automatically runs on `git commit` (`.husky/pre-commit`) alongside `lint-staged`. Executes incremental `tsc`, `depcruise`, `knip`, `jscpd`, `secretlint`, `boundaries`, `exports`, `storybook`, `tdd`, `mdx`, `markdown`, and `test:coverage` (100% unit coverage) in a single parallel Wireit graph (~2s cached).
-3. **Tier 3 — Full Pre-Push & CI Fortress (`cmd check:push` / `mise cp` / `pnpm run check:push`)**:
-   * Automatically runs on `git push` (`.husky/pre-push`). Executes all 20 static analysis gates (`pnpm run lint`, including `lint:size`, `lint:deprecated`, and `lint:security`) and all 4 test suites (`pnpm run test`: unit coverage, incremental StrykerJS mutation testing `>= 95%`, Storybook headless Chromium, and Playwright Storybook axe WCAG 2.2 AA).
+1. **Tier 1 — Inner-Loop (`task cq` / `task check:quick`)**:
+   * Fast staged `garde` + cached ESLint + incremental `tsc` + core invariants (`boundaries`, `exports`, `panda`, `tdd`) + fast `test:unit`.
+2. **Tier 2 — Lightweight Pre-Commit (`.husky/pre-commit` -> `task cc` / `task check:commit`)**:
+   * Runs `verify-config-lock.ts` -> `verify-tdd-staged.ts` -> `garde check --staged --format agent` -> `lint-staged` (ESLint + Prettier on staged files only) -> `task check:commit` (incremental `tsc` + core invariants + fast `test:unit`).
+   * Intentionally skips slow full-repo coverage, mutation, Storybook browser, and Playwright E2E so commits stay fast.
+3. **Tier 3 — Complete Pre-Push & CI Fortress (`.husky/pre-push` -> `task cp` / `task check:push`)**:
+   * Runs `task lint` + `task garde:full` (`--strict-tools --no-cache` with `gitleaks` & `osv-scanner`) + `task lint:audit` + `task test` (`test:coverage` with LCOV -> `garde --lcov`, `test:mutation` incremental Stryker -> `garde --mutants`, `test:stories`, `test:e2e`) + `task build`.
 
 ```bash
 # Launch Storybook dev server (port 6006)
-cmd storybook        # or: sb | mise sb | pnpm run storybook
+task sb
 
-# Rapid iteration during coding (Tier 1 quick check)
-cmd check:quick      # or: mise cq | pnpm run check:quick
+# Rapid inner-loop check (Tier 1)
+task cq
 
 # Fast unit tests only
-cmd test:quick       # or: mise tq | pnpm run test:quick
+task tq
 
-# Pre-commit serious verification (format + Tier 2 commit checks)
-cmd format && cmd check:commit   # or: mise fmt && mise cc
+# Lightweight pre-commit check (Tier 2)
+task fmt && task cc
 
-# Full pre-push verification (Tier 3: all 20 lint gates + all 4 test suites)
-cmd check:push       # or: mise cp | pnpm run check:push
+# Complete pre-push fortress (Tier 3)
+task cp
 ```

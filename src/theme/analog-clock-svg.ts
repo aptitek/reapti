@@ -1,43 +1,41 @@
 import { analogClockDrag } from './analog-clock-drag';
 import { analogClockMath, type ClockTime } from './analog-clock-math';
 import { analogClockPeriod } from './analog-clock-period';
-
 type ClockHand = Parameters<typeof analogClockMath.buildPuckSvg>[1];
 type DragTarget = ReturnType<typeof analogClockDrag.pickTarget>;
 type RenderState = ReturnType<typeof analogClockMath.resolveClockState>;
 type Angles = ReturnType<typeof analogClockDrag.nextAngles>;
-type ClockNode = {
-  readonly setAttribute: (name: string, value: string) => void;
-  readonly replaceChildren: (...nodes: readonly string[]) => void;
-};
-type QueryHost = { readonly querySelector?: (sel: string) => ClockNode | null };
-type AnalogClockHost = QueryHost & {
-  readonly getAttribute: (name: string) => string | null;
-  readonly setAttribute: (name: string, value: string) => void;
-  readonly replaceChildren: () => void;
-  readonly insertAdjacentHTML: (pos: InsertPosition, html: string) => void;
-  readonly getBoundingClientRect: () => Record<
-    'left' | 'top' | 'width' | 'height',
-    number
-  >;
-  readonly parentElement?: QueryHost | null;
-};
-type PointerEvt = Record<'clientX' | 'clientY', number> & {
-  readonly currentTarget?: AnalogClockHost;
-};
-type KeyEvt = Parameters<typeof analogClockDrag.stepByKey>[0] & {
-  readonly currentTarget?: AnalogClockHost;
-};
-type Entry = {
-  readonly state: RenderState;
-  readonly selected: DragTarget;
-  readonly dragging: DragTarget | null;
-  readonly angles: Angles;
-  readonly clipId: string;
-};
-type ActiveCtx = { readonly host: AnalogClockHost; readonly entry: Entry };
+type ClockNode = Readonly<{
+  setAttribute: (name: string, value: string) => void;
+  replaceChildren: (...nodes: readonly string[]) => void;
+}>;
+type QueryHost = Readonly<{
+  querySelector?: (sel: string) => ClockNode | null;
+}>;
+type AnalogClockHost = QueryHost &
+  Readonly<{
+    getAttribute: (name: string) => string | null;
+    setAttribute: (name: string, value: string) => void;
+    replaceChildren: () => void;
+    insertAdjacentHTML: (pos: InsertPosition, html: string) => void;
+    getBoundingClientRect: () => Record<
+      'left' | 'top' | 'width' | 'height',
+      number
+    >;
+    parentElement?: QueryHost | null;
+  }>;
+type HostEvt = Readonly<{ currentTarget?: AnalogClockHost }>;
+type PointerEvt = Record<'clientX' | 'clientY', number> & HostEvt;
+type KeyEvt = Parameters<typeof analogClockDrag.stepByKey>[0] & HostEvt;
+type Entry = Readonly<{
+  state: RenderState;
+  selected: DragTarget;
+  dragging: DragTarget | null;
+  angles: Angles;
+  clipId: string;
+}>;
+type ActiveCtx = Readonly<{ host: AnalogClockHost; entry: Entry }>;
 type ChangeFn = (value: ClockTime, endValue?: ClockTime) => void;
-
 const COOKIE_PATH = analogClockMath.buildCookiePath();
 const TICKS_SVG = analogClockMath.buildTicksSvg();
 const HOST_STATE = new WeakMap<AnalogClockHost, Entry>();
@@ -46,7 +44,6 @@ const findEl = (host: QueryHost, sel: string): ClockNode | null =>
 const setAttr = (h: AnalogClockHost, sel: string, kv: [string, string]) => {
   findEl(h, sel)?.setAttribute(kv[0], kv[1]);
 };
-
 function renderClockSvg(
   s: RenderState,
   clipId = 'ac-clip',
@@ -61,7 +58,6 @@ function renderClockSvg(
     });
   return `<svg class="analog_clock_svg" viewBox="0 0 240 240" aria-hidden="true"><path class="analog_clock_cookie" d="${COOKIE_PATH}" /><g class="analog_clock_ticks">${TICKS_SVG}</g>${analogClockMath.buildPeriodSvg(s, clipId, selected)}${puck('hour', hourDeg)}${puck('minute', minuteDeg)}</svg>`;
 }
-
 function patchPeriod(h: AnalogClockHost, e: Entry): void {
   if (!e.state.hasPeriod) return;
   const sA = analogClockMath.timeToAngles(e.state.start);
@@ -79,7 +75,6 @@ function patchPeriod(h: AnalogClockHost, e: Entry): void {
     selected: e.selected,
   });
 }
-
 const findPuckPart = (h: AnalogClockHost, p: string, k: ClockHand) =>
   findEl(h, `.analog_clock_handle_${p}_${k}`);
 const pairNodes = (h: AnalogClockHost, k: ClockHand) => {
@@ -92,7 +87,6 @@ const puckNodes = (h: AnalogClockHost, k: ClockHand) => {
   const t = findPuckPart(h, 'text', k);
   return pair && t ? { ...pair, t } : null;
 };
-
 function patchPuck(h: AnalogClockHost, kind: ClockHand, e: Entry): boolean {
   const n = puckNodes(h, kind);
   if (!n) return false;
@@ -106,7 +100,6 @@ function patchPuck(h: AnalogClockHost, kind: ClockHand, e: Entry): boolean {
   );
   return true;
 }
-
 const patchReadout = (h: AnalogClockHost, s: RenderState) => {
   if (!h.parentElement) return;
   findEl(
@@ -114,14 +107,12 @@ const patchReadout = (h: AnalogClockHost, s: RenderState) => {
     '[data-testid="analog-clock-readout"]'
   )?.replaceChildren(analogClockMath.formatReadout(s));
 };
-
 function patchInPlace(h: AnalogClockHost, e: Entry): boolean {
   if (!patchPuck(h, 'hour', e) || !patchPuck(h, 'minute', e)) return false;
   patchPeriod(h, e);
   patchReadout(h, e.state);
   return true;
 }
-
 const keepSelected = (prev: Entry | undefined, s: RenderState): DragTarget =>
   prev && analogClockDrag.availableTargets(s).includes(prev.selected)
     ? prev.selected
@@ -139,7 +130,6 @@ const resolveEntry = (
   angles: analogClockDrag.nextAngles(prev ? prev.angles : undefined, s),
   clipId: prevClip(prev),
 });
-
 const mountSvg = (h: AnalogClockHost, e: Entry): void => {
   h.setAttribute('data-selected-handle', e.selected);
   if (patchInPlace(h, e)) return;
@@ -149,7 +139,6 @@ const mountSvg = (h: AnalogClockHost, e: Entry): void => {
     renderClockSvg(e.state, e.clipId, e.selected)
   );
 };
-
 const syncEntry = (
   h: AnalogClockHost,
   s: RenderState,
@@ -163,7 +152,6 @@ const syncEntry = (
   mountSvg(h, e);
   return e;
 };
-
 function syncStage(
   h: AnalogClockHost | null,
   s: RenderState,
@@ -171,7 +159,6 @@ function syncStage(
 ): void {
   if (h) syncEntry(h, s, sel);
 }
-
 const emitClock = (s: RenderState, fn?: ChangeFn) =>
   fn?.(s.start, s.hasPeriod ? s.end : undefined);
 const lockDrag = (h: AnalogClockHost, e: Entry, target: DragTarget) => {
@@ -193,10 +180,8 @@ const toActive = (host: AnalogClockHost, entry?: Entry): ActiveCtx | null =>
   entry && entry.state.mode !== 'readonly' ? { host, entry } : null;
 const getActive = (host?: AnalogClockHost): ActiveCtx | null =>
   host ? toActive(host, HOST_STATE.get(host)) : null;
-
 const ptrOff = (ctx: ActiveCtx, e: PointerEvt) =>
   analogClockDrag.pointerOffset(ctx.host.getBoundingClientRect(), e);
-
 function handlePointerDown(e: PointerEvt, fn?: ChangeFn): void {
   const ctx = getActive(e.currentTarget);
   if (!ctx) return;
@@ -208,7 +193,6 @@ function handlePointerDown(e: PointerEvt, fn?: ChangeFn): void {
     fn,
   });
 }
-
 function handlePointerMove(e: PointerEvt, fn?: ChangeFn): void {
   const ctx = getActive(e.currentTarget);
   if (!ctx || !ctx.entry.dragging) return;
@@ -218,17 +202,14 @@ function handlePointerMove(e: PointerEvt, fn?: ChangeFn): void {
     fn,
   });
 }
-
 function handlePointerUp(e: PointerEvt): void {
   const ctx = getActive(e.currentTarget);
   if (ctx) HOST_STATE.set(ctx.host, { ...ctx.entry, dragging: null });
 }
-
 const stepKeyCtx = (ctx: ActiveCtx | null, s: RenderState) => ({
   state: ctx ? ctx.entry.state : s,
   sel: ctx ? ctx.entry.selected : ('minute' as const),
 });
-
 const commitKey = (
   next: RenderState | null,
   ctx: ActiveCtx | null,
@@ -238,35 +219,24 @@ const commitKey = (
   syncStage(ctx ? ctx.host : null, next, spec.sel);
   emitClock(next, spec.fn);
 };
-
-const resolveSwitch = (e: KeyEvt, ctx: ActiveCtx | null): DragTarget | null =>
-  ctx
-    ? analogClockDrag.resolveKeySelect(
-        e.key,
-        ctx.entry.selected,
-        ctx.entry.state
-      )
-    : null;
-
+const resolveSwitch = (e: KeyEvt, ctx: ActiveCtx | null): DragTarget | null => {
+  if (!ctx) return null;
+  const { selected, state } = ctx.entry;
+  return analogClockDrag.resolveKeySelect(e.key, selected, state);
+};
 function handleKeyDown(e: KeyEvt, s: RenderState, fn?: ChangeFn): void {
   const ctx = getActive(e.currentTarget);
   const sw = resolveSwitch(e, ctx);
-  if (ctx && sw) {
-    e.preventDefault();
-    selectOnly(ctx, sw);
-    return;
-  }
+  if (ctx && sw) return (e.preventDefault(), selectOnly(ctx, sw));
   const { state, sel } = stepKeyCtx(ctx, s);
   commitKey(analogClockDrag.stepByKey(e, state, sel), ctx, { sel, fn });
 }
-
 const createClockHandlers = (s: RenderState, fn?: ChangeFn) => ({
   onPointerDown: (e: PointerEvt) => handlePointerDown(e, fn),
   onPointerMove: (e: PointerEvt) => handlePointerMove(e, fn),
   onPointerUp: handlePointerUp,
   onKeyDown: (e: KeyEvt) => handleKeyDown(e, s, fn),
 });
-
 export { analogClockDrag, analogClockMath, type ClockTime };
 export const analogClockRuntime = {
   renderClockSvg,

@@ -299,6 +299,23 @@ describe('editableImageHandlers', () => {
     h.onReset();
     expect(setState).not.toHaveBeenCalled();
     expect(openBrowse).not.toHaveBeenCalled();
+
+    const disabledHandlers = editableImageHandlers.createImageHandlers(
+      { disabled: true },
+      { setState, openBrowse }
+    );
+    disabledHandlers.onUrlInput({
+      currentTarget: { value: 'https://cdn.test/blocked.png' },
+    });
+    disabledHandlers.onFileChange({
+      currentTarget: {
+        files: [new File(['x'], 'blocked.png', { type: 'image/png' })],
+      },
+    });
+    disabledHandlers.onUrlKeyDown({ key: 'Enter', preventDefault: vi.fn() });
+    disabledHandlers.onReset();
+    expect(setState).not.toHaveBeenCalled();
+    expect(openBrowse).not.toHaveBeenCalled();
   });
 
   it('falls back to global URL.createObjectURL when custom factory is omitted and triggers file browse safely', () => {

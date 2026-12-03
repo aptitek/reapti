@@ -60,6 +60,11 @@ describe('CardGrid', () => {
     expect(fsHtml).toContain('role="dialog"');
     expect(fsHtml).toContain('aria-modal="true"');
     expect(fsHtml).toContain('data-fullscreen="true"');
+    expect(fsHtml).toContain('data-testid="card-grid-header"');
+    expect(fsHtml).toContain(
+      'data-testid="card-grid-count" class="card_grid_count">2<'
+    );
+    expect(fsHtml).not.toContain('card_grid_title"');
 
     const customAriaHtml = renderToStaticMarkup(
       <CardGrid cards={DECK_CARDS} ariaLabel="My Gallery" title="Deck" />
@@ -73,10 +78,19 @@ describe('CardGrid', () => {
     expect(emptyHtml).toContain('data-testid="card-grid-empty"');
     expect(emptyHtml).toContain('Aucune carte à afficher');
 
+    const headlessCardsHtml = renderToStaticMarkup(
+      <CardGrid cards={DECK_CARDS} allowFullscreen={false} />
+    );
+    expect(headlessCardsHtml).not.toContain('card-grid-header');
+    expect(headlessCardsHtml).toContain('data-testid="card-grid-card-c1"');
+
     const titleOnlyHtml = renderToStaticMarkup(
       <CardGrid cards={DECK_CARDS} title="No FS" allowFullscreen={false} />
     );
     expect(titleOnlyHtml).toContain('No FS');
+    expect(titleOnlyHtml).toContain(
+      'data-testid="card-grid-count" class="card_grid_count">2<'
+    );
     expect(titleOnlyHtml).not.toContain('card-grid-fullscreen-toggle');
   });
 

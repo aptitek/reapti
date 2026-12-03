@@ -4,12 +4,9 @@ import {
   type ClockFormat,
   type ClockTime,
 } from './analog-clock-math';
-
 type ClockEndpoint = NonNullable<AnalogClockProps['activeEndpoint']>;
-
 type DigitalClockMode = 'time' | 'duration' | 'period' | 'readonly';
 type DigitalClockSegment = 'hours' | 'minutes';
-
 export type DigitalClockProps = {
   readonly id?: string;
   readonly mode?: DigitalClockMode;
@@ -29,7 +26,6 @@ export type DigitalClockProps = {
     endpoint?: ClockEndpoint
   ) => void;
 };
-
 type DigitalClockResolved = {
   readonly mode: DigitalClockMode;
   readonly format: ClockFormat;
@@ -41,11 +37,9 @@ type DigitalClockResolved = {
   readonly isReadonly: boolean;
   readonly isPeriod: boolean;
 };
-
 const DEFAULT_TIME: ClockTime = { hours: 10, minutes: 15 };
 const DEFAULT_DURATION: ClockTime = { hours: 1, minutes: 30 };
 const DEFAULT_END: ClockTime = { hours: 12, minutes: 30 };
-
 const STEP_META = {
   inc: {
     key: 'digitalClockIncrement' as const,
@@ -58,28 +52,23 @@ const STEP_META = {
     icon: 'remove',
   },
 };
-
 function padTwo(value: number): string {
   return String(value).padStart(2, '0');
 }
-
 function resolveMinuteStep(mode: DigitalClockMode, step?: number): number {
   if (step !== undefined) return Math.max(1, Math.min(30, Math.round(step)));
   return mode === 'duration' ? 15 : 1;
 }
-
 function resolveStart(mode: DigitalClockMode, value?: ClockTime): ClockTime {
   if (value) return analogClockMath.normalizeTime(value);
   return mode === 'duration' ? DEFAULT_DURATION : DEFAULT_TIME;
 }
-
 function resolveBase(props: DigitalClockProps) {
   return {
     format: props.format ?? '24h',
     activeEndpoint: props.activeEndpoint ?? 'start',
   };
 }
-
 function resolveFlags(props: DigitalClockProps, mode: DigitalClockMode) {
   return {
     activeSegment: props.activeSegment ?? 'minutes',
@@ -87,7 +76,6 @@ function resolveFlags(props: DigitalClockProps, mode: DigitalClockMode) {
     isPeriod: mode === 'period' || Boolean(props.endValue),
   };
 }
-
 function resolveState(props: DigitalClockProps): DigitalClockResolved {
   const mode = props.mode ?? 'time';
   return {
@@ -99,22 +87,18 @@ function resolveState(props: DigitalClockProps): DigitalClockResolved {
     minuteStep: resolveMinuteStep(mode, props.minuteStep),
   };
 }
-
 function isEndTarget(s: DigitalClockResolved): boolean {
   return s.mode === 'period' && s.activeEndpoint === 'end';
 }
-
 function activeTime(s: DigitalClockResolved): ClockTime {
   return isEndTarget(s) ? s.end : s.start;
 }
-
 function withActive(
   s: DigitalClockResolved,
   next: ClockTime
 ): DigitalClockResolved {
   return isEndTarget(s) ? { ...s, end: next } : { ...s, start: next };
 }
-
 function stepEndpoint(
   time: ClockTime,
   delta: number,
@@ -125,7 +109,6 @@ function stepEndpoint(
   const clamped = Math.max(0, Math.min(1425, Math.round(total)));
   return { hours: Math.floor(clamped / 60), minutes: clamped % 60 };
 }
-
 function adjustTime(
   s: DigitalClockResolved,
   dir: 1 | -1
@@ -136,12 +119,10 @@ function adjustTime(
     stepEndpoint(activeTime(s), dir * step, s.mode === 'duration')
   );
 }
-
 function shiftDigit(value: number, digit: number, limit: number): number {
   const candidate = (value % 10) * 10 + digit;
   return candidate < limit ? candidate : digit;
 }
-
 function applyDigit(
   s: DigitalClockResolved,
   digit: number
@@ -153,7 +134,6 @@ function applyDigit(
       : { hours: cur.hours, minutes: shiftDigit(cur.minutes, digit, 60) };
   return withActive(s, analogClockMath.normalizeTime(next));
 }
-
 function format12Hour(clean: ClockTime) {
   const mod = clean.hours % 12;
   return {
@@ -163,7 +143,6 @@ function format12Hour(clean: ClockTime) {
     isPm: clean.hours >= 12,
   };
 }
-
 function formatParts(
   time: ClockTime,
   mode: DigitalClockMode,
@@ -180,7 +159,6 @@ function formatParts(
   }
   return format12Hour(clean);
 }
-
 function isSegActive(
   s: DigitalClockResolved,
   ep: ClockEndpoint,
@@ -188,10 +166,8 @@ function isSegActive(
 ): boolean {
   return !s.isReadonly && s.activeEndpoint === ep && s.activeSegment === seg;
 }
-
 const isGroupActive = (s: DigitalClockResolved, ep: ClockEndpoint): boolean =>
   !s.isReadonly && s.activeEndpoint === ep;
-
 function buildGroupView(s: DigitalClockResolved, ep: ClockEndpoint) {
   const time = ep === 'end' ? s.end : s.start;
   const parts = formatParts(time, s.mode, s.format);
@@ -215,7 +191,6 @@ function buildGroupView(s: DigitalClockResolved, ep: ClockEndpoint) {
     ...parts,
   };
 }
-
 function toggleMeridiem(
   s: DigitalClockResolved,
   ep: ClockEndpoint
@@ -224,23 +199,19 @@ function toggleMeridiem(
   const next = { hours: (cur.hours + 12) % 24, minutes: cur.minutes };
   return ep === 'end' ? { ...s, end: next } : { ...s, start: next };
 }
-
 function emitChange(
   s: DigitalClockResolved,
   onChange?: DigitalClockProps['onChange']
 ): void {
   onChange?.(s.start, s.isPeriod ? s.end : undefined);
 }
-
 function getStepMeta(dir: 1 | -1) {
   return dir === 1 ? STEP_META.inc : STEP_META.dec;
 }
-
 function activeMinutes(s: DigitalClockResolved): number {
   const cur = activeTime(s);
   return cur.hours * 60 + cur.minutes;
 }
-
 export const digitalClockState = {
   resolveState,
   adjustTime,

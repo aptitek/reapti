@@ -1,35 +1,25 @@
 import { analogClockMath, type AnalogClockProps } from './analog-clock-math';
 import { domUtils } from './dom-utils';
-
+import { digitalClockState } from './digital-clock-state';
+import type { DigitalClockProps } from './digital-clock-state';
 type ClockEndpoint = NonNullable<AnalogClockProps['activeEndpoint']>;
-import {
-  digitalClockState,
-  type DigitalClockProps,
-} from './digital-clock-state';
-
 type DigitalClockSegment = NonNullable<DigitalClockProps['activeSegment']>;
-
 type DigitalClockResolved = ReturnType<typeof digitalClockState.resolveState>;
-
-type DigitalNode = {
-  readonly textContent?: string | null;
-  readonly getAttribute?: (name: string) => string | null;
-  readonly setAttribute: (name: string, value: string) => void;
-  readonly replaceChildren: (...nodes: readonly string[]) => void;
-  readonly querySelector?: (sel: string) => DigitalNode | null;
-};
-
-type DigitalHost = {
-  readonly setAttribute: (name: string, value: string) => void;
-  readonly querySelector?: (sel: string) => DigitalNode | null;
-};
-
-type DigitalKeyEvent = {
-  readonly key: string;
-  readonly currentTarget?: EventTarget | null;
-  readonly preventDefault: () => void;
-};
-
+type DigitalHost = Readonly<{
+  setAttribute: (name: string, value: string) => void;
+  querySelector?: (sel: string) => DigitalNode | null;
+}>;
+type DigitalNode = DigitalHost &
+  Readonly<{
+    textContent?: string | null;
+    getAttribute?: (name: string) => string | null;
+    replaceChildren: (...nodes: readonly string[]) => void;
+  }>;
+type DigitalKeyEvent = Readonly<{
+  key: string;
+  currentTarget?: EventTarget | null;
+  preventDefault: () => void;
+}>;
 const HOST_STATE = new WeakMap<DigitalHost, DigitalClockResolved>();
 const STEP_KEYS: Readonly<Record<string, 1 | -1>> = {
   ArrowUp: 1,
@@ -41,7 +31,6 @@ const NAV_KEYS: Readonly<Record<string, DigitalClockSegment>> = {
   ArrowLeft: 'hours',
   ArrowRight: 'minutes',
 };
-
 const queryNode = (p: DigitalNode | DigitalHost, sel: string) =>
   p.querySelector ? p.querySelector(sel) : null;
 const findHost = (
@@ -50,12 +39,10 @@ const findHost = (
   const hit = domUtils.closest(target, '.digital_clock');
   return hit && typeof hit === 'object' ? Object(hit) : null;
 };
-
-const nextFlipToken = (card: DigitalNode): string =>
-  (card.getAttribute ? card.getAttribute('data-flip') : null) === 'a'
-    ? 'b'
-    : 'a';
-
+const nextFlipToken = (card: DigitalNode): string => {
+  const current = card.getAttribute ? card.getAttribute('data-flip') : null;
+  return current === 'a' ? 'b' : 'a';
+};
 function applyDigitFlip(
   card: DigitalNode,
   val: DigitalNode,
@@ -65,14 +52,12 @@ function applyDigitFlip(
   card.setAttribute('data-flip', nextFlipToken(card));
   val.replaceChildren(digit);
 }
-
 function flipDigitCard(segNode: DigitalNode, idx: number, digit: string): void {
   const card = queryNode(segNode, `[data-digit="${idx}"]`);
   if (!card) return;
   const val = queryNode(card, '.digital_clock_flap_value');
   if (val) applyDigitFlip(card, val, digit);
 }
-
 function patchSegment(
   grp: DigitalNode,
   seg: DigitalClockSegment,
@@ -84,11 +69,9 @@ function patchSegment(
   flipDigitCard(segNode, 0, spec.text.charAt(0));
   flipDigitCard(segNode, 1, spec.text.charAt(1));
 }
-
 const setActive = (wrap: DigitalNode, sel: string, act: string): void => {
   queryNode(wrap, sel)?.setAttribute('data-active', act);
 };
-
 function patchMeridiem(
   grp: DigitalNode,
   v: ReturnType<typeof digitalClockState.buildGroupView>
@@ -100,7 +83,6 @@ function patchMeridiem(
   setActive(wrap, '[data-preset="ampm-dial"]', act);
   setActive(wrap, '[data-preset="ampm-orb"]', act);
 }
-
 function patchGroup(
   host: DigitalHost,
   state: DigitalClockResolved,
@@ -117,14 +99,12 @@ function patchGroup(
   });
   patchMeridiem(grp, v);
 }
-
 function patchSpan(host: DigitalHost, next: DigitalClockResolved): void {
   const span = queryNode(host, '[data-testid="digital-clock-span"]');
   if (!span) return;
   const mins = analogClockMath.computeDurationMinutes(next.start, next.end);
   span.replaceChildren(analogClockMath.formatDuration(mins));
 }
-
 function syncDom(host: DigitalHost | null, next: DigitalClockResolved): void {
   if (!host) return;
   HOST_STATE.set(host, next);
@@ -134,11 +114,9 @@ function syncDom(host: DigitalHost | null, next: DigitalClockResolved): void {
   if (next.isPeriod) patchGroup(host, next, 'end');
   patchSpan(host, next);
 }
-
 function bindHost(host: DigitalHost | null, state: DigitalClockResolved): void {
   if (host) HOST_STATE.set(host, state);
 }
-
 function resolveLive(
   target: EventTarget | null | undefined,
   fallback: DigitalClockResolved
@@ -147,7 +125,6 @@ function resolveLive(
   const live = host ? HOST_STATE.get(host) : undefined;
   return { host, state: live ?? fallback };
 }
-
 function stepFromTarget(
   target: EventTarget | null | undefined,
   ctx: {
@@ -161,7 +138,6 @@ function stepFromTarget(
   syncDom(live.host, next);
   digitalClockState.emitChange(next, ctx.onChange);
 }
-
 function selectSegment(
   target: EventTarget | null | undefined,
   ctx: {
@@ -180,7 +156,6 @@ function selectSegment(
   syncDom(live.host, next);
   ctx.onSegmentChange?.(ctx.segment, ctx.endpoint);
 }
-
 function computeEdit(key: string, state: DigitalClockResolved) {
   const dir = STEP_KEYS[key];
   if (dir) return digitalClockState.adjustTime(state, dir);
@@ -188,7 +163,6 @@ function computeEdit(key: string, state: DigitalClockResolved) {
     return digitalClockState.applyDigit(state, Number(key));
   return null;
 }
-
 function applyNav(
   event: DigitalKeyEvent,
   nav: DigitalClockSegment,
@@ -202,7 +176,6 @@ function applyNav(
   syncDom(ctx.host, { ...ctx.state, activeSegment: nav });
   ctx.onSegmentChange?.(nav, ctx.state.activeEndpoint);
 }
-
 function applyEditEvent(
   event: DigitalKeyEvent,
   ctx: {
@@ -217,7 +190,6 @@ function applyEditEvent(
   syncDom(ctx.host, next);
   digitalClockState.emitChange(next, ctx.onChange);
 }
-
 function handleKeyDown(
   event: DigitalKeyEvent,
   fallback: DigitalClockResolved,
@@ -236,42 +208,30 @@ function handleKeyDown(
   }
   applyEditEvent(event, { host, state, onChange: props.onChange });
 }
-
+type TargetEvt = Readonly<{ currentTarget?: EventTarget | null }>;
+type OnChg = DigitalClockProps['onChange'];
+type OnSeg = DigitalClockProps['onSegmentChange'];
+type SelectSpec = Readonly<{
+  segment: DigitalClockSegment;
+  endpoint: ClockEndpoint;
+}>;
 const makeStepClick =
-  (
-    state: DigitalClockResolved,
-    dir: 1 | -1,
-    onChange?: DigitalClockProps['onChange']
-  ) =>
-  (e?: { readonly currentTarget?: EventTarget | null }) =>
+  (state: DigitalClockResolved, dir: 1 | -1, onChange?: OnChg) =>
+  (e?: TargetEvt) =>
     stepFromTarget(e?.currentTarget, { state, dir, onChange });
-
 const makeSelect =
-  (
-    state: DigitalClockResolved,
-    spec: {
-      readonly segment: DigitalClockSegment;
-      readonly endpoint: ClockEndpoint;
-    },
-    onSegmentChange?: DigitalClockProps['onSegmentChange']
-  ) =>
+  (state: DigitalClockResolved, spec: SelectSpec, onSegmentChange?: OnSeg) =>
   (t?: EventTarget | null) =>
     selectSegment(t, { state, ...spec, onSegmentChange });
-
 const makeMeridiemToggle =
-  (
-    state: DigitalClockResolved,
-    endpoint: ClockEndpoint,
-    onChange?: DigitalClockProps['onChange']
-  ) =>
-  (e?: { readonly currentTarget?: EventTarget | null }) => {
+  (state: DigitalClockResolved, endpoint: ClockEndpoint, onChange?: OnChg) =>
+  (e?: TargetEvt) => {
     const live = resolveLive(e?.currentTarget, state);
     if (live.state.isReadonly) return;
     const next = digitalClockState.toggleMeridiem(live.state, endpoint);
     syncDom(live.host, next);
     digitalClockState.emitChange(next, onChange);
   };
-
 export { digitalClockState };
 export const digitalClockDom = {
   bindHost,

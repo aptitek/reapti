@@ -409,11 +409,26 @@ describe('analog-clock-svg runtime module', () => {
     });
     analogClockRuntime.handleKeyDown(mkKey('Enter'), PERIOD_STATE);
     expect(host.getAttribute('data-selected-handle')).toBe('period-end');
+    analogClockRuntime.handleKeyDown(mkKey('s'), PERIOD_STATE);
+    expect(host.getAttribute('data-selected-handle')).toBe('period-start');
+    analogClockRuntime.handleKeyDown(mkKey('e'), PERIOD_STATE);
+    expect(host.getAttribute('data-selected-handle')).toBe('period-end');
     analogClockRuntime.handleKeyDown(mkKey('m'), PERIOD_STATE);
     expect(host.getAttribute('data-selected-handle')).toBe('minute');
     analogClockRuntime.handleKeyDown(mkKey('h'), PERIOD_STATE);
     expect(host.getAttribute('data-selected-handle')).toBe('hour');
-    expect(keyPrev).toBe(3);
+    expect(keyPrev).toBe(5);
+    // Detached handle-switch key without currentTarget is a no-op
+    analogClockRuntime.handleKeyDown(
+      {
+        key: 'h',
+        preventDefault: () => {
+          keyPrev += 1;
+        },
+      },
+      PERIOD_STATE
+    );
+    expect(keyPrev).toBe(5);
   });
 
   it('falls back to full SVG mount when partial DOM nodes are missing', () => {

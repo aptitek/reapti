@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   quality-test-build:
-    name: Lint, Test & Build Component Library (Node 26)
+    name: Lint, Test & Build Component Library (Node 26 + Garde-fou + Task)
     timeout-minutes: 30
     runs-on: ubuntu-latest
 
@@ -20,33 +20,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup toolchain via mise (Node 26, pnpm, Snyk)
+      - name: Setup pinned toolchain via mise (Node 26, pnpm, task, garde-fou, gitleaks, osv-scanner)
         uses: jdx/mise-action@v5
         with:
           install: true
           cache: true
 
-      - name: Verify Node.js 26 runtime
+      - name: Verify Node.js 26 and Garde-fou runtime
         run: |
           node --version
+          task --version
+          garde --version
           node -e "if (!process.versions.node.startsWith('26.')) { console.error('Expected Node 26, got ' + process.versions.node); process.exit(1); }"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Restore Wireit and tool caches
+      - name: Restore Task, Garde-fou, Wireit, and tool caches
         uses: actions/cache@v6
         with:
           path: |
+            .garde-fou-cache
+            .task
             .wireit
             node_modules/.cache
-          key: ${{ runner.os }}-quality-cache-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'eslint.config.js') }}-${{ github.sha }}
+          key: ${{ runner.os }}-quality-cache-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'eslint.config.js', 'garde-fou.toml', 'Taskfile.yml') }}-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-quality-cache-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'eslint.config.js') }}-
+            ${{ runner.os }}-quality-cache-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'eslint.config.js', 'garde-fou.toml', 'Taskfile.yml') }}-
             ${{ runner.os }}-quality-cache-
 
       - name: Generate Panda CSS styled-system
-        run: pnpm run codegen:panda
+        run: task codegen:panda
 
       - name: Verify locked configuration & linter integrity on Pull Requests
         if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-config-edit')
@@ -65,23 +69,22 @@ jobs:
             });
           '
 
-      - name: Run strict quality gates (ESLint, Typecheck, Boundaries, Exports, Depcruise, Deprecated, Security/Snyk, Secret-Scanner, Knip, JSCPD, Storybook CSF3, Size)
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: pnpm run lint
+      - name: Run strict static analysis, Garde-fou (gitleaks + osv-scanner), and dependency audit
+        run: |
+          task lint
+          task garde:full
+          task lint:audit
 
       - name: Install Playwright Chromium browser
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run Unit, Coverage, Mutation, Storybook & Playwright E2E tests
-        run: pnpm run test
+      - name: Run Unit (LCOV), Mutation (Stryker), Storybook & Playwright WCAG E2E tests
+        run: task test
 
       - name: Verify Library ESM + Declaration & Storybook builds
-        run: pnpm run build
+        run: task build
 
-      - name: Upload Playwright report & coverage artifacts
+      - name: Upload Playwright report, coverage, and mutation artifacts
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -89,4 +92,5 @@ jobs:
           path: |
             playwright-report/
             coverage/
+            reports/mutation/
           retention-days: 30

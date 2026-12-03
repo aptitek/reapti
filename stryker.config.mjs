@@ -20,6 +20,8 @@ export default {
     'playwright-report',
     'test-results',
     '.wireit',
+    '.task',
+    '.garde-fou-cache',
     '.agents',
   ],
   mutate: [

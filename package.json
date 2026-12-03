@@ -37,20 +37,16 @@
     "check:commit": "wireit",
     "check:push": "wireit",
     "lint": "wireit",
+    "lint:garde": "garde check --format agent",
+    "lint:garde:staged": "garde check --staged --format agent",
     "lint:eslint": "wireit",
     "lint:prettier": "wireit",
     "lint:knip": "wireit",
     "lint:depcruise": "wireit",
     "lint:deprecated": "wireit",
-    "lint:security": "wireit",
-    "lint:snyk": "pnpm run lint:security",
-    "lint:secrets": "wireit",
-    "secret-scanner": "pnpm run lint:secrets",
-    "lint:jscpd": "wireit",
     "lint:typecheck": "wireit",
     "lint:markdown": "wireit",
     "lint:mdx": "wireit",
-    "lint:sonar": "wireit",
     "lint:tdd": "wireit",
     "lint:storybook": "wireit",
     "lint:boundaries": "wireit",
@@ -132,11 +128,7 @@
         "lint:knip",
         "lint:depcruise",
         "lint:deprecated",
-        "lint:security",
-        "lint:secrets",
-        "lint:jscpd",
         "lint:typecheck",
-        "lint:sonar",
         "lint:tdd",
         "lint:storybook",
         "lint:boundaries",
@@ -214,40 +206,6 @@
       ],
       "output": []
     },
-    "lint:security": {
-      "command": "node scripts/lint-security.ts",
-      "files": [
-        "package.json",
-        "pnpm-lock.yaml",
-        "pnpm-workspace.yaml",
-        ".snyk",
-        "scripts/lint-security.ts"
-      ],
-      "output": []
-    },
-    "lint:secrets": {
-      "command": "node scripts/lint-secrets.ts",
-      "files": [
-        "src/**/*",
-        "tests/**/*",
-        "scripts/**/*",
-        ".storybook/**/*",
-        ".github/**/*",
-        "*.{mjs,cjs,js,ts,json,jsonc,yml,yaml,toml}",
-        ".secretlintrc.json"
-      ],
-      "output": []
-    },
-    "lint:jscpd": {
-      "command": "jscpd --config .jscpd.json",
-      "files": [
-        "src/**/*",
-        "tests/**/*",
-        "scripts/**/*",
-        ".jscpd.json"
-      ],
-      "output": []
-    },
     "lint:typecheck": {
       "command": "tsc --noEmit --incremental -p tsconfig.app.json && tsc --noEmit --incremental -p tsconfig.node.json && tsc --noEmit -p tsconfig.lib.json",
       "dependencies": [
@@ -280,14 +238,6 @@
         "**/*.mdx",
         "src/i18n/**/*",
         "scripts/lint-mdx-purity.ts"
-      ],
-      "output": []
-    },
-    "lint:sonar": {
-      "command": "node -e \"if (process.env.SONAR_TOKEN || process.env.SONAR_HOST_URL) { require('child_process').spawnSync('sonar-scanner-npm', { stdio: 'inherit', shell: true }); } else { console.log('ℹ️ Sonar scan skipped: SONAR_TOKEN / SONAR_HOST_URL not defined'); }\"",
-      "files": [
-        "src/**/*",
-        "tests/**/*"
       ],
       "output": []
     },
@@ -374,18 +324,12 @@
     "check:commit": {
       "dependencies": [
         "lint:typecheck",
-        "lint:depcruise",
-        "lint:knip",
-        "lint:jscpd",
-        "lint:secrets",
         "lint:boundaries",
         "lint:exports",
         "lint:panda",
-        "lint:storybook",
         "lint:tdd",
         "lint:mdx",
-        "lint:markdown",
-        "test:coverage"
+        "test:unit"
       ]
     },
     "check:push": {
@@ -490,7 +434,7 @@
       "output": []
     },
     "clean": {
-      "command": "rm -rf dist build storybook-static coverage reports .stryker-tmp test-results playwright-report .wireit node_modules/.cache styled-system"
+      "command": "rm -rf dist build storybook-static coverage reports .stryker-tmp test-results playwright-report .wireit .garde-fou-cache node_modules/.cache styled-system"
     }
   },
   "dependencies": {
@@ -519,7 +463,6 @@
     "@pandacss/preset-base": "2.2.0",
     "@playwright/test": "^1.65.1",
     "@size-limit/file": "^14.3.0",
-    "@sonar/scan": "^5.1.0",
     "@storybook/addon-a11y": "^11.0.1",
     "@storybook/addon-docs": "^11.0.1",
     "@storybook/addon-mcp": "^11.0.1",
@@ -545,7 +488,6 @@
     "eslint-plugin-security": "^4.2.1",
     "eslint-plugin-storybook": "^11.0.1",
     "husky": "^9.1.7",
-    "jscpd": "^5.4.3",
     "knip": "^6.49.0",
     "lint-staged": "^17.6.3",
     "playwright": "^1.65.1",
@@ -556,7 +498,6 @@
     "remark-lint": "^10.0.1",
     "remark-preset-lint-consistent": "^6.0.1",
     "remark-preset-lint-recommended": "^7.0.1",
-    "secretlint": "^14.0.0",
     "size-limit": "^14.3.0",
     "storybook": "^11.0.1",
     "typescript": "^5.9.3",

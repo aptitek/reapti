@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { TankGauge } from '../../src/components/atoms/tank-gauge.tsx';
+import { gaugeMath } from '../../src/theme/gauge-math.ts';
 import { findTreeNode } from './react-tree-helper.ts';
 
 describe('TankGauge', () => {
@@ -26,9 +27,14 @@ describe('TankGauge', () => {
     expect(html).toContain('data-testid="tank-gauge-fill"');
     expect(html).toContain('tank_gauge_base');
     expect(html).toContain('tank_gauge_inverted');
-    expect(html).toContain('class="tank_gauge_waves"');
+    expect(html).toContain('aria-hidden="true" class="tank_gauge_waves"');
     expect(html).toContain('tank_gauge_wave_back');
     expect(html).toContain('tank_gauge_wave_front');
+    expect(html.indexOf('tank_gauge_waves')).toBeLessThan(
+      html.indexOf('data-testid="tank-gauge-fill"')
+    );
+    expect(html.match(/class="tank_gauge_wave_path"/g)).toHaveLength(2);
+    expect(html).toContain(`d="${gaugeMath.buildWavePath(2, 6)}"`);
     expect(html).toContain('viewBox="0 0 200 120"');
     expect(html).toContain('preserveAspectRatio="none" aria-hidden="true"');
     expect(html).toContain('class="tank_gauge_wave_path"');

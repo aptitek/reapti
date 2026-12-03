@@ -141,4 +141,21 @@ describe('canvasGraphics', () => {
       canvasGraphics.fillPath({} as unknown as CanvasRenderingContext2D)
     ).not.toThrow();
   });
+
+  it('binds context receiver when invoking fillPath and skips non-callable fill', () => {
+    let seenTag = '';
+    const ctx = {
+      tag: '2d-ctx',
+      fill(this: { readonly tag: string }) {
+        seenTag = this.tag;
+      },
+    } as unknown as CanvasRenderingContext2D;
+    canvasGraphics.fillPath(ctx);
+    expect(seenTag).toBe('2d-ctx');
+    expect(() =>
+      canvasGraphics.fillPath({
+        fill: 'not-a-function',
+      } as unknown as CanvasRenderingContext2D)
+    ).not.toThrow();
+  });
 });

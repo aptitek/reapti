@@ -1,3 +1,4 @@
+import { M3eSkeleton } from '@m3e/react/skeleton';
 import { createElement, type ReactElement } from 'react';
 import { Box } from 'styled-system/jsx';
 import { resolveGaugeString } from '../../i18n/gauge-strings';
@@ -50,17 +51,26 @@ function renderLegend(
   );
 }
 
+const renderEmptyState = (cfg: Cfg): ReactElement => (
+  <Box
+    className="scrolling_histogram_empty"
+    data-testid={`${cfg.testId}-empty`}
+  >
+    <M3eSkeleton
+      shape="rounded"
+      animation={cfg.animated ? 'wave' : 'none'}
+      className="scrolling_histogram_skeleton"
+      aria-hidden="true"
+      data-testid={`${cfg.testId}-skeleton`}
+    />
+    <Box className="scrolling_histogram_empty_label">
+      {resolveGaugeString(cfg.locale, 'collectingData')}
+    </Box>
+  </Box>
+);
+
 function renderCanvas(cfg: Cfg, specs: readonly SvgSpec[]): ReactElement {
-  if (specs.length === 0) {
-    return (
-      <Box
-        className="scrolling_histogram_empty"
-        data-testid={`${cfg.testId}-empty`}
-      >
-        {resolveGaugeString(cfg.locale, 'collectingData')}
-      </Box>
-    );
-  }
+  if (specs.length === 0) return renderEmptyState(cfg);
   const grid = histogramMath.buildGridSpecs(cfg.showGrid).map(toSvgEl);
   return createElement(
     'svg',

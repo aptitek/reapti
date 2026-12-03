@@ -78,6 +78,16 @@ describe('digital-clock-state domain module', () => {
     const wrapped = digitalClockState.adjustTime(timeWrap, 1);
     expect(wrapped.start).toEqual({ hours: 0, minutes: 0 });
     expect(wrapped.end).toEqual({ hours: 10, minutes: 0 });
+    expect(
+      digitalClockState.adjustTime(
+        digitalClockState.resolveState({
+          mode: 'time',
+          activeSegment: 'minutes',
+          value: { hours: 0, minutes: 0 },
+        }),
+        -1
+      ).start
+    ).toEqual({ hours: 23, minutes: 59 });
 
     expect(
       digitalClockState.formatParts({ hours: 0, minutes: 5 }, 'time', '12h')

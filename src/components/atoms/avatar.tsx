@@ -1,13 +1,10 @@
 import { M3eIcon } from '@m3e/react/icon';
 import { M3eShape } from '@m3e/react/shape';
 import { createElement, type ReactElement } from 'react';
+import { cx } from 'styled-system/css';
 import { Box, LinkOverlay } from 'styled-system/jsx';
 import { resolveAvatarString } from '../../i18n/avatar-strings';
-import {
-  type AvatarProps,
-  type AvatarShape,
-  avatarState,
-} from '../../theme/avatar-state';
+import { type AvatarProps, avatarState } from '../../theme/avatar-state';
 
 const DEFAULT_AVATAR = {
   shape: 'circle',
@@ -17,22 +14,13 @@ const DEFAULT_AVATAR = {
   testId: 'avatar',
 } as const;
 
-const firstStr = (a?: string, b?: string): string | undefined => a ?? b;
-const joinClass = (extra?: string): string =>
-  extra ? `avatar ${extra}` : 'avatar';
-
 const resolveLabel = (props: AvatarProps): string =>
-  firstStr(firstStr(props.ariaLabel, props.alt), props.name) ??
+  [props.ariaLabel, props.alt, props.name].find(Boolean) ??
   resolveAvatarString(props.locale, 'avatarLabel');
 
-function buildCtx(
-  props: AvatarProps,
-  cfg: {
-    readonly shape: AvatarShape;
-    readonly icon: string;
-    readonly testId: string;
-  }
-) {
+const resolveCfg = (props: AvatarProps) => ({ ...DEFAULT_AVATAR, ...props });
+
+function buildCtx(props: AvatarProps, cfg: ReturnType<typeof resolveCfg>) {
   const initials = avatarState.resolveInitials(props.name, props.initials);
   const mode = avatarState.resolveDisplayMode(props.src, initials);
   const isInteractive = Boolean(props.href || props.onSelect);
@@ -49,7 +37,7 @@ function buildCtx(
     icon: cfg.icon,
     testId: cfg.testId,
     isInteractive,
-    rootClass: joinClass(props.className),
+    rootClass: cx('avatar', props.className),
     a11yImg: !isInteractive && mode !== 'image',
   };
 }
@@ -80,12 +68,17 @@ function renderContent(props: AvatarProps, ctx: AvatarCtx): ReactElement {
     );
   }
   return (
-    <M3eIcon
-      name={ctx.icon}
+    <Box
       className="avatar_icon"
       aria-hidden="true"
       data-testid={`${ctx.testId}-icon`}
-    />
+    >
+      <M3eIcon
+        name={ctx.icon}
+        className="avatar_icon_glyph"
+        aria-hidden="true"
+      />
+    </Box>
   );
 }
 
@@ -138,7 +131,7 @@ function renderBody(props: AvatarProps, ctx: AvatarCtx): ReactElement {
 }
 
 export function Avatar(props: AvatarProps): ReactElement {
-  const cfg = { ...DEFAULT_AVATAR, ...props };
+  const cfg = resolveCfg(props);
   const ctx = buildCtx(props, cfg);
   return (
     <Box

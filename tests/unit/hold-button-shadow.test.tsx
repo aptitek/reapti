@@ -109,10 +109,10 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
       ':host([data-completed="true"]) .base::before{--hold-angle:360deg}'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host(:not([data-shape="rounded"])) .base{border-radius:0!important}'
+      ':host(:not([data-shape="rounded"])) .base{--_hold-r:0px;border-radius:0!important}'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host([data-mode="fab"][data-shape="rounded"]) .base{border-radius:var(--_hold-fab-radius,var(--radius-lg))!important}'
+      ':host([data-mode="fab"][data-shape="rounded"]) .base{--_hold-r:var(--_hold-fab-radius,var(--radius-lg))}'
     );
     expect(resolveHoldFabSize()).toBe('medium');
     expect(resolveHoldFabSize('extra-small')).toBe('small');
@@ -193,5 +193,23 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
       '--m3e-filled-button-container'
     );
     expect(noCeBase.getInsertedHtml()).toContain('@property --hold-angle');
+
+    const registerProperty = vi.fn();
+    vi.stubGlobal('CSS', { registerProperty });
+    bindShadowRef(
+      defaultEl,
+      createShadowHost(createMockBase(false).element).host
+    );
+    bindShadowRef(
+      defaultEl,
+      createShadowHost(createMockBase(false).element).host
+    );
+    expect(registerProperty).toHaveBeenCalledTimes(1);
+    expect(registerProperty).toHaveBeenCalledWith({
+      name: '--hold-angle',
+      syntax: '<angle>',
+      inherits: false,
+      initialValue: '0deg',
+    });
   });
 });

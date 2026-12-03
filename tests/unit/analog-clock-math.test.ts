@@ -39,8 +39,11 @@ describe('analog-clock-math domain module', () => {
       )
     ).toBe(210);
     expect(analogClockMath.formatDuration(45)).toBe('45m');
+    expect(analogClockMath.formatDuration(60)).toBe('1h');
     expect(analogClockMath.formatDuration(120)).toBe('2h');
     expect(analogClockMath.formatDuration(165)).toBe('2h 45m');
+    expect(analogClockMath.formatDuration(61.4)).toBe('1h 1m');
+    expect(analogClockMath.formatDuration(0)).toBe('0m');
     expect(analogClockMath.formatDuration(-10)).toBe('0m');
 
     expect(analogClockMath.stepTime({ hours: 23, minutes: 55 }, 10)).toEqual({
@@ -247,6 +250,13 @@ describe('analog-clock-math domain module', () => {
     expect(
       analogClockMath.applyMinuteFromAngle(330, { hours: 0, minutes: 5 }, 5)
     ).toEqual({ hours: 23, minutes: 55 });
+    // Exact half-turn (next - prev === +/-half) does not trigger rollover
+    expect(
+      analogClockMath.applyHourFromAngle(180, { hours: 0, minutes: 0 })
+    ).toEqual({ hours: 6, minutes: 0 });
+    expect(
+      analogClockMath.applyMinuteFromAngle(180, { hours: 10, minutes: 0 }, 5)
+    ).toEqual({ hours: 10, minutes: 30 });
     expect(analogClockMath.periodHandlePos('start', 270, 270).deg).toBe(259);
   });
 });

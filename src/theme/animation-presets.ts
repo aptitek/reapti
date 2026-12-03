@@ -1,21 +1,12 @@
 import type { ReactNode } from 'react';
-import {
-  COMMUTE_ANIMATION_PRESETS,
-  type CommuteAnimationPresetName,
-} from './commute-animation-presets';
-import {
-  LANGUAGE_ANIMATION_PRESETS,
-  type LanguageAnimationPresetName,
-} from './language-animation-presets';
-import {
-  SECURITY_ANIMATION_PRESETS,
-  type SecurityAnimationPresetName,
-} from './security-animation-presets';
-import {
-  TIME_ANIMATION_PRESETS,
-  type TimeAnimationPresetName,
-} from './time-animation-presets';
-
+import { COMMUTE_ANIMATION_PRESETS } from './commute-animation-presets';
+import type { CommuteAnimationPresetName } from './commute-animation-presets';
+import { LANGUAGE_ANIMATION_PRESETS } from './language-animation-presets';
+import type { LanguageAnimationPresetName } from './language-animation-presets';
+import { SECURITY_ANIMATION_PRESETS } from './security-animation-presets';
+import type { SecurityAnimationPresetName } from './security-animation-presets';
+import { TIME_ANIMATION_PRESETS } from './time-animation-presets';
+import type { TimeAnimationPresetName } from './time-animation-presets';
 export type AnimationPresetName =
   | 'celestial-sky'
   | 'celestial-orb'
@@ -27,32 +18,26 @@ export type AnimationPresetName =
   | CommuteAnimationPresetName
   | SecurityAnimationPresetName
   | TimeAnimationPresetName;
-
 export type AnimationSpeed = 'fast' | 'normal' | 'slow';
 export type AnimationTrigger = 'state' | 'hover' | 'press' | 'always';
-
 export type AnimationEventDetail = {
   readonly preset?: AnimationPresetName;
   readonly active: boolean;
   readonly trigger: AnimationTrigger;
 };
-
 export type AnimationStageHost = {
   readonly getAttribute: (name: string) => string | null;
   readonly setAttribute: (name: string, value: string) => void;
   readonly replaceChildren: () => void;
   readonly insertAdjacentHTML: (position: InsertPosition, html: string) => void;
 };
-
 export type AnimationDecoratorHost = {
   readonly setAttribute: (name: string, value: string) => void;
   readonly removeAttribute: (name: string) => void;
 };
-
 export type AnimationPointerEvent = {
   readonly currentTarget?: AnimationDecoratorHost;
 };
-
 export type AnimationDecoratorProps = {
   readonly id?: string;
   readonly preset?: AnimationPresetName;
@@ -70,7 +55,6 @@ export type AnimationDecoratorProps = {
   readonly onAnimationEnd?: (detail: AnimationEventDetail) => void;
   readonly onStateChange?: (active: boolean) => void;
 };
-
 export type AnimationDecoratorHandlers = {
   readonly onPointerEnter: (event: AnimationPointerEvent) => void;
   readonly onPointerLeave: (event: AnimationPointerEvent) => void;
@@ -80,7 +64,6 @@ export type AnimationDecoratorHandlers = {
   readonly onAnimationEnd: () => void;
   readonly onTransitionEnd: () => void;
 };
-
 const CELESTIAL_SKY_SVG = [
   '<svg class="anim_svg anim_celestial_sky" viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
   '<g class="anim_halo">',
@@ -106,7 +89,6 @@ const CELESTIAL_SKY_SVG = [
   '</g>',
   '</svg>',
 ].join('');
-
 const CELESTIAL_ORB_SVG = [
   '<svg class="anim_svg anim_celestial_orb" viewBox="0 0 32 32" aria-hidden="true">',
   '<g class="anim_sun_rays">',
@@ -121,7 +103,6 @@ const CELESTIAL_ORB_SVG = [
   '<circle class="anim_moon_crater" cx="20.4" cy="18.6" r="2.1" /><circle class="anim_moon_crater" cx="15.2" cy="21.4" r="1.4" />',
   '</g></svg>',
 ].join('');
-
 const AURORA_WAVES_SVG = [
   '<svg class="anim_svg anim_aurora_waves" viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
   '<path class="anim_wave anim_wave_a" d="M-10 38 C20 18 52 50 86 24 C104 12 118 22 134 16 L134 62 L-10 62 Z" />',
@@ -129,7 +110,6 @@ const AURORA_WAVES_SVG = [
   '<path class="anim_wave anim_wave_c" d="M-10 24 C24 38 56 12 88 28 C108 38 122 22 134 18" />',
   '</svg>',
 ].join('');
-
 const SPARKLE_BURST_SVG = [
   '<svg class="anim_svg anim_sparkle_burst" viewBox="0 0 32 32" aria-hidden="true">',
   '<path class="anim_sparkle_main" d="M16 4 L18.8 13.2 L28 16 L18.8 18.8 L16 28 L13.2 18.8 L4 16 L13.2 13.2 Z" />',
@@ -137,14 +117,12 @@ const SPARKLE_BURST_SVG = [
   '<circle class="anim_sparkle_orb anim_sparkle_orb_c" cx="24" cy="24" r="1.9" /><circle class="anim_sparkle_orb anim_sparkle_orb_d" cx="8" cy="24" r="1.4" />',
   '</svg>',
 ].join('');
-
 const RADAR_PULSE_SVG = [
   '<svg class="anim_svg anim_radar_pulse" viewBox="0 0 64 64" aria-hidden="true">',
   '<circle class="anim_radar_ring anim_radar_ring_a" cx="32" cy="32" r="22" /><circle class="anim_radar_ring anim_radar_ring_b" cx="32" cy="32" r="14" />',
   '<path class="anim_radar_sweep" d="M32 32 L32 8 A24 24 0 0 1 54 24 Z" /><circle class="anim_radar_core" cx="32" cy="32" r="4.5" />',
   '</svg>',
 ].join('');
-
 const ORBITAL_COMPASS_SVG = [
   '<svg class="anim_svg anim_orbital_compass" viewBox="0 0 32 32" aria-hidden="true">',
   '<circle class="anim_compass_ring" cx="16" cy="16" r="11.5" />',
@@ -155,7 +133,6 @@ const ORBITAL_COMPASS_SVG = [
   '<circle class="anim_compass_hub" cx="16" cy="16" r="2.2" />',
   '</svg>',
 ].join('');
-
 export const ANIMATION_PRESETS: Record<AnimationPresetName, string> = {
   'celestial-sky': CELESTIAL_SKY_SVG,
   'celestial-orb': CELESTIAL_ORB_SVG,
@@ -168,12 +145,10 @@ export const ANIMATION_PRESETS: Record<AnimationPresetName, string> = {
   ...SECURITY_ANIMATION_PRESETS,
   ...TIME_ANIMATION_PRESETS,
 } as const;
-
 type EngagementSpec = {
   readonly expected: AnimationTrigger;
   readonly engaged: boolean;
 };
-
 function resolveMarkup(
   preset: AnimationPresetName | undefined,
   svgMarkup: string | undefined
@@ -181,7 +156,6 @@ function resolveMarkup(
   if (svgMarkup !== undefined) return svgMarkup;
   return preset ? ANIMATION_PRESETS[preset] : '';
 }
-
 function resolveStageKey(
   preset: AnimationPresetName | undefined,
   svgMarkup: string | undefined
@@ -189,13 +163,11 @@ function resolveStageKey(
   if (svgMarkup !== undefined) return `custom:${svgMarkup}`;
   return preset ? `preset:${preset}` : 'empty';
 }
-
 function writeStageMarkup(stage: AnimationStageHost, markup: string): void {
   stage.replaceChildren();
   if (!markup) return;
   stage.insertAdjacentHTML('afterbegin', markup);
 }
-
 function syncStage(
   stage: AnimationStageHost | null,
   markup: string,
@@ -205,7 +177,6 @@ function syncStage(
   stage.setAttribute('data-svg-key', stageKey);
   writeStageMarkup(stage, markup);
 }
-
 function buildDetail(
   props: AnimationDecoratorProps,
   active: boolean
@@ -216,7 +187,6 @@ function buildDetail(
     trigger: props.trigger ?? 'state',
   };
 }
-
 function setEngaged(
   host: AnimationDecoratorHost | undefined,
   engaged: boolean
@@ -228,12 +198,10 @@ function setEngaged(
   }
   host.removeAttribute('data-engaged');
 }
-
 function emitStart(props: AnimationDecoratorProps, engaged: boolean): void {
   if (!engaged || !props.onAnimationStart) return;
   props.onAnimationStart(buildDetail(props, true));
 }
-
 function notifyEngagement(
   props: AnimationDecoratorProps,
   engaged: boolean
@@ -241,7 +209,6 @@ function notifyEngagement(
   props.onStateChange?.(engaged);
   emitStart(props, engaged);
 }
-
 function triggerEngagement(
   props: AnimationDecoratorProps,
   spec: EngagementSpec,
@@ -251,7 +218,6 @@ function triggerEngagement(
   setEngaged(event.currentTarget, spec.engaged);
   notifyEngagement(props, spec.engaged);
 }
-
 function createHandlers(
   props: AnimationDecoratorProps
 ): AnimationDecoratorHandlers {
@@ -271,7 +237,6 @@ function createHandlers(
     onTransitionEnd: () => props.onAnimationEnd?.(buildDetail(props, isActive)),
   };
 }
-
 export const animationDecorator = {
   resolveMarkup,
   resolveStageKey,

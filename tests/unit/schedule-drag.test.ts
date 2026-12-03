@@ -73,6 +73,9 @@ function makeCard(opts?: { readonly edge?: string; readonly noCol?: boolean }) {
 describe('schedule-drag move and resize controller', () => {
   it('moves an event vertically (snapped to 15m) and horizontally across day columns', () => {
     expect(scheduleDrag.snapDelta(60, 600, BOUNDS)).toBe(60);
+    expect(scheduleDrag.snapDelta(-15, 600, BOUNDS)).toBe(-15);
+    expect(scheduleDrag.snapDelta(7, 600, BOUNDS)).toBe(0);
+    expect(scheduleDrag.snapDelta(8, 600, BOUNDS)).toBe(15);
     const { card, vars, attrs, ptr } = makeCard();
     const onChange = vi.fn();
 

@@ -23,8 +23,12 @@ const LOCKED_FILE_PATTERNS: readonly RegExp[] = [
   /^stryker\.config\.mjs$/,
   /^\.dependency-cruiser\.cjs$/,
   /^knip\.json$/,
-  /^\.jscpd\.json$/,
   /^\.size-limit\.json$/,
+  /^garde-fou\.toml$/,
+  /^garde\.lock$/,
+  /^Taskfile\.yml$/,
+  /^mise\.toml$/,
+  /^\.gitleaks\.toml$/,
 ];
 
 export function isLockedConfigFile(filePath: string): boolean {

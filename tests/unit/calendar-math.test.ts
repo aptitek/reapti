@@ -25,6 +25,13 @@ describe('calendar-math domain module', () => {
       day: 28,
     });
     expect(
+      calendarMath.addMonths({ year: 2024, month: 1, day: 31 }, 1)
+    ).toEqual({
+      year: 2024,
+      month: 2,
+      day: 29,
+    });
+    expect(
       calendarMath.addMonths({ year: 2026, month: 1, day: 15 }, -1)
     ).toEqual({
       year: 2025,

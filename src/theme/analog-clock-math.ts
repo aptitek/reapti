@@ -64,7 +64,9 @@ function formatDuration(totalMinutes: number): string {
   const clamped = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(clamped / 60);
   const m = clamped % 60;
-  return h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}m`;
 }
 
 const timeToAngles = (time: ClockTime) => {
@@ -91,7 +93,11 @@ const resolveRolloverDelta = (
   prev: number,
   next: number,
   half: number
-): number => (next - prev < -half ? 1 : next - prev > half ? -1 : 0);
+): number => {
+  if (next - prev < -half) return 1;
+  if (next - prev > half) return -1;
+  return 0;
+};
 
 const applyHourFromAngle = (deg: number, cur: ClockTime): ClockTime => {
   const n = wrapMod(Math.round(deg / 30), 12);

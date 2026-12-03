@@ -8,7 +8,6 @@ import {
   type BlackholeDust,
   type BlackholeField,
   type BlackholePalette,
-  type BlackholeSize,
   type BlackholeStar,
 } from './blackhole-simulation.ts';
 
@@ -16,7 +15,6 @@ export interface BlackholeFrameInput {
   readonly width: number;
   readonly height: number;
   readonly timeSec: number;
-  readonly size: BlackholeSize;
   readonly field: BlackholeField;
   readonly palette: BlackholePalette;
 }
@@ -93,12 +91,15 @@ function drawOrbitStar(
 function drawTiltedLayer(
   ctx: CanvasRenderingContext2D,
   layer: LayerDrawSpec,
-  palette?: BlackholePalette
+  palette: BlackholePalette
 ): void {
   ctx.save();
   ctx.rotate(BLACKHOLE_TILT_RAD);
-  if (palette)
-    blackholeHorizon.drawAccretionRibbons(ctx, palette, layer.timeSec);
+  blackholeHorizon.drawAccretionRibbons(ctx, {
+    palette,
+    timeSec: layer.timeSec,
+    half: layer.half,
+  });
   layer.field.dust.forEach((p) => drawDustParticle(ctx, p, layer));
   layer.field.stars.forEach((s) => drawOrbitStar(ctx, s, layer));
   ctx.restore();
@@ -112,7 +113,7 @@ function drawBlackholeCore(
   const base = { field: frame.field, ticks, timeSec: frame.timeSec };
   blackholeBackdrop.drawAmbientHalo(ctx, frame.palette);
   blackholeBackdrop.drawLensingArch(ctx, frame.palette, 'upper');
-  drawTiltedLayer(ctx, { ...base, half: 'back' });
+  drawTiltedLayer(ctx, { ...base, half: 'back' }, frame.palette);
   blackholeBackdrop.drawEventHorizon(ctx, frame.palette);
   blackholeBackdrop.drawLensingArch(ctx, frame.palette, 'lower');
   drawTiltedLayer(ctx, { ...base, half: 'front' }, frame.palette);
@@ -125,8 +126,7 @@ function renderBlackholeFrame(
   const vp = { width: frame.width, height: frame.height };
   const scale = blackholeSimulation.computeBlackholeScale(
     frame.width,
-    frame.height,
-    frame.size
+    frame.height
   );
   blackholeBackdrop.drawCosmicBackdrop(ctx, vp, frame.palette);
   ctx.save();

@@ -58,6 +58,24 @@ describe('Avatar Atom', () => {
     expect(html).toContain('data-testid="avatar-icon"');
     expect(html).toContain('class="avatar_icon"');
     expect(html).toContain('class="avatar_icon_glyph"');
+
+    const tree = Avatar({ locale: 'fr', shape: 'flower', icon: 'smart_toy' });
+    const iconWrapper = findTreeNode(
+      tree,
+      (p) => p['data-testid'] === 'avatar-icon'
+    );
+    expect(iconWrapper?.['aria-hidden']).toBe('true');
+    const glyph = findTreeNode(
+      tree,
+      (p) => p.className === 'avatar_icon_glyph'
+    );
+    expect(glyph?.name).toBe('smart_toy');
+    expect(glyph?.['aria-hidden']).toBe('true');
+
+    const fallbackLabelHtml = renderToStaticMarkup(
+      <Avatar ariaLabel="" alt="" name="Alan Turing" />
+    );
+    expect(fallbackLabelHtml).toContain('aria-label="Alan Turing"');
   });
 
   it('renders interactive link mode with safe rel and hidden decorative img alt', () => {

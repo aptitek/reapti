@@ -57,9 +57,15 @@ export {
 } from './paper-fold-shaders';
 export type { FlipCardOpticalState, FlipCardProps } from './flip-card-motion';
 export type { FlipCardPointerEvent, FlipCardHost } from './flip-card-motion';
-export type { FlipCardClickEvent, FlipCardElevation } from './flip-card-motion';
+export type {
+  FlipCardClickEvent,
+  FlipCardElevation,
+  FlipCardFinish,
+  FlipCardSize,
+} from './flip-card-motion';
 export type { FlipCardKeyEvent, FlipCardRect } from './flip-card-motion';
 export { flipCardMotion } from './flip-card-motion';
+export { resolveFlipCardFinish } from './flip-card-finish';
 export { DEFAULT_GALAXY_PALETTE, type GalaxyGlContext } from './galaxy-shaders';
 export type { GalaxyCanvasHost, GalaxyForceMode } from './galaxy-shaders';
 export type { GalaxyPalette, GalaxyConfig, GalaxyVec3 } from './galaxy-shaders';

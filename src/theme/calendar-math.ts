@@ -3,7 +3,6 @@ type CalendarDate = {
   readonly month: number;
   readonly day: number;
 };
-
 export type CalendarProps = {
   readonly id?: string;
   readonly view?: 'simple' | 'complete' | 'week' | 'month';
@@ -15,10 +14,8 @@ export type CalendarProps = {
   readonly dataTestId?: string;
   readonly onChange?: (date: CalendarDate) => void;
 };
-
 type CalendarView = NonNullable<CalendarProps['view']>;
 type CalendarMode = NonNullable<CalendarProps['mode']>;
-
 type CalendarResolved = {
   readonly view: CalendarView;
   readonly mode: CalendarMode;
@@ -26,7 +23,6 @@ type CalendarResolved = {
   readonly locale: 'en' | 'fr';
   readonly isReadonly: boolean;
 };
-
 type CalendarCell = {
   readonly date: CalendarDate;
   readonly key: string;
@@ -35,9 +31,7 @@ type CalendarCell = {
   readonly isSelected: boolean;
   readonly isCurrentMonth: boolean;
 };
-
 const DEFAULT_DATE: CalendarDate = { year: 2026, month: 12, day: 1 };
-
 const MONTHS: Readonly<Record<'en' | 'fr', readonly string[]>> = {
   en: 'January February March April May June July August September October November December'.split(
     ' '
@@ -46,26 +40,21 @@ const MONTHS: Readonly<Record<'en' | 'fr', readonly string[]>> = {
     ' '
   ),
 };
-
 const WEEKDAYS_LONG: Readonly<Record<'en' | 'fr', readonly string[]>> = {
   en: 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' '),
   fr: 'Lundi Mardi Mercredi Jeudi Vendredi Samedi Dimanche'.split(' '),
 };
-
 const WEEKDAYS_SHORT: Readonly<Record<'en' | 'fr', readonly string[]>> = {
   en: 'Mon Tue Wed Thu Fri Sat Sun'.split(' '),
   fr: 'Lun Mar Mer Jeu Ven Sam Dim'.split(' '),
 };
-
 const toUtcDate = (d: CalendarDate): Date =>
   new Date(Date.UTC(d.year, d.month - 1, d.day));
-
 const fromUtcDate = (dt: Date): CalendarDate => ({
   year: dt.getUTCFullYear(),
   month: dt.getUTCMonth() + 1,
   day: dt.getUTCDate(),
 });
-
 const normalizeDate = (d: CalendarDate): CalendarDate =>
   fromUtcDate(toUtcDate(d));
 const daysInMonth = (year: number, month: number): number =>
@@ -74,7 +63,6 @@ const getWeekdayIndex = (d: CalendarDate): number =>
   (toUtcDate(d).getUTCDay() + 6) % 7;
 const isSameDate = (a: CalendarDate, b: CalendarDate): boolean =>
   a.year === b.year && a.month === b.month && a.day === b.day;
-
 function addDays(d: CalendarDate, delta: number): CalendarDate {
   const dt = toUtcDate(d);
   return fromUtcDate(
@@ -83,7 +71,6 @@ function addDays(d: CalendarDate, delta: number): CalendarDate {
     )
   );
 }
-
 function addMonths(d: CalendarDate, delta: number): CalendarDate {
   const totalMonths = d.year * 12 + (d.month - 1) + delta;
   const year = Math.floor(totalMonths / 12);
@@ -91,7 +78,6 @@ function addMonths(d: CalendarDate, delta: number): CalendarDate {
   const day = Math.min(d.day, daysInMonth(year, month));
   return { year, month, day };
 }
-
 function getIsoWeek(d: CalendarDate): number {
   const dt = toUtcDate(d);
   const dayNum = (dt.getUTCDay() + 6) % 7;
@@ -106,11 +92,9 @@ function getIsoWeek(d: CalendarDate): number {
   const diffDays = Math.round((thursday.getTime() - jan4.getTime()) / 86400000);
   return 1 + Math.floor((diffDays + ((jan4.getUTCDay() + 6) % 7)) / 7);
 }
-
 function formatDateKey(d: CalendarDate): string {
   return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 }
-
 const NAV_META = {
   prev: {
     key: 'calendarPrev' as const,
@@ -123,7 +107,6 @@ const NAV_META = {
     icon: 'chevron_right',
   },
 };
-
 function parseDateKey(raw: string): CalendarDate | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
   if (!m) return null;
@@ -133,7 +116,6 @@ function parseDateKey(raw: string): CalendarDate | null {
     day: Number(m[3]),
   });
 }
-
 const resolveLang = (locale?: string): 'en' | 'fr' =>
   locale?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
 const formatMonth = (month: number, locale: 'en' | 'fr'): string =>
@@ -144,7 +126,6 @@ const getWeekdayHeaders = (locale: 'en' | 'fr'): readonly string[] =>
   WEEKDAYS_SHORT[locale];
 const formatWeekBadge = (d: CalendarDate, locale: 'en' | 'fr'): string =>
   `${locale === 'fr' ? 'S' : 'W'}${String(getIsoWeek(d)).padStart(2, '0')}`;
-
 function makeCell(
   date: CalendarDate,
   selected: CalendarDate,
@@ -159,7 +140,6 @@ function makeCell(
     isCurrentMonth: date.month === selected.month,
   };
 }
-
 function buildWeekCells(
   selected: CalendarDate,
   locale: 'en' | 'fr'
@@ -169,7 +149,6 @@ function buildWeekCells(
     makeCell(addDays(monday, i), selected, locale)
   );
 }
-
 function buildMonthCells(
   selected: CalendarDate,
   locale: 'en' | 'fr'
@@ -184,13 +163,10 @@ function buildMonthCells(
     makeCell(addDays(first, i - lead), selected, locale)
   );
 }
-
 const weekStartKey = (d: CalendarDate): string =>
   formatDateKey(addDays(d, -getWeekdayIndex(d)));
-
 const isSameMonth = (a: CalendarDate, b: CalendarDate): boolean =>
   a.year === b.year && a.month === b.month;
-
 function shouldTearSheet(
   view: CalendarView,
   prev: CalendarDate,
@@ -200,7 +176,6 @@ function shouldTearSheet(
   if (view === 'week') return weekStartKey(prev) !== weekStartKey(next);
   return !isSameDate(prev, next);
 }
-
 function getSelectedGridPos(cells: readonly CalendarCell[]): {
   readonly col: number;
   readonly row: number;
@@ -211,7 +186,6 @@ function getSelectedGridPos(cells: readonly CalendarCell[]): {
   );
   return { col: idx % 7, row: Math.floor(idx / 7) };
 }
-
 function stepByView(
   date: CalendarDate,
   view: CalendarView,
@@ -221,12 +195,10 @@ function stepByView(
   if (view === 'week') return addDays(date, dir * 7);
   return addDays(date, dir);
 }
-
 function resolveMode(mode?: CalendarMode) {
   const m = mode ?? 'edit';
   return { mode: m, isReadonly: m === 'readonly' };
 }
-
 function resolveState(props: CalendarProps): CalendarResolved {
   return {
     ...resolveMode(props.mode),
@@ -235,17 +207,14 @@ function resolveState(props: CalendarProps): CalendarResolved {
     locale: resolveLang(props.locale),
   };
 }
-
 function getNavMeta(dir: 1 | -1) {
   return dir === -1 ? NAV_META.prev : NAV_META.next;
 }
-
 function buildGridCells(s: CalendarResolved): readonly CalendarCell[] {
   return s.view === 'month'
     ? buildMonthCells(s.date, s.locale)
     : buildWeekCells(s.date, s.locale);
 }
-
 function buildSheetModel(s: CalendarResolved) {
   return {
     day: s.date.day,
@@ -254,7 +223,6 @@ function buildSheetModel(s: CalendarResolved) {
       s.view === 'complete' ? formatWeekBadge(s.date, s.locale) : undefined,
   };
 }
-
 export const calendarMath = {
   normalizeDate,
   addDays,

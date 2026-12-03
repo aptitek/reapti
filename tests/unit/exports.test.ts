@@ -7,6 +7,7 @@ import {
 } from '../../scripts/lint-exports.ts';
 import {
   A11Y_STRINGS,
+  BlackHole,
   CARD_TABLETOP_STRINGS,
   CardDeck,
   CardDropZone,
@@ -60,6 +61,7 @@ import {
   defineTheme,
   DigitalClock,
   digitalClockState,
+  drawAccretionRibbons,
   EditableFieldActions,
   EditableFieldValue,
   EditableImage,
@@ -101,6 +103,7 @@ import {
   resolveA11yString,
   resolveEffectivePaperFoldMode,
   resolveErrorInfo,
+  resolveFlipCardFinish,
   resolveHoldFabSize,
   resolveLocale,
   resolveMeshThemePalette,
@@ -201,6 +204,9 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(DEFAULT_GALAXY_PALETTE.starRed).toEqual([0.863, 0.196, 0.184]);
     expect(typeof FlipCard).toBe('function');
     expect(typeof flipCardMotion.calculateOpticalState).toBe('function');
+    expect(typeof resolveFlipCardFinish).toBe('function');
+    expect(typeof BlackHole).toBe('function');
+    expect(typeof drawAccretionRibbons).toBe('function');
     expect(typeof HoldButton).toBe('function');
     expect(typeof createHoldBindings).toBe('function');
     expect(typeof resolveHoldFabSize).toBe('function');

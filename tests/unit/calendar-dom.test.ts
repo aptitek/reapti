@@ -295,16 +295,20 @@ describe('calendar-dom live tear-off controller', () => {
 
     fire('ArrowRight');
     fire('ArrowDown');
+    fire('ArrowLeft');
+    fire('ArrowUp');
     fire('PageDown');
     fire('PageUp');
     fire('Tab');
     expect(emitted).toEqual([
       { year: 2026, month: 12, day: 11 },
       { year: 2026, month: 12, day: 18 },
-      { year: 2027, month: 1, day: 18 },
-      { year: 2026, month: 12, day: 18 },
+      { year: 2026, month: 12, day: 17 },
+      { year: 2026, month: 12, day: 10 },
+      { year: 2027, month: 1, day: 10 },
+      { year: 2026, month: 12, day: 10 },
     ]);
-    expect(prevented).toHaveLength(4);
+    expect(prevented).toHaveLength(6);
 
     const ro = calendarMath.resolveState({ mode: 'readonly' });
     calendarDom.stepFromTarget(null, {
@@ -322,7 +326,7 @@ describe('calendar-dom live tear-off controller', () => {
       ro,
       (d) => emitted.push(d)
     );
-    expect(emitted).toHaveLength(4);
+    expect(emitted).toHaveLength(6);
   });
 
   it('alternates tear tokens and safely ignores minimal hosts without optional DOM helpers', () => {

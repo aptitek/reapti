@@ -24,11 +24,11 @@ export interface BlackholeObserverHost {
   readonly setAttribute: (name: string, value: string) => void;
 }
 
-const closestBack = (c: BlackholeObserverHost): Element | null =>
-  c.closest ? c.closest('[data-blackhole-card-back="true"]') : null;
+const closestBlackhole = (c: BlackholeObserverHost): Element | null =>
+  c.closest ? c.closest('[data-blackhole="true"]') : null;
 
 const resolveBlackholeRoot = (c: BlackholeObserverHost): Element | null =>
-  closestBack(c) ?? c.parentElement ?? null;
+  closestBlackhole(c) ?? c.parentElement ?? null;
 
 const asDomElement = (host: BlackholeObserverHost): Element | null =>
   typeof Element === 'function' && host instanceof Element ? host : null;
@@ -84,11 +84,7 @@ function buildInitialState(
   return {
     cfg,
     palette,
-    field: blackholeSimulation.createBlackholeField(
-      cfg.size,
-      palette,
-      cfg.seed
-    ),
+    field: blackholeSimulation.createBlackholeField(palette, cfg.seed),
     metrics: measureAndSyncCanvas(canvas),
     startMs: performance.now(),
     lastSec: staticTimeSec,

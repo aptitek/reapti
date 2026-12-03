@@ -1,12 +1,8 @@
 import './index.css';
 export { StrategicSectionBoundary, EditableImageControls, Galaxy } from './ui';
-export { Avatar, Badge, BlackholeCardBack, CardPlaceholder } from './ui';
-export {
-  CollectionHeader,
-  GridTrackLayout,
-  MediaSurface,
-  GaugeFrame,
-} from './ui';
+export { Avatar, Badge, BlackHole, CardPlaceholder } from './ui';
+export { CollectionHeader, GridTrackLayout, MediaSurface } from './ui';
+export { GaugeFrame } from './ui';
 export { EditableFieldActions, SplitChipSegmentItem, ScheduleCard } from './ui';
 export { AnimationDecorator, EditableImageMedia, resolveErrorInfo } from './ui';
 export { EditableFieldValue, AvatarOverflowCard, ScheduleCalendar } from './ui';
@@ -19,7 +15,7 @@ export { CardDropZone, AvatarStack, LinearGauge, HoldButton } from './ui';
 export { LazyPanel, SplitChip, WaveGauge, TankGauge, Confetti } from './ui';
 export { Calendar, FlipCard, ItemGrid, Map3D, Timeline, CardDeck } from './ui';
 export { CardGrid, CardHand, ArcGauge, Switch, Card } from './ui';
-export type { BadgeSizeOption, BlackholeCardBackProps, CardProps } from './ui';
+export type { BadgeSizeOption, BlackHoleProps, CardProps } from './ui';
 export type { CardSize, CardPlaceholderProps, GridTrackFlow } from './ui';
 export type { CardPlaceholderStatus, CollectionHeaderProps } from './ui';
 export type { GridTrackLayoutProps, MediaSurfaceMode } from './ui';
@@ -75,7 +71,7 @@ export {
   pillNavRailRecipe,
 } from './tokens/slot-recipes';
 export {
-  blackholeCardBackRecipe,
+  blackholeRecipe,
   md3UiSlotRecipes,
   mediaSurfaceRecipe,
 } from './tokens/ui-recipes';
@@ -113,6 +109,7 @@ export { resolveThemeName, hasMapPinGround, hasMapPinShadow } from './theme';
 export { cardDragRuntime, confettiPhysics, confettiRuntime } from './theme';
 export {
   flipCardMotion,
+  resolveFlipCardFinish,
   GALAXY_SHADERS,
   GALAXY_UNIFORM_KEYS,
   galaxyFrameMath,
@@ -165,6 +162,8 @@ export type { AvatarOverflowCardProps, ScrollingHistogramProps } from './theme';
 export type {
   SwitchAnimatedNode,
   FlipCardElevation,
+  FlipCardFinish,
+  FlipCardSize,
   GalaxyRect,
 } from './theme';
 export type { SplitChipLinkEvent, SplitChipSeparator } from './theme';
@@ -217,19 +216,19 @@ export {
   blackholeRenderer,
   blackholeRuntime,
   blackholeSimulation,
+  drawAccretionRibbons,
 } from './lib';
 export type {
+  AccretionRibbonSpec,
   BlackholeCanvasHost,
   BlackholeConfig,
   BlackholeDriverState,
   BlackholeDust,
   BlackholeField,
-  BlackholeFinish,
   BlackholeFrameInput,
   BlackholeInstance,
   BlackholeObserverHost,
   BlackholePalette,
-  BlackholeSize,
   BlackholeStar,
   BlackholeViewport,
   StarDrawSpec,

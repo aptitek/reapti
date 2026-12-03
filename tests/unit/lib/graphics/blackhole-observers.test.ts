@@ -24,15 +24,20 @@ describe('blackholeObservers', () => {
 
     expect(blackholeObservers.resolveBlackholeRoot(host)).toBeNull();
     const closestEl = { id: 'back' } as unknown as Element;
+    const closestSpy = vi.fn((selector: string) =>
+      selector === '[data-blackhole="true"]' ? closestEl : null
+    );
     expect(
       blackholeObservers.resolveBlackholeRoot({
         ...host,
-        closest: () => closestEl,
+        closest: closestSpy,
       })
     ).toBe(closestEl);
+    expect(closestSpy).toHaveBeenCalledWith('[data-blackhole="true"]');
     expect(
       blackholeObservers.resolveBlackholeRoot({
         ...host,
+        closest: () => null,
         parentElement: closestEl,
       })
     ).toBe(closestEl);

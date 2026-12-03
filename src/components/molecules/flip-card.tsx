@@ -10,15 +10,15 @@ import {
   type FlipCardProps,
 } from '../../theme/flip-card-motion';
 
+type HostEvt = { readonly currentTarget?: FlipCardHost | null };
 type FlipCardElement = ReactElement<{
   readonly ref?: (el: FlipCardHost | null) => void;
   readonly onClick?: (e: FlipCardClickEvent) => void;
   readonly onKeyDown?: (e: FlipCardKeyEvent) => void;
   readonly onPointerMove?: (e: FlipCardPointerEvent) => void;
-  readonly onPointerLeave?: (e: {
-    readonly currentTarget?: FlipCardHost | null;
-  }) => void;
+  readonly onPointerLeave?: (e: HostEvt) => void;
 }>;
+type RootArgs = Readonly<{ p: FlipCardProps; flipped: boolean }>;
 
 const resolveAria = (p: FlipCardProps) =>
   p.ariaLabel || resolveA11yString(p.locale, 'flipCardLabel');
@@ -28,29 +28,36 @@ const resolveFaceCls = (s: 'front' | 'back', away: boolean) =>
   `flip_card_face flip_card_${s}${away ? ' is-facing-away' : ''}`;
 const faceHidden = (away: boolean) => (away ? 'true' : undefined);
 const resolveTestId = (p: FlipCardProps) => p.dataTestId ?? 'flip-card';
-const leave = (
-  p: FlipCardProps,
-  e: { readonly currentTarget?: FlipCardHost | null }
-) => flipCardMotion.handlePointerLeave(p, e.currentTarget);
-
+const leave = (p: FlipCardProps, e: HostEvt) =>
+  flipCardMotion.handlePointerLeave(p, e.currentTarget);
 const pickSide = <T,>(side: 'front' | 'back', f: T, b: T): T =>
   side === 'front' ? f : b;
 
-const buildFaceSpec = (
+const resolveFaceFinish = (p: FlipCardProps, side: 'front' | 'back') =>
+  flipCardMotion.resolveFinishFlags(
+    side === 'back' ? (p.backFinish ?? p.finish) : p.finish
+  );
+
+function buildFaceSpec(
   p: FlipCardProps,
   side: 'front' | 'back',
   flipped: boolean
-) => ({
-  side,
-  content: pickSide(side, p.frontContent, p.backContent),
-  facingAway: pickSide(side, flipped, !flipped),
-  elevation: p.elevation ?? 2,
-  showSheen: flipCardMotion.resolveCardFlags(p).showSheen,
-  showHolo: Boolean(pickSide(side, p.showHolo, p.showHoloBack)),
-  shineBorder: Boolean(p.shineBorder),
-  hasMask: Boolean(pickSide(side, p.holoMaskImage, p.holoMaskImageBack)),
-  testId: resolveTestId(p),
-});
+) {
+  const effects = resolveFaceFinish(p, side);
+  const explicitHolo = pickSide(side, p.showHolo, p.showHoloBack);
+  return {
+    side,
+    content: pickSide(side, p.frontContent, p.backContent),
+    facingAway: pickSide(side, flipped, !flipped),
+    elevation: p.elevation ?? 2,
+    showSheen: flipCardMotion.resolveCardFlags(p).showSheen,
+    showHolo: explicitHolo ?? effects.holo,
+    showFiligree: effects.filigree,
+    shineBorder: Boolean(p.shineBorder),
+    hasMask: Boolean(pickSide(side, p.holoMaskImage, p.holoMaskImageBack)),
+    testId: resolveTestId(p),
+  };
+}
 
 type FaceSpec = ReturnType<typeof buildFaceSpec>;
 
@@ -78,13 +85,14 @@ function renderCardFace(s: FaceSpec): ReactNode {
     >
       {s.content}
       {renderHolo(s)}
+      {renderOverlay(s.showFiligree, 'flip_card_filigree', `${p}-filigree`)}
       {renderOverlay(s.showSheen, 'flip_card_sheen', `${p}-sheen`)}
       {renderOverlay(s.shineBorder, 'flip_card_shine', `${p}-shine`)}
     </Box>
   );
 }
 
-function renderBody(props: FlipCardProps, flipped: boolean): ReactNode {
+const renderBody = (props: FlipCardProps, flipped: boolean): ReactNode => {
   const id = resolveTestId(props);
   return (
     <Box className="flip_card_tilt" data-testid={`${id}-tilt`}>
@@ -96,63 +104,59 @@ function renderBody(props: FlipCardProps, flipped: boolean): ReactNode {
       </Box>
     </Box>
   );
-}
+};
 
-function renderInteractive(
-  props: FlipCardProps,
-  flipped: boolean
-): FlipCardElement {
-  return (
-    <Box
-      ref={(el) => flipCardMotion.syncCardHost(el, props, flipped)}
-      id={props.id}
-      role="button"
-      tabIndex={0}
-      className={resolveRootCls(props.className)}
-      aria-label={resolveAria(props)}
-      aria-expanded={flipped}
-      data-interactive="true"
-      data-flipped={String(flipped)}
-      data-transparent={String(Boolean(props.isTransparent))}
-      data-shine-border={String(Boolean(props.shineBorder))}
-      data-hovering="false"
-      data-testid={resolveTestId(props)}
-      onClick={(e) => flipCardMotion.handleClick(props, e)}
-      onKeyDown={(e) => flipCardMotion.handleKeyDown(props, e)}
-      onPointerMove={(e) => flipCardMotion.handlePointerMove(props, e)}
-      onPointerLeave={(e) => leave(props, e)}
-    >
-      {renderBody(props, flipped)}
-    </Box>
-  );
-}
+const renderInteractive = ({ p, flipped }: RootArgs): FlipCardElement => (
+  <Box
+    ref={(el) => flipCardMotion.syncCardHost(el, p, flipped)}
+    id={p.id}
+    role="button"
+    tabIndex={0}
+    className={resolveRootCls(p.className)}
+    aria-label={resolveAria(p)}
+    aria-expanded={flipped}
+    data-interactive="true"
+    data-size={p.size ?? 'full'}
+    data-finish={p.finish ?? 'clean'}
+    data-flipped={String(flipped)}
+    data-transparent={String(Boolean(p.isTransparent))}
+    data-shine-border={String(Boolean(p.shineBorder))}
+    data-hovering="false"
+    data-testid={resolveTestId(p)}
+    onClick={(e) => flipCardMotion.handleClick(p, e)}
+    onKeyDown={(e) => flipCardMotion.handleKeyDown(p, e)}
+    onPointerMove={(e) => flipCardMotion.handlePointerMove(p, e)}
+    onPointerLeave={(e) => leave(p, e)}
+  >
+    {renderBody(p, flipped)}
+  </Box>
+);
 
-function renderStatic(props: FlipCardProps, flipped: boolean): FlipCardElement {
-  const testId = resolveTestId(props);
-  return (
-    <Box
-      role="region"
-      data-testid={testId}
-      id={props.id}
-      aria-label={resolveAria(props)}
-      className={resolveRootCls(props.className)}
-      data-hovering="false"
-      data-interactive="false"
-      data-transparent={String(Boolean(props.isTransparent))}
-      data-shine-border={String(Boolean(props.shineBorder))}
-      data-flipped={String(flipped)}
-      ref={(el) => flipCardMotion.syncCardHost(el, props, flipped)}
-      onPointerLeave={(e) => leave(props, e)}
-      onPointerMove={(e) => flipCardMotion.handlePointerMove(props, e)}
-    >
-      {renderBody(props, flipped)}
-    </Box>
-  );
-}
+const renderStatic = ({ p, flipped }: RootArgs): FlipCardElement => (
+  <Box
+    ref={(el) => flipCardMotion.syncCardHost(el, p, flipped)}
+    id={p.id}
+    role="region"
+    className={resolveRootCls(p.className)}
+    aria-label={resolveAria(p)}
+    data-interactive="false"
+    data-size={p.size ?? 'full'}
+    data-finish={p.finish ?? 'clean'}
+    data-flipped={String(flipped)}
+    data-transparent={String(Boolean(p.isTransparent))}
+    data-shine-border={String(Boolean(p.shineBorder))}
+    data-hovering="false"
+    data-testid={resolveTestId(p)}
+    onPointerLeave={(e) => leave(p, e)}
+    onPointerMove={(e) => flipCardMotion.handlePointerMove(p, e)}
+  >
+    {renderBody(p, flipped)}
+  </Box>
+);
 
 export function FlipCard(props: FlipCardProps): FlipCardElement {
   const flipped = props.isFlipped ?? Boolean(props.defaultFlipped);
   return flipCardMotion.resolveCardFlags(props).canFlip
-    ? renderInteractive(props, flipped)
-    : renderStatic(props, flipped);
+    ? renderInteractive({ p: props, flipped })
+    : renderStatic({ p: props, flipped });
 }

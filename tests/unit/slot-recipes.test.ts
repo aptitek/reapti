@@ -13,9 +13,46 @@ describe('MD3 Panda Slot Recipes', () => {
     expect(md3SlotRecipes.cardPlaceholder).toBe(cardPlaceholderRecipe);
     expect(md3SlotRecipes.collectionHeader).toBe(collectionHeaderRecipe);
     expect(md3SlotRecipes.gridTrackLayout).toBe(gridTrackLayoutRecipe);
-    expect(pillNavRailRecipe.defaultVariants?.side).toBe('left');
-    expect(cardPlaceholderRecipe.defaultVariants?.status).toBe('idle');
+    expect(pillNavRailRecipe.defaultVariants).toEqual({ side: 'left' });
+    expect(cardPlaceholderRecipe.defaultVariants).toEqual({ status: 'idle' });
     expect(cardPlaceholderRecipe.base?.root?.color).toBe('onSurface');
-    expect(gridTrackLayoutRecipe.defaultVariants?.flow).toBe('auto');
+    expect(gridTrackLayoutRecipe.defaultVariants).toEqual({ flow: 'auto' });
+  });
+
+  it('defines divider, spacer, pill tokens, and side variants on pillNavRailRecipe', () => {
+    const base = pillNavRailRecipe.base;
+    const side = pillNavRailRecipe.variants?.side;
+    expect(pillNavRailRecipe.slots).toEqual([
+      'root',
+      'rail',
+      'entry',
+      'pill',
+      'slotArea',
+      'divider',
+      'spacer',
+    ]);
+    expect(base?.pill).toMatchObject({
+      bg: 'secondaryContainer',
+      color: 'onSecondaryContainer',
+      boxShadow: 'elevation1',
+    });
+    expect(base?.divider).toMatchObject({
+      borderBlockStartColor: 'outlineVariant',
+    });
+    expect(base?.spacer).toMatchObject({ minBlockSize: '4' });
+    expect(side?.left).toEqual({
+      pill: {
+        insetInlineStart: '0',
+        paddingInlineStart: '16',
+        paddingInlineEnd: '3',
+      },
+    });
+    expect(side?.right).toEqual({
+      pill: {
+        insetInlineEnd: '0',
+        paddingInlineEnd: '16',
+        paddingInlineStart: '3',
+      },
+    });
   });
 });

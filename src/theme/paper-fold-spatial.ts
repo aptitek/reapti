@@ -88,14 +88,13 @@ function readDomFolded(t?: PaperFoldHost | null, fallback?: boolean): boolean {
 }
 
 function syncUncontrolledDom(
-  controlled: boolean,
-  next: boolean,
+  opt: Readonly<{ controlled: boolean; next: boolean }>,
   t?: PaperFoldHost | null
 ): void {
-  if (controlled || !t) return;
-  t.setAttribute('data-folded', String(next));
-  t.setAttribute('aria-expanded', String(!next));
-  syncPaperFoldMeshHost(t, next);
+  if (opt.controlled || !t) return;
+  t.setAttribute('data-folded', String(opt.next));
+  t.setAttribute('aria-expanded', String(!opt.next));
+  syncPaperFoldMeshHost(t, opt.next);
 }
 
 function scheduleUnfoldResize(nextFolded: boolean): void {
@@ -108,7 +107,7 @@ function handlePaperFoldToggle(
   t?: PaperFoldHost | null
 ): boolean {
   const next = !(p.isFolded ?? readDomFolded(t, p.defaultFolded));
-  syncUncontrolledDom(p.isFolded !== undefined, next, t);
+  syncUncontrolledDom({ controlled: p.isFolded !== undefined, next }, t);
   p.onToggle?.(next);
   scheduleUnfoldResize(next);
   return next;

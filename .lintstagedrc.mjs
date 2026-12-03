@@ -8,13 +8,10 @@ export default {
     const files = filenames.filter((f) => !f.includes('.agents/'));
     if (!files.length) return [];
 
-    const commands = [
-      `node scripts/lint-secrets.ts ${files.join(' ')}`,
+    return [
       `eslint --fix ${ESLINT_CACHE_ARGS} --max-warnings=0 ${files.join(' ')}`,
       `prettier --write ${PRETTIER_CACHE_ARGS} ${files.join(' ')}`,
     ];
-
-    return commands;
   },
   '*.css': (filenames) => {
     const files = filenames.filter((f) => !f.includes('.agents/'));
@@ -29,7 +26,6 @@ export default {
     const files = filenames.filter((f) => !f.includes('.agents/'));
     return files.length
       ? [
-          `node scripts/lint-secrets.ts ${files.join(' ')}`,
           `remark --frail ${files.join(' ')}`,
           `node scripts/lint-markdown-structure.ts ${files.join(' ')}`,
           `prettier --write ${PRETTIER_CACHE_ARGS} ${files.join(' ')}`,
@@ -40,7 +36,6 @@ export default {
     const files = filenames.filter((f) => !f.includes('.agents/'));
     return files.length
       ? [
-          `node scripts/lint-secrets.ts ${files.join(' ')}`,
           `node scripts/lint-mdx-purity.ts ${files.join(' ')}`,
           `prettier --write ${PRETTIER_CACHE_ARGS} ${files.join(' ')}`,
         ]
@@ -49,10 +44,7 @@ export default {
   '*.{json,jsonc,yml,yaml}': (filenames) => {
     const files = filenames.filter((f) => !f.includes('.agents/'));
     return files.length
-      ? [
-          `node scripts/lint-secrets.ts ${files.join(' ')}`,
-          `prettier --write ${PRETTIER_CACHE_ARGS} ${files.join(' ')}`,
-        ]
+      ? [`prettier --write ${PRETTIER_CACHE_ARGS} ${files.join(' ')}`]
       : [];
   },
 };

@@ -6,6 +6,9 @@ coverage
 test-results
 playwright-report
 .wireit
+.task
+.garde-fou-cache
 styled-system
 .agents
+AGENTS.md
 pnpm-lock.yaml

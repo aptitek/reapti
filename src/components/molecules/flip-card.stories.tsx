@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cva } from 'styled-system/css';
 import { Box, Flex } from 'styled-system/jsx';
+import { BlackHole } from '~/components/atoms/blackhole.tsx';
 import { Galaxy } from '~/components/atoms/galaxy.tsx';
 import { HoloDecorator } from '~/components/atoms/holo-decorator.tsx';
 import { FlipCard } from '~/components/molecules/flip-card.tsx';
@@ -251,5 +252,15 @@ export const ShineBorderCard: Story = {
     showHolo: true,
     showHoloBack: true,
     elevation: 4,
+  },
+};
+
+export const BlackHoleCardBack: Story = {
+  args: {
+    size: 'full',
+    aspectRatio: '5/7',
+    finish: 'cosmic',
+    defaultFlipped: true,
+    backContent: <BlackHole disableAnimation={true} />,
   },
 };

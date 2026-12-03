@@ -46,8 +46,10 @@ describe('PillNavRail Molecule', () => {
     expect(html).not.toContain('>undefined<');
     expect(html.match(/<m3e-badge/g)).toHaveLength(1);
     expect(html).toContain('aria-label="Home"');
+    expect(html).toContain('aria-label="All courses"');
     expect(html).toContain('home_filled');
     expect(html).toContain('4');
+    expect(html).not.toContain('>Home</m3e-nav-item>');
     expect(html).not.toContain('>Locked</m3e-nav-item>');
 
     const rightCompact = renderToStaticMarkup(
@@ -115,19 +117,36 @@ describe('PillNavRail Molecule', () => {
     expect(html).toContain('AppLogo');
     expect(html).toContain('data-testid="sec-rail-sep-courses"');
     expect(html).toContain('role="separator"');
+    expect(html).toContain(pillNavRail().divider);
     expect(html).toContain('data-testid="sec-rail-spacer"');
+    expect(html).toContain(pillNavRail().spacer);
     expect(html).toContain('data-testid="sec-rail-sep-settings"');
     expect(html).toContain('data-testid="sec-rail-children"');
     expect(html).toContain('ToggleControl');
+    expect(html.indexOf('sec-rail-item-courses')).toBeLessThan(
+      html.indexOf('sec-rail-spacer')
+    );
+    expect(html.indexOf('sec-rail-spacer')).toBeLessThan(
+      html.indexOf('sec-rail-item-settings')
+    );
+
+    const zeroBadgeHtml = renderToStaticMarkup(
+      <PillNavRail
+        items={[{ id: 'inbox', label: 'Inbox', icon: 'mail', badge: 0 }]}
+        mode="compact"
+      />
+    );
+    expect(zeroBadgeHtml).toContain('<m3e-badge>0</m3e-badge>');
   });
 
   it('invokes onSelect for enabled items and ignores disabled items', () => {
     const onSelect = vi.fn();
-    const tree = PillNavRail({ items: ITEMS, onSelect });
+    const tree = PillNavRail({ items: ITEMS, mode: 'compact', onSelect });
     const homeItem = findTreeNode(
       tree,
       (p) => p['aria-label'] === 'Home' && typeof p.onClick === 'function'
     );
+    expect(homeItem?.orientation).toBe('horizontal');
     const lockedItem = findTreeNode(
       tree,
       (p) => p['aria-label'] === 'Locked' && typeof p.onClick === 'function'

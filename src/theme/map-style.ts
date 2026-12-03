@@ -14,20 +14,17 @@ import {
   type ThemeSemanticPalette,
 } from '../tokens/md3';
 import { getThemeDefinition } from './theme-engine';
-
 type MapStyleOptions = {
   readonly theme?: ThemeName;
   readonly mode?: ThemeMode;
   readonly providerUrl?: string;
   readonly enable3dBuildings?: boolean;
 };
-
 const DEFAULT_TILE_URL = 'https://tiles.openfreemap.org/planet';
 const DEFAULT_SPRITE = 'https://tiles.openfreemap.org/sprites/ofm_f384/ofm';
 const DEFAULT_GLYPHS =
   'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const SRC = 'openmaptiles';
-
 const matchClass = (cls: readonly string[]): FilterSpecification => [
   'match',
   ['get', 'class'],
@@ -35,7 +32,6 @@ const matchClass = (cls: readonly string[]): FilterSpecification => [
   true,
   false,
 ];
-
 const zoomWidth = (
   z0: number,
   w0: number,
@@ -49,7 +45,6 @@ const zoomWidth = (
   18,
   w1,
 ];
-
 const fillLayer = (
   id: string,
   layer: string,
@@ -66,14 +61,11 @@ const fillLayer = (
   ...(spec.filter ? { filter: spec.filter } : {}),
   paint: { 'fill-color': spec.color, 'fill-opacity': spec.opacity },
 });
-
+type RoadStops = Readonly<{ z: number; min: number; max: number }>;
 const roadLayer = (
   id: string,
   cls: readonly string[],
-  spec: {
-    readonly color: string;
-    readonly stops: readonly [number, number, number];
-  }
+  spec: { readonly color: string; readonly stops: RoadStops }
 ): LayerSpecification => ({
   id,
   type: 'line',
@@ -83,20 +75,20 @@ const roadLayer = (
   layout: { 'line-cap': 'round', 'line-join': 'round' },
   paint: {
     'line-color': spec.color,
-    'line-width': zoomWidth(spec.stops[0], spec.stops[1], spec.stops[2]),
+    'line-width': zoomWidth(spec.stops.z, spec.stops.min, spec.stops.max),
   },
 });
-
 const textFont = (bold: boolean): string[] => [
   bold ? 'Noto Sans Bold' : 'Noto Sans Regular',
 ];
-
-const labelLayout = (bold: boolean, line: boolean) => ({
-  ...(line ? { 'symbol-placement': 'line' as const } : {}),
-  'text-font': textFont(bold),
-  'text-size': bold ? 12 : 11,
+const labelLayout = (spec: {
+  readonly bold: boolean;
+  readonly line: boolean;
+}) => ({
+  ...(spec.line ? { 'symbol-placement': 'line' as const } : {}),
+  'text-font': textFont(spec.bold),
+  'text-size': spec.bold ? 12 : 11,
 });
-
 const labelLayer = (
   id: string,
   layer: string,
@@ -112,7 +104,7 @@ const labelLayer = (
   'source-layer': layer,
   ...(spec.line ? { minzoom: 13 } : {}),
   layout: {
-    ...labelLayout(spec.bold, spec.line),
+    ...labelLayout(spec),
     'text-field': ['coalesce', ['get', 'name'], ''],
   },
   paint: {
@@ -121,7 +113,6 @@ const labelLayer = (
     'text-halo-width': 1.5,
   },
 });
-
 const buildBaseLayers = (p: ThemeSemanticPalette): LayerSpecification[] => [
   {
     id: 'background',
@@ -148,26 +139,24 @@ const buildBaseLayers = (p: ThemeSemanticPalette): LayerSpecification[] => [
     paint: { 'line-color': p.info, 'line-width': zoomWidth(12, 1, 4) },
   },
 ];
-
 const buildRoadLayers = (p: ThemeSemanticPalette): LayerSpecification[] => [
   roadLayer('road-path', ['path', 'service', 'track'], {
     color: p.outlineVariant,
-    stops: [13, 0.8, 3.5],
+    stops: { z: 13, min: 0.8, max: 3.5 },
   }),
   roadLayer('road-minor', ['minor', 'tertiary'], {
     color: p.surfaceContainerHighest,
-    stops: [12, 1.4, 8],
+    stops: { z: 12, min: 1.4, max: 8 },
   }),
   roadLayer('road-primary', ['primary', 'secondary', 'trunk'], {
     color: p.info,
-    stops: [11, 1.8, 11],
+    stops: { z: 11, min: 1.8, max: 11 },
   }),
   roadLayer('road-motorway', ['motorway'], {
     color: p.warning,
-    stops: [10, 2.2, 13],
+    stops: { z: 10, min: 2.2, max: 13 },
   }),
 ];
-
 const extExpr = (
   a: string,
   b: string,
@@ -181,7 +170,6 @@ const extExpr = (
   14,
   ['coalesce', ['get', a], ['get', b], fallback],
 ];
-
 const buildBuildingLayers = (
   color: string,
   enable3d: boolean
@@ -205,7 +193,6 @@ const buildBuildingLayers = (
     },
   ];
 };
-
 const buildSky = (
   p: ThemeSemanticPalette,
   mode: ThemeMode
@@ -217,7 +204,6 @@ const buildSky = (
   'horizon-fog-blend': 0.5,
   'fog-ground-blend': 0.5,
 });
-
 const buildLight = (
   p: ThemeSemanticPalette,
   mode: ThemeMode
@@ -227,14 +213,12 @@ const buildLight = (
   intensity: 0.45,
   position: [1.15, 210, 45],
 });
-
 const pickTheme = (o?: MapStyleOptions): ThemeName => o?.theme ?? DEFAULT_THEME;
 const pickMode = (o?: MapStyleOptions): ThemeMode =>
   o?.mode ?? DEFAULT_THEME_MODE;
 const pickUrl = (o?: MapStyleOptions): string =>
   o?.providerUrl ?? DEFAULT_TILE_URL;
 const pick3d = (o?: MapStyleOptions): boolean => o?.enable3dBuildings !== false;
-
 function buildMapStyle(options?: MapStyleOptions): StyleSpecification {
   const mode = pickMode(options);
   const def = getThemeDefinition(pickTheme(options));
@@ -259,5 +243,4 @@ function buildMapStyle(options?: MapStyleOptions): StyleSpecification {
     ],
   };
 }
-
 export const mapStyle = { DEFAULT_TILE_URL, buildMapStyle };

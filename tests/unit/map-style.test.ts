@@ -278,5 +278,30 @@ describe('map-style procedural 3D MapLibre style generator', () => {
 
     const def = mapStyle.buildMapStyle();
     expect(def.layers.some((l) => l.id === 'building-3d')).toBe(true);
+
+    const roadWidths = def.layers
+      .filter((l) => l.id.startsWith('road-') && l.type === 'line')
+      .map((l) => ({
+        id: l.id,
+        width: l.type === 'line' ? l.paint?.['line-width'] : undefined,
+      }));
+    expect(roadWidths).toEqual([
+      {
+        id: 'road-path',
+        width: ['interpolate', ['linear'], ['zoom'], 13, 0.8, 18, 3.5],
+      },
+      {
+        id: 'road-minor',
+        width: ['interpolate', ['linear'], ['zoom'], 12, 1.4, 18, 8],
+      },
+      {
+        id: 'road-primary',
+        width: ['interpolate', ['linear'], ['zoom'], 11, 1.8, 18, 11],
+      },
+      {
+        id: 'road-motorway',
+        width: ['interpolate', ['linear'], ['zoom'], 10, 2.2, 18, 13],
+      },
+    ]);
   });
 });

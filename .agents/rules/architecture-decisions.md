@@ -49,7 +49,7 @@ This document records the canonical architectural decisions for `reapti` so ever
 
 ---
 
-## ADR-005: Clean Commands & File-Size Discipline
+## ADR-005: Mandatory `mise` Shims, `Taskfile.yml` & File-Size Discipline
 
-* **Clean Commands**: Always run project tasks through `mise` / `pnpm` (`pnpm run check:quick`, `pnpm run check:commit`, `pnpm run check:push`, `pnpm run format`, `pnpm run codegen:panda`, `mise cq`, `mise cc`, `mise cp`) rather than invoking ad-hoc `node_modules/.bin/*` paths.
-* **SRP / DRY / KISS File Limits**: File and function length limits (`max-lines: 150`, `max-lines-per-function: 28`, `complexity: 3`) exist to enforce **Single Responsibility, DRY, and KISS**. Never compress code onto unreadable single lines to stay under a limit — instead, extract cohesive recipes into `src/tokens/slot-recipes.ts` and pure domain helpers into `src/lib/` or dedicated modules.
+* **Mandatory `mise` Shims & `task`**: Always run project tasks through `mise` shims (`$HOME/.local/share/mise/shims`) and `Taskfile.yml` (`task sb`, `task cq`, `task cc`, `task cp`, `task garde`, `task garde:staged`, `task test:unit`, `task test:coverage`, `task test:mutation`, `task test:stories`, `task test:e2e`, `task fmt`, `task codegen:panda`) rather than invoking ad-hoc `node_modules/.bin/*` or raw system binaries.
+* **SRP / DRY / KISS File Limits (`clean-code/*`)**: File and function length limits (`clean-code/max-lines: 150`, `clean-code/max-lines-per-function: 28`, `clean-code/complexity: 3`, `clean-code/max-depth: 1`, `clean-code/max-params: 3`) exist to enforce **Single Responsibility (SRP), DRY, and KISS**. Never compress code onto unreadable single lines to stay under a limit — instead, extract cohesive recipes into `src/tokens/slot-recipes.ts`, pure domain helpers into `src/lib/`, lookup tables for branching, and typed parameter objects for multi-arg functions.

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EditableImageControls } from '../../src/components/atoms/editable-image-controls.tsx';
+import { findTreeNode } from './react-tree-helper.ts';
 
 describe('EditableImageControls Atom', () => {
   const noop = () => undefined;
@@ -27,6 +28,8 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('data-testid="e1-popover"');
     expect(html).toContain('data-open="true"');
     expect(html).toContain('tabindex="0"');
+    expect(html).toContain('m3e-form-field');
+    expect(html).toContain('class="etf_form_field"');
     expect(html).toContain('data-testid="e1-controls"');
     expect(html).toContain('data-testid="e1-url-input"');
     expect(html).toContain('type="text"');
@@ -37,6 +40,25 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('aria-label="Source address or paste graphic"');
     expect(html).not.toContain('type="file"');
     expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain('slot="error"');
+
+    const okFormField = findTreeNode(
+      EditableImageControls({
+        inputId: 'e1-url',
+        errorId: 'e1-error',
+        testId: 'e1',
+        urlValue: 'https://cdn.test/pic.png',
+        canReset: true,
+        errorKey: null,
+        onUrlInput: noop,
+        onPaste: noop,
+        onReset: noop,
+      }),
+      (p) => p.className === 'etf_form_field'
+    );
+    expect(okFormField?.variant).toBe('outlined');
+    expect(okFormField?.hideSubscript).toBe('auto');
+    expect(okFormField?.error).toBe(false);
   });
 
   it('supports custom placeholder, French i18n, hidden file input, collapsed mode, disabled reset, and error alert', () => {
@@ -68,9 +90,26 @@ describe('EditableImageControls Atom', () => {
     expect(html).toContain('m3e-icon-button');
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('aria-describedby="e2-error"');
+    expect(html).toContain('slot="error"');
     expect(html).toContain('data-testid="e2-error"');
     expect(html).toContain('role="alert"');
     expect(html).toContain('Protocole de lien non autorisé');
+
+    const errFormField = findTreeNode(
+      EditableImageControls({
+        inputId: 'e2-url',
+        errorId: 'e2-error',
+        testId: 'e2',
+        urlValue: 'javascript:alert(1)',
+        canReset: false,
+        errorKey: 'editableImageErrUnsafeUrl',
+        onUrlInput: noop,
+        onPaste: noop,
+        onReset: noop,
+      }),
+      (p) => p.className === 'etf_form_field'
+    );
+    expect(errFormField?.error).toBe(true);
 
     const getResetDisabled = (t: ReturnType<typeof EditableImageControls>) =>
       (

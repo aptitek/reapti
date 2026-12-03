@@ -12,11 +12,6 @@
     "tests/**/*.{ts,tsx}",
     "scripts/**/*.ts"
   ],
-  "ignoreDependencies": [
-    "@secretlint/secretlint-rule-preset-recommend",
-    "@sonar/scan",
-    "eslint-import-resolver-node",
-    "secretlint"
-  ],
-  "ignoreBinaries": ["snyk"]
+  "ignoreDependencies": ["eslint-import-resolver-node"],
+  "ignoreBinaries": ["garde"]
 }

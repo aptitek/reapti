@@ -19,6 +19,10 @@ describe('Calendar Atom', () => {
     expect(simpleHtml).toContain('>1<');
     expect(simpleHtml).toContain('Tuesday');
     expect(simpleHtml).toContain('data-testid="calendar-tear-btn"');
+    expect(simpleHtml).toContain('data-testid="calendar-prev"');
+    expect(simpleHtml).toContain('data-testid="calendar-next"');
+    expect(simpleHtml).toContain('data-testid="calendar-month"');
+    expect(simpleHtml).toContain('data-testid="calendar-year"');
     expect(simpleHtml).toContain('title="Tear off sheet');
     expect(simpleHtml).toContain('calendar_tear_ghost');
     expect(typeof CalendarSheet).toBe('function');
@@ -92,11 +96,21 @@ describe('Calendar Atom', () => {
     expect(roHtml).not.toContain('calendar_cell_btn');
     expect(roHtml).not.toContain('data-testid="calendar-prev"');
     expect(roHtml).not.toContain('data-testid="calendar-next"');
+    expect(roHtml).toContain(
+      'data-testid="calendar-month" class="calendar_month">December<'
+    );
+    expect(roHtml).toContain(
+      'data-testid="calendar-year" class="calendar_year">2026<'
+    );
 
     const roSimple = renderToStaticMarkup(
       <Calendar view="simple" mode="readonly" />
     );
     expect(roSimple).not.toContain('data-testid="calendar-tear-btn"');
+    expect(roSimple).not.toContain('data-testid="calendar-prev"');
+    expect(roSimple).not.toContain('data-testid="calendar-next"');
+    expect(roSimple).toContain('data-testid="calendar-month"');
+    expect(roSimple).toContain('data-testid="calendar-year"');
   });
 
   it('wires keyboard handler on the calendar pad', () => {

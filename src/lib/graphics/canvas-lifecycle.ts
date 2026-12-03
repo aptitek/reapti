@@ -104,6 +104,11 @@ function loseWebGlContext(gl: WebGLRenderingContext | null): void {
   ext?.loseContext();
 }
 
+function fillPath(ctx: CanvasRenderingContext2D): void {
+  const fn: unknown = Reflect.get(ctx, 'fill');
+  if (typeof fn === 'function') Reflect.apply(fn, ctx, []);
+}
+
 export const canvasGraphics = {
   readDpr,
   measureCanvas,
@@ -112,4 +117,5 @@ export const canvasGraphics = {
   uploadStaticFloatBuffer,
   bindFloatAttrib,
   loseWebGlContext,
+  fillPath,
 } as const;

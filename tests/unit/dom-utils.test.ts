@@ -97,7 +97,17 @@ describe('dom-utils shared helpers', () => {
       height: 50,
     });
     expect(reads).toBe(1);
+    expect(domUtils.readCachedRect(undefined)).toBeUndefined();
     domUtils.clearCachedRect(null);
+    domUtils.clearCachedRect(undefined);
+    domUtils.clearCachedRect({});
+    expect(domUtils.readCachedRect(rectHost)).toEqual({
+      left: 1,
+      top: 2,
+      width: 100,
+      height: 50,
+    });
+    expect(reads).toBe(1);
     domUtils.clearCachedRect(rectHost);
     expect(domUtils.readCachedRect(rectHost)).toEqual({
       left: 2,

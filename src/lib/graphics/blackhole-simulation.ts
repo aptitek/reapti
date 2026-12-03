@@ -6,8 +6,6 @@ import {
 } from './blackhole-palette.ts';
 
 export { DEFAULT_BLACKHOLE_PALETTE, type BlackholePalette };
-export type BlackholeSize = 'nano' | 'medium' | 'full';
-export type BlackholeFinish = 'cosmic' | 'filigree' | 'holo' | 'clean';
 
 export interface BlackholeStar {
   readonly baseAngle: number;
@@ -34,7 +32,6 @@ export interface BlackholeField {
 }
 
 export interface BlackholeConfig {
-  readonly size: BlackholeSize;
   readonly disableAnimation: boolean;
   readonly seed: number;
 }
@@ -44,18 +41,15 @@ export const BLACKHOLE_TILT_RAD = -0.38;
 export const BLACKHOLE_DISK_ASPECT = 0.35;
 export const BLACKHOLE_HORIZON_RADIUS = 32;
 
-const SIZE_SPECS = {
-  nano: { stars: 6, dust: 100, starSize: 2, scaleDivisor: 150 },
-  medium: { stars: 14, dust: 280, starSize: 3.5, scaleDivisor: 270 },
-  full: { stars: 22, dust: 420, starSize: 4.5, scaleDivisor: 340 },
+const FIELD_SPEC = {
+  stars: 18,
+  dust: 320,
+  starSize: 3.8,
+  scaleDivisor: 220,
 } as const;
 
-const FINISH_FLAGS = {
-  cosmic: { filigree: true, holo: true },
-  filigree: { filigree: true, holo: false },
-  holo: { filigree: false, holo: true },
-  clean: { filigree: false, holo: false },
-} as const;
+const orbitalSpeed = (radius: number): number =>
+  (1.3 / Math.pow(radius, 0.75)) * 0.038;
 
 function hashUnit(seed: number, index: number): number {
   const mixed = Math.imul(
@@ -67,25 +61,23 @@ function hashUnit(seed: number, index: number): number {
 }
 
 interface FieldCtx {
-  readonly size: BlackholeSize;
   readonly palette: BlackholePalette;
   readonly seed: number;
 }
 
 function buildStar(index: number, ctx: FieldCtx): BlackholeStar {
-  const spec = SIZE_SPECS[ctx.size];
   const b = index * 7;
-  const rawSpeed = 0.008 + hashUnit(ctx.seed, b + 3) * 0.012;
-  const speed = hashUnit(ctx.seed, b + 4) > 0.5 ? rawSpeed : -rawSpeed;
+  const radiusX = 62 + hashUnit(ctx.seed, b + 1) * 52;
   return {
-    baseAngle: (index / spec.stars) * Math.PI * 2 + hashUnit(ctx.seed, b) * 0.5,
-    radiusX: 62 + hashUnit(ctx.seed, b + 1) * 52,
+    baseAngle:
+      (index / FIELD_SPEC.stars) * Math.PI * 2 + hashUnit(ctx.seed, b) * 0.5,
+    radiusX,
     radiusY: 22 + hashUnit(ctx.seed, b + 2) * 18,
-    speed,
+    speed: orbitalSpeed(radiusX),
     color:
       ctx.palette.accents[index % ctx.palette.accents.length] ??
       solarizedPalette.cyan,
-    size: spec.starSize,
+    size: FIELD_SPEC.starSize,
     sparklePhase: hashUnit(ctx.seed, b + 5) * Math.PI * 2,
   };
 }
@@ -99,7 +91,7 @@ function buildDust(index: number, ctx: FieldCtx): BlackholeDust {
   return {
     baseAngle: hashUnit(ctx.seed, b + 1) * Math.PI * 2,
     distance,
-    speed: (1.3 / Math.pow(distance, 0.75)) * 0.038,
+    speed: orbitalSpeed(distance),
     baseAlpha: 0.2 + hashUnit(ctx.seed, b + 2) * 0.55,
     color: ctx.palette.accents[idx] ?? solarizedPalette.magenta,
     size: 0.7 + hashUnit(ctx.seed, b + 4) * 1.8,
@@ -107,32 +99,27 @@ function buildDust(index: number, ctx: FieldCtx): BlackholeDust {
 }
 
 function createBlackholeField(
-  size: BlackholeSize,
   palette: BlackholePalette,
   seed = DEFAULT_BLACKHOLE_SEED
 ): BlackholeField {
-  const spec = SIZE_SPECS[size];
-  const ctx: FieldCtx = { size, palette, seed };
+  const ctx: FieldCtx = { palette, seed };
   return {
-    stars: Array.from({ length: spec.stars }, (_, i) => buildStar(i, ctx)),
-    dust: Array.from({ length: spec.dust }, (_, i) => buildDust(i, ctx)),
+    stars: Array.from({ length: FIELD_SPEC.stars }, (_, i) =>
+      buildStar(i, ctx)
+    ),
+    dust: Array.from({ length: FIELD_SPEC.dust }, (_, i) => buildDust(i, ctx)),
   };
 }
 
-const computeBlackholeScale = (
-  w: number,
-  h: number,
-  size: BlackholeSize
-): number => Math.min(w, h) / SIZE_SPECS[size].scaleDivisor;
+const computeBlackholeScale = (w: number, h: number): number =>
+  Math.min(w, h) / FIELD_SPEC.scaleDivisor;
+
 const resolveBlackholeConfig = (
   input: Partial<BlackholeConfig>
 ): BlackholeConfig => ({
-  size: input.size ?? 'full',
   disableAnimation: Boolean(input.disableAnimation),
   seed: input.seed ?? DEFAULT_BLACKHOLE_SEED,
 });
-const resolveFinishFlags = (finish: BlackholeFinish = 'cosmic') =>
-  FINISH_FLAGS[finish];
 
 export const blackholeSimulation = {
   DEFAULT_BLACKHOLE_SEED,
@@ -146,5 +133,4 @@ export const blackholeSimulation = {
   createBlackholeField,
   computeBlackholeScale,
   resolveBlackholeConfig,
-  resolveFinishFlags,
 } as const;

@@ -42,7 +42,6 @@ function drawToCanvas(driver: DriverContext, timeSec: number): void {
     width: m.cssWidth,
     height: m.cssHeight,
     timeSec,
-    size: cur.cfg.size,
     field: cur.field,
     palette: cur.palette,
   });
@@ -72,14 +71,9 @@ function updateDriverConfig(
   nextCfg: BlackholeConfig
 ): void {
   const cur = driver.state.get();
-  const rebuild =
-    cur.cfg.size !== nextCfg.size || cur.cfg.seed !== nextCfg.seed;
+  const rebuild = cur.cfg.seed !== nextCfg.seed;
   const field = rebuild
-    ? blackholeSimulation.createBlackholeField(
-        nextCfg.size,
-        cur.palette,
-        nextCfg.seed
-      )
+    ? blackholeSimulation.createBlackholeField(cur.palette, nextCfg.seed)
     : cur.field;
   driver.state.set({ ...cur, cfg: nextCfg, field });
   drawToCanvas(driver, cur.lastSec);

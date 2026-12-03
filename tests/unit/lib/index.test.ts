@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canvasGraphics,
   dateTimeFormat,
+  drawAccretionRibbons,
   geometryMath,
   runtimeDom,
   scalarMath,
@@ -20,5 +21,6 @@ describe('src/lib barrel', () => {
     expect(typeof shadowDom.upgradeShadowOnce).toBe('function');
     expect(typeof canvasGraphics.measureCanvas).toBe('function');
     expect(typeof selectionState.resolveActiveIndex).toBe('function');
+    expect(typeof drawAccretionRibbons).toBe('function');
   });
 });

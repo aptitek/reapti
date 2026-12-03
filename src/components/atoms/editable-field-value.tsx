@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import { M3eFormField } from '@m3e/react/form-field';
+import { createElement, type ReactElement } from 'react';
 import { Box } from 'styled-system/jsx';
 import type { EditableAffixConfig } from '../../theme/editable-text-field-security';
 import type {
@@ -15,25 +16,73 @@ export type EditableFieldValueProps = {
   readonly placeholderText: string;
   readonly ariaName: string;
   readonly errorId: string;
+  readonly errorText?: string | null;
   readonly testId: string;
   readonly hasError: boolean;
   readonly onEnterEdit: (e?: EditableTextFieldEvent) => void;
   readonly onInput: (e: EditableTextFieldEvent) => void;
   readonly onReadKeyDown: (e: EditableTextFieldKeyEvent) => void;
   readonly onEditKeyDown: (e: EditableTextFieldKeyEvent) => void;
-  readonly onBlur: (e: EditableTextFieldEvent) => void;
+  readonly onBlur?: (e: EditableTextFieldEvent) => void;
 };
 
-const renderAffix = (text: string, cls: string, tid: string) =>
+const renderPart = (text: string, cls: string, tid: string) =>
+  text ? (
+    <Box className={cls} data-testid={tid}>
+      {text}
+    </Box>
+  ) : null;
+
+const renderPrefix = (text: string, tid: string) =>
   text ? (
     <Box
-      className={`etf_affix ${cls}`}
+      slot="prefix-text"
+      className="etf_affix etf_prefix"
       contentEditable={false}
-      data-testid={tid}
+      data-testid={`${tid}-prefix`}
     >
       {text}
     </Box>
   ) : null;
+
+const renderSuffix = (affix: EditableAffixConfig, tid: string) => {
+  if (!affix.separator && !affix.suffix) return null;
+  return (
+    <Box
+      slot="suffix-text"
+      className="etf_affix etf_suffix_group"
+      contentEditable={false}
+    >
+      {renderPart(affix.separator, 'etf_separator', `${tid}-separator`)}
+      {renderPart(affix.suffix, 'etf_suffix', `${tid}-suffix`)}
+    </Box>
+  );
+};
+
+const renderError = (
+  text: string | null | undefined,
+  errorId: string,
+  tid: string
+) =>
+  text ? (
+    <Box
+      slot="error"
+      id={errorId}
+      role="alert"
+      aria-live="polite"
+      data-testid={`${tid}-error`}
+    >
+      {text}
+    </Box>
+  ) : null;
+
+const renderValidityProxy = () =>
+  createElement('input', {
+    type: 'text',
+    tabIndex: -1,
+    'aria-hidden': 'true',
+    className: 'etf_validity_proxy',
+  });
 
 const renderEditBox = (p: EditableFieldValueProps): ReactElement => (
   <Box
@@ -87,15 +136,18 @@ export function EditableFieldValue(
   props: EditableFieldValueProps
 ): ReactElement {
   return (
-    <Box className="etf_row">
-      {renderAffix(props.affix.prefix, 'etf_prefix', `${props.testId}-prefix`)}
+    <M3eFormField
+      variant="outlined"
+      floatLabel="always"
+      error={props.hasError}
+      hideSubscript="auto"
+      className="etf_row etf_form_field"
+    >
+      {renderValidityProxy()}
+      {renderPrefix(props.affix.prefix, props.testId)}
       {props.editing ? renderEditBox(props) : renderReadBox(props)}
-      {renderAffix(
-        props.affix.separator,
-        'etf_separator',
-        `${props.testId}-separator`
-      )}
-      {renderAffix(props.affix.suffix, 'etf_suffix', `${props.testId}-suffix`)}
-    </Box>
+      {renderSuffix(props.affix, props.testId)}
+      {renderError(props.errorText, props.errorId, props.testId)}
+    </M3eFormField>
   );
 }

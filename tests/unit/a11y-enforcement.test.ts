@@ -168,6 +168,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'animationDecoratorLabel',
       'flipCardLabel',
       'galaxyLabel',
+      'blackholeLabel',
       'holdButtonLabel',
       'mapPinLabel',
       'verticalAppBarLabel',
@@ -199,6 +200,8 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'galaxyLabel')).toBe(
       'Arrière-plan céleste étoilé'
     );
+    expect(resolveA11yString('en', 'blackholeLabel')).toBe('Black hole');
+    expect(resolveA11yString('fr', 'blackholeLabel')).toBe('Trou noir');
     expect(resolveA11yString('en', 'flipCardLabel')).toBe(
       'Interactive flippable card'
     );

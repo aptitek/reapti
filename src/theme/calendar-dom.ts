@@ -1,11 +1,8 @@
 import { calendarMath, type CalendarProps } from './calendar-math';
 import { domUtils } from './dom-utils';
-
 export type { CalendarProps };
-
 type CalendarDate = NonNullable<CalendarProps['value']>;
 type CalendarResolved = ReturnType<typeof calendarMath.resolveState>;
-
 type CalNode = {
   readonly getAttribute?: (name: string) => string | null;
   readonly setAttribute: (name: string, value: string) => void;
@@ -13,19 +10,16 @@ type CalNode = {
   readonly querySelector?: (sel: string) => CalNode | null;
   readonly style?: { readonly setProperty: (k: string, v: string) => void };
 };
-
 type CalHost = {
   readonly setAttribute: (name: string, value: string) => void;
   readonly querySelector?: (sel: string) => CalNode | null;
   readonly querySelectorAll?: (sel: string) => Iterable<CalNode>;
 };
-
 type CalKeyEvent = {
   readonly key: string;
   readonly currentTarget?: EventTarget | null;
   readonly preventDefault: () => void;
 };
-
 const HOST_STATE = new WeakMap<CalHost, CalendarResolved>();
 const PROP_KEY = new WeakMap<CalHost, string>();
 const DAY_KEYS: Readonly<Record<string, number>> = {
@@ -38,26 +32,20 @@ const MONTH_KEYS: Readonly<Record<string, number>> = {
   PageDown: 1,
   PageUp: -1,
 };
-
 const q = (root: CalHost, sel: string): CalNode | null =>
   root.querySelector ? root.querySelector(sel) : null;
-
 const setText = (root: CalHost, sel: string, text: string): void => {
   q(root, sel)?.replaceChildren(text);
 };
-
 const findHost = (target: EventTarget | null | undefined): CalHost | null => {
   const hit = domUtils.closest(target, '.calendar');
   return hit && typeof hit === 'object' ? Object(hit) : null;
 };
-
 const tearPrefix = (dir: 1 | -1): string => (dir === 1 ? 'next' : 'prev');
-
 function nextTearToken(ghost: CalNode, dir: 1 | -1): string {
   const p = tearPrefix(dir);
   return ghost.getAttribute?.('data-tear') === `${p}-a` ? `${p}-b` : `${p}-a`;
 }
-
 function triggerTearGhost(
   host: CalHost,
   prev: CalendarResolved,
@@ -68,7 +56,6 @@ function triggerTearGhost(
   ghost.replaceChildren(String(prev.date.day));
   ghost.setAttribute('data-tear', nextTearToken(ghost, dir));
 }
-
 function syncSelectorPill(
   host: CalHost,
   pos: { readonly col: number; readonly row: number }
@@ -78,7 +65,6 @@ function syncSelectorPill(
   style.setProperty('--cal-sel-col', String(pos.col));
   style.setProperty('--cal-sel-row', String(pos.row));
 }
-
 function patchGridCells(host: CalHost, next: CalendarResolved): void {
   const cells = calendarMath.buildGridCells(next);
   syncSelectorPill(host, calendarMath.getSelectedGridPos(cells));
@@ -95,7 +81,6 @@ function patchGridCells(host: CalHost, next: CalendarResolved): void {
     node.replaceChildren(String(cell.day));
   });
 }
-
 function patchHeaderAndSheet(host: CalHost, next: CalendarResolved): void {
   setText(
     host,
@@ -115,13 +100,10 @@ function patchHeaderAndSheet(host: CalHost, next: CalendarResolved): void {
     calendarMath.formatWeekBadge(next.date, next.locale)
   );
 }
-
 const isGridView = (view: CalendarResolved['view']): boolean =>
   view === 'week' || view === 'month';
-
 const resolveDir = (prev: CalendarDate, next: CalendarDate): 1 | -1 =>
   calendarMath.formatDateKey(next) > calendarMath.formatDateKey(prev) ? 1 : -1;
-
 function maybeTear(
   host: CalHost,
   prev: CalendarResolved,
@@ -130,7 +112,6 @@ function maybeTear(
   if (!calendarMath.shouldTearSheet(next.view, prev.date, next.date)) return;
   triggerTearGhost(host, prev, resolveDir(prev.date, next.date));
 }
-
 function syncDom(
   host: CalHost | null,
   prev: CalendarResolved,
@@ -143,12 +124,9 @@ function syncDom(
   patchHeaderAndSheet(host, next);
   if (isGridView(next.view)) patchGridCells(host, next);
 }
-
 const buildPropKey = (s: CalendarResolved): string => JSON.stringify(s);
-
 const isUnchangedHost = (host: CalHost, key: string): boolean =>
   PROP_KEY.get(host) === key && HOST_STATE.has(host);
-
 const syncGridOnBind = (host: CalHost, state: CalendarResolved): void => {
   if (!isGridView(state.view)) return;
   syncSelectorPill(
@@ -156,14 +134,12 @@ const syncGridOnBind = (host: CalHost, state: CalendarResolved): void => {
     calendarMath.getSelectedGridPos(calendarMath.buildGridCells(state))
   );
 };
-
 function bindHost(host: CalHost | null, state: CalendarResolved): void {
   if (!host || isUnchangedHost(host, buildPropKey(state))) return;
   PROP_KEY.set(host, buildPropKey(state));
   HOST_STATE.set(host, state);
   syncGridOnBind(host, state);
 }
-
 function resolveLive(
   target: EventTarget | null | undefined,
   fallback: CalendarResolved
@@ -172,7 +148,6 @@ function resolveLive(
   const live = host ? HOST_STATE.get(host) : undefined;
   return { host, state: live ?? fallback };
 }
-
 function applyDate(
   live: { readonly host: CalHost | null; readonly state: CalendarResolved },
   nextDate: CalendarDate,
@@ -181,7 +156,6 @@ function applyDate(
   syncDom(live.host, live.state, { ...live.state, date: nextDate });
   onChange?.(nextDate);
 }
-
 function stepFromTarget(
   target: EventTarget | null | undefined,
   ctx: {
@@ -199,7 +173,6 @@ function stepFromTarget(
   );
   applyDate(live, nextDate, ctx.onChange);
 }
-
 function readLiveCellKey(
   target: EventTarget | null | undefined,
   fallback: string
@@ -211,7 +184,6 @@ function readLiveCellKey(
   );
   return typeof date === 'string' ? date : fallback;
 }
-
 function selectDateKey(
   target: EventTarget | null | undefined,
   ctx: {
@@ -225,7 +197,6 @@ function selectDateKey(
   if (live.state.isReadonly || !parsed) return;
   applyDate(live, parsed, ctx.onChange);
 }
-
 function resolveKeyNext(key: string, date: CalendarDate): CalendarDate | null {
   const dayDelta = DAY_KEYS[key];
   if (dayDelta) return calendarMath.addDays(date, dayDelta);
@@ -233,7 +204,6 @@ function resolveKeyNext(key: string, date: CalendarDate): CalendarDate | null {
   if (monthDelta) return calendarMath.addMonths(date, monthDelta);
   return null;
 }
-
 function handleKeyDown(
   event: CalKeyEvent,
   fallback: CalendarResolved,
@@ -246,7 +216,6 @@ function handleKeyDown(
   event.preventDefault();
   applyDate(live, nextDate, onChange);
 }
-
 function makeStep(
   state: CalendarResolved,
   dir: 1 | -1,
@@ -255,7 +224,6 @@ function makeStep(
   return (e?: { readonly currentTarget?: EventTarget | null }) =>
     stepFromTarget(e?.currentTarget, { state, dir, onChange });
 }
-
 function makeSelectCell(
   state: CalendarResolved,
   key: string,
@@ -264,7 +232,6 @@ function makeSelectCell(
   return (e?: { readonly currentTarget?: EventTarget | null }) =>
     selectDateKey(e?.currentTarget, { state, key, onChange });
 }
-
 export { calendarMath };
 export const calendarDom = {
   bindHost,

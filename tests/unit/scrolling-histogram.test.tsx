@@ -64,6 +64,7 @@ describe('ScrollingHistogram', () => {
     expect(emptyHtml).toContain('data-testid="hist-empty-empty"');
     expect(emptyHtml).toContain('data-testid="hist-empty-skeleton"');
     expect(emptyHtml).toContain('m3e-skeleton');
+    expect(emptyHtml).toContain('class="scrolling_histogram_empty_label"');
     expect(emptyHtml).toContain('aria-label="Histogramme défilant réseau"');
     expect(emptyHtml).toContain('>Collecte en cours...<');
     expect(emptyHtml).not.toContain('scrolling_histogram_legend');
@@ -77,6 +78,9 @@ describe('ScrollingHistogram', () => {
       staticTree,
       (p) => p['data-testid'] === 'hist-static-skeleton'
     );
+    expect(skel?.shape).toBe('rounded');
+    expect(skel?.className).toBe('scrolling_histogram_skeleton');
+    expect(skel?.['aria-hidden']).toBe('true');
     expect(skel?.animation).toBe('none');
 
     const waveTree = ScrollingHistogram({

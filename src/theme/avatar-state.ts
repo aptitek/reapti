@@ -1,6 +1,5 @@
 import type { ShapeName } from '@m3e/react/shape';
 import type { KeyboardEvent } from 'react';
-
 export type AvatarShape = ShapeName;
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type AvatarTone =
@@ -15,7 +14,6 @@ export type AvatarDisplayMode = 'image' | 'initials' | 'icon';
 export type AvatarOverlap = 'tight' | 'normal' | 'loose';
 export type AvatarCardAlign = 'start' | 'center' | 'end';
 export type AvatarCardLayout = 'list' | 'grid';
-
 export const AVATAR_SHAPES: readonly AvatarShape[] = [
   'circle',
   'square',
@@ -53,7 +51,6 @@ export const AVATAR_SHAPES: readonly AvatarShape[] = [
   'pixel-circle',
   'pixel-triangle',
 ] as const;
-
 export interface AvatarItem {
   readonly id: string;
   readonly name: string;
@@ -69,7 +66,6 @@ export interface AvatarItem {
   readonly rel?: string;
   readonly onSelect?: () => void;
 }
-
 export interface AvatarProps {
   readonly src?: string;
   readonly alt?: string;
@@ -89,7 +85,6 @@ export interface AvatarProps {
   readonly testId?: string;
   readonly onSelect?: () => void;
 }
-
 export interface AvatarStackProps {
   readonly items: readonly AvatarItem[];
   readonly maxVisible?: number;
@@ -109,7 +104,6 @@ export interface AvatarStackProps {
   readonly onOverflowToggle?: (open: boolean) => void;
   readonly onItemSelect?: (item: AvatarItem) => void;
 }
-
 export interface AvatarOverflowCardProps {
   readonly items: readonly AvatarItem[];
   readonly open: boolean;
@@ -126,31 +120,25 @@ export interface AvatarOverflowCardProps {
   readonly onItemSelect?: (item: AvatarItem) => void;
   readonly onKeyDown?: (event: KeyboardEvent) => void;
 }
-
 export interface AvatarStackPartition {
   readonly visible: readonly AvatarItem[];
   readonly hidden: readonly AvatarItem[];
   readonly overflowCount: number;
   readonly extraCount: number;
 }
-
 function extractNameInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '';
+  const parts = name.split(/\s/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   const first = parts[0].charAt(0);
   const last = parts[parts.length - 1].charAt(0);
   return `${first}${last}`.toUpperCase();
 }
-
 const trimStr = (value?: string): string => (value ?? '').trim();
-
 function resolveInitials(name?: string, initials?: string): string {
   const custom = trimStr(initials);
   if (custom.length > 0) return custom.slice(0, 2).toUpperCase();
   return extractNameInitials(trimStr(name));
 }
-
 function resolveDisplayMode(
   src?: string,
   initials?: string
@@ -158,24 +146,19 @@ function resolveDisplayMode(
   if (trimStr(src).length > 0) return 'image';
   return initials ? 'initials' : 'icon';
 }
-
 function resolveBlankTargetRel(target?: string): string | undefined {
   return target === '_blank' ? 'noopener noreferrer' : undefined;
 }
-
 function resolveLinkRel(target?: string, rel?: string): string | undefined {
   const clean = (rel ?? '').trim();
   return clean ? clean : resolveBlankTargetRel(target);
 }
-
 function formatOverflowCount(count: number): string {
-  return count > 99 ? '+99' : `+${String(count)}`;
+  return `+${String(Math.min(count, 99))}`;
 }
-
 function formatExtraLabel(count: number, suffix: string): string {
   return `+${String(count)} ${suffix}`;
 }
-
 function partitionStack(
   items: readonly AvatarItem[],
   maxVisible: number,
@@ -189,17 +172,14 @@ function partitionStack(
   const extraCount = Math.max(0, expectedTotal - items.length);
   return { visible, hidden, overflowCount, extraCount };
 }
-
 function resolveOverflowCardItems(
   partition: AvatarStackPartition
 ): readonly AvatarItem[] {
   return partition.hidden.length > 0 ? partition.hidden : partition.visible;
 }
-
 function isEscapeKey(key: string): boolean {
   return key === 'Escape';
 }
-
 export const AVATAR_CARD_DEFAULTS: {
   readonly shape: AvatarShape;
   readonly tone: AvatarTone;
@@ -215,7 +195,6 @@ export const AVATAR_CARD_DEFAULTS: {
   extraCount: 0,
   testId: 'avatar-overflow-card',
 };
-
 export const AVATAR_STACK_DEFAULTS: {
   readonly maxVisible: number;
   readonly shape: AvatarShape;
@@ -235,7 +214,6 @@ export const AVATAR_STACK_DEFAULTS: {
   cardLayout: 'list',
   testId: 'avatar-stack',
 };
-
 function formatAvatarLabel(
   base: string,
   initials: string,
@@ -243,7 +221,6 @@ function formatAvatarLabel(
 ): string {
   return useInitialsPrefix ? `${initials} - ${base}` : base;
 }
-
 function resolveAccessibleLabel(opts: {
   readonly base: string;
   readonly initials: string;
@@ -256,7 +233,6 @@ function resolveAccessibleLabel(opts: {
     opts.isInteractive && opts.mode === 'initials'
   );
 }
-
 export const avatarState = {
   resolveInitials,
   resolveDisplayMode,

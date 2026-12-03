@@ -1,58 +1,31 @@
-import type { ReactNode } from 'react';
 import { domUtils } from './dom-utils';
-export type FlipCardElevation = 0 | 1 | 2 | 3 | 4 | 5;
-export type FlipCardRect = Readonly<
-  Record<'left' | 'top' | 'width' | 'height', number>
->;
-export type FlipCardHost = Readonly<{
-  getBoundingClientRect?: () => FlipCardRect;
-  getAttribute?: (name: string) => string | null;
-  setAttribute?: (name: string, value: string) => void;
-  querySelector?: (sel: string) => Readonly<{
-    classList?: Readonly<{ toggle: (t: string, f?: boolean) => boolean }>;
-  }> | null;
-  style?: Readonly<{
-    setProperty: (name: string, value: string) => void;
-    removeProperty?: (name: string) => string;
-  }>;
-}>;
-type HostEvt = Readonly<{ currentTarget?: FlipCardHost | null }>;
-export type FlipCardPointerEvent = HostEvt &
-  Readonly<{ clientX: number; clientY: number }>;
-export type FlipCardClickEvent = HostEvt & Readonly<{ target?: unknown }>;
-export type FlipCardKeyEvent = HostEvt &
-  Readonly<{ key: string; preventDefault?: () => void }>;
-type FlipCardBoolKey =
-  | 'isFlipped'
-  | 'defaultFlipped'
-  | 'interactive'
-  | 'flipOnClick'
-  | 'showHolo'
-  | 'showHoloBack'
-  | 'showSheen'
-  | 'shineBorder'
-  | 'isTransparent';
-type FlipCardStrKey =
-  | 'holoMaskImage'
-  | 'holoMaskImageBack'
-  | 'ariaLabel'
-  | 'locale'
-  | 'id'
-  | 'className'
-  | 'dataTestId';
-export type FlipCardProps = Readonly<
-  Partial<Record<FlipCardBoolKey, boolean>>
-> &
-  Readonly<Partial<Record<FlipCardStrKey, string>>> & {
-    readonly frontContent: ReactNode;
-    readonly backContent?: ReactNode;
-    readonly onFlip?: (isFlipped: boolean) => void;
-    readonly ratio?: string | number;
-    readonly tiltStrength?: number;
-    readonly shineBorderWidth?: number;
-    readonly shineDuration?: number;
-    readonly elevation?: FlipCardElevation;
-  };
+import {
+  resolveFlipCardFinish,
+  type FlipCardClickEvent,
+  type FlipCardElevation,
+  type FlipCardFinish,
+  type FlipCardHost,
+  type FlipCardKeyEvent,
+  type FlipCardPointerEvent,
+  type FlipCardProps,
+  type FlipCardRect,
+  type FlipCardSize,
+} from './flip-card-finish';
+
+export type {
+  FlipCardClickEvent,
+  FlipCardElevation,
+  FlipCardFinish,
+  FlipCardHost,
+  FlipCardKeyEvent,
+  FlipCardPointerEvent,
+  FlipCardProps,
+  FlipCardRect,
+  FlipCardSize,
+};
+
+type MaybeHost = FlipCardHost | null | undefined;
+const resolveFinishFlags = resolveFlipCardFinish;
 
 const INTERACTIVE_SEL =
   "input, textarea, select, button, a, [role='button'], [data-no-flip]";
@@ -164,6 +137,7 @@ const syncPositive = (
 const syncRatio = (st: CardStyle, r?: string | number) => {
   if (r !== undefined) st.setProperty('--flip-card-ratio', String(r));
 };
+const resolveRatio = (p: FlipCardProps) => p.aspectRatio ?? p.ratio;
 function syncCardHost(
   host: FlipCardHost | null,
   p: FlipCardProps,
@@ -171,16 +145,13 @@ function syncCardHost(
 ) {
   if (!host?.style) return;
   applyFlipDom(host, { flipped, canFlip: resolveCardFlags(p).canFlip });
-  syncRatio(host.style, p.ratio);
+  syncRatio(host.style, resolveRatio(p));
   syncMaskVar(host.style, '--holo-mask-image', p.holoMaskImage);
   syncMaskVar(host.style, '--holo-mask-image-back', p.holoMaskImageBack);
   syncPositive(host.style, '--flip-shine-width', [p.shineBorderWidth, 'px']);
   syncPositive(host.style, '--flip-shine-duration', [p.shineDuration, 's']);
 }
-function isInteractiveTarget(
-  target: unknown,
-  host: FlipCardHost | null | undefined
-): boolean {
+function isInteractiveTarget(target: unknown, host: MaybeHost): boolean {
   const el = toDomEl(target);
   if (!el) return false;
   const matched = el.closest(INTERACTIVE_SEL);
@@ -188,23 +159,16 @@ function isInteractiveTarget(
 }
 const readFlippedAttr = (h?: FlipCardHost | null): string | null =>
   h?.getAttribute ? h.getAttribute('data-flipped') : null;
-const readCurrentFlipped = (
-  p: FlipCardProps,
-  h: FlipCardHost | null | undefined
-): boolean => {
+const readCurrentFlipped = (p: FlipCardProps, h: MaybeHost): boolean => {
   if (p.isFlipped !== undefined) return p.isFlipped;
   const attr = readFlippedAttr(h);
   return attr === null ? Boolean(p.defaultFlipped) : attr === 'true';
 };
-const syncUncontrolled = (
-  p: FlipCardProps,
-  h: FlipCardHost | null | undefined,
-  next: boolean
-) => {
+const syncUncontrolled = (p: FlipCardProps, h: MaybeHost, next: boolean) => {
   if (p.isFlipped === undefined && h)
     applyFlipDom(h, { flipped: next, canFlip: true });
 };
-function toggleFlip(p: FlipCardProps, host: FlipCardHost | null | undefined) {
+function toggleFlip(p: FlipCardProps, host: MaybeHost) {
   if (!resolveCardFlags(p).canFlip) return;
   const next = !readCurrentFlipped(p, host);
   syncUncontrolled(p, host, next);
@@ -229,15 +193,13 @@ function handlePointerMove(p: FlipCardProps, ev: FlipCardPointerEvent) {
     true
   );
 }
-const handlePointerLeave = (
-  p: FlipCardProps,
-  host: FlipCardHost | null | undefined
-): void => {
+const handlePointerLeave = (p: FlipCardProps, host: MaybeHost): void => {
   domUtils.clearCachedRect(host);
   if (resolveCardFlags(p).canTilt) applyOpticalVars(host, REST_OPTICAL, false);
 };
 export const flipCardMotion = {
   resolveCardFlags,
+  resolveFinishFlags,
   formatMaskValue,
   calculateOpticalState,
   isInteractiveTarget,

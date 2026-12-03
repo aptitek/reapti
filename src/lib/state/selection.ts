@@ -40,8 +40,53 @@ function pickActiveOption<T>(
   return defaultValue;
 }
 
+function partitionBySection<T extends { readonly section?: string }>(
+  items: readonly T[]
+) {
+  const indexed = items.map((item, idx) => ({ item, idx }));
+  return {
+    top: indexed.filter((e) => e.item.section !== 'bottom'),
+    bottom: indexed.filter((e) => e.item.section === 'bottom'),
+  };
+}
+
+const resolveRailSide = (side?: string): 'left' | 'right' =>
+  side === 'right' ? 'right' : 'left';
+
+const resolveRailMode = (mode?: string): 'compact' | 'expanded' =>
+  mode === 'compact' ? 'compact' : 'expanded';
+
+const resolveItemAria = (
+  ariaLabel: string | undefined,
+  label: unknown
+): string | undefined =>
+  ariaLabel ?? (typeof label === 'string' ? label : undefined);
+
+interface RailConfigInput extends ActiveIndexOptions {
+  readonly items: readonly IdentifiableItem[];
+  readonly side?: string;
+  readonly mode?: string;
+  readonly dataTestId?: string;
+}
+
+const resolveRailConfig = (input: RailConfigInput) => {
+  const mode = resolveRailMode(input.mode);
+  return {
+    side: resolveRailSide(input.side),
+    mode,
+    testId: input.dataTestId ?? 'pill-nav-rail',
+    active: resolveActiveIndex(input.items, input),
+    isCompact: mode === 'compact',
+  };
+};
+
 export const selectionState = {
   findIndexById,
   resolveActiveIndex,
   pickActiveOption,
+  partitionBySection,
+  resolveRailSide,
+  resolveRailMode,
+  resolveRailConfig,
+  resolveItemAria,
 } as const;

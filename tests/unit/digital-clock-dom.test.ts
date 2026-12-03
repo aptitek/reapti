@@ -301,5 +301,20 @@ describe('digital-clock-dom live controller', () => {
     });
     expect(toggled).toHaveLength(1);
     expect(typeof digitalClockDom.makeMeridiemToggle).toBe('function');
+
+    const stepOut: unknown[] = [];
+    const selectOut: unknown[] = [];
+    digitalClockDom.makeSelect(
+      state,
+      { segment: 'hours', endpoint: 'start' },
+      (s, ep) => selectOut.push([s, ep])
+    )(dom.target);
+    expect(selectOut).toEqual([['hours', 'start']]);
+    expect(dom.host.attrs['data-segment']).toBe('hours');
+    digitalClockDom.makeStepClick(state, 1, (v) => stepOut.push(v))({
+      currentTarget: dom.target,
+    });
+    expect(stepOut).toEqual([{ hours: 11, minutes: 17 }]);
+    expect(dom.h.c1.attrs['data-flip']).toBe('a');
   });
 });

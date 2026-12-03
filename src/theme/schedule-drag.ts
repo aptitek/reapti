@@ -4,9 +4,7 @@ import {
   type ScheduleEvent,
 } from './schedule-math';
 import { domUtils } from './dom-utils';
-
 export type { ScheduleCalendarProps };
-
 type DragMode = 'move' | 'resize-start' | 'resize-end';
 type Bounds = { readonly startHour: number; readonly endHour: number };
 type Rect = {
@@ -55,16 +53,13 @@ type Session = {
   readonly eMin: number;
   readonly moved: boolean;
 };
-
 const SESSIONS = new WeakMap<CardHost, Session>();
 const DRAGGED = new WeakSet<CardHost>();
 const SNAP = 15;
-
 const snapDelta = (dy: number, colH: number, b: Bounds): number => {
   const span = Math.max(60, (b.endHour - b.startHour) * 60);
   return Math.round(((dy / Math.max(1, colH)) * span) / SNAP) * SNAP;
 };
-
 const clampRange = (s: Session, delta: number) => {
   const minM = s.bounds.startHour * 60;
   const maxM = s.bounds.endHour * 60;
@@ -84,34 +79,29 @@ const clampRange = (s: Session, delta: number) => {
   const sMin = Math.max(minM, Math.min(maxM - dur, s.origS + delta));
   return { sMin, eMin: sMin + dur };
 };
-
 const closestEdge = (target: unknown): unknown =>
   domUtils.call(
     domUtils.call(target, 'closest', '[data-edge]'),
     'getAttribute',
     'data-edge'
   );
-
 const resolveMode = (target: unknown): DragMode => {
   const edge = closestEdge(target);
   if (edge === 'start') return 'resize-start';
   if (edge === 'end') return 'resize-end';
   return 'move';
 };
-
 const hitCol = (cols: Iterable<ElLike>, x: number) =>
   Array.from(cols).find((c) => {
     const r = c.getBoundingClientRect();
     return x >= r.left && x <= r.right;
   });
-
 const queryCols = (card: CardHost): Iterable<ElLike> | null => {
   const wrap = card.closest('.schedule_cols');
   return wrap && wrap.querySelectorAll
     ? wrap.querySelectorAll('.schedule_col')
     : null;
 };
-
 const colResult = (hit: ElLike | undefined, prev: Session) => {
   if (!hit) return { dateKey: prev.origKey, left: prev.colL };
   return {
@@ -119,13 +109,11 @@ const colResult = (hit: ElLike | undefined, prev: Session) => {
     left: hit.getBoundingClientRect().left,
   };
 };
-
 const findCol = (card: CardHost, x: number, prev: Session) => {
   if (prev.mode !== 'move') return { dateKey: prev.origKey, left: prev.colL };
   const cols = queryCols(card);
   return colResult(cols ? hitCol(cols, x) : undefined, prev);
 };
-
 const applyPreview = (card: CardHost, s: Session, dx: number): void => {
   const minS = s.bounds.startHour * 60;
   const span = Math.max(60, (s.bounds.endHour - s.bounds.startHour) * 60);
@@ -136,17 +124,14 @@ const applyPreview = (card: CardHost, s: Session, dx: number): void => {
   );
   card.style.setProperty('--ev-drag-x', `${dx}px`);
 };
-
 const resolveEnd = (k: string, sMin: number, endRaw: string) => {
   const e = scheduleMath.parseIsoParts(endRaw);
   return e && e.dateKey === k ? Math.max(sMin + SNAP, e.minutes) : sMin + 60;
 };
-
 const getColRect = (card: CardHost): Rect | null => {
   const col = card.closest('.schedule_col');
   return col && col.getBoundingClientRect ? col.getBoundingClientRect() : null;
 };
-
 const buildSession = (
   e: DragPtr,
   event: ScheduleEvent,
@@ -173,11 +158,9 @@ const buildSession = (
     moved: false,
   };
 };
-
 const capturePtr = (card: CardHost, id: number): void => {
   if (card.setPointerCapture) card.setPointerCapture(id);
 };
-
 const startDrag = (
   e: DragPtr,
   event: ScheduleEvent,
@@ -191,10 +174,8 @@ const startDrag = (
   DRAGGED.delete(e.currentTarget);
   SESSIONS.set(e.currentTarget, session);
 };
-
 const hasMoved = (prev: Session, e: DragPtr): boolean =>
   prev.moved || Math.hypot(e.clientX - prev.ox, e.clientY - prev.oy) >= 4;
-
 const moveDrag = (e: DragPtr): void => {
   const prev = SESSIONS.get(e.currentTarget);
   if (!prev || !hasMoved(prev, e)) return;
@@ -208,7 +189,6 @@ const moveDrag = (e: DragPtr): void => {
   e.currentTarget.setAttribute('data-dragging', 'true');
   applyPreview(e.currentTarget, next, col.left - prev.colL);
 };
-
 const emitChange = (
   s: Session,
   onChange?: (ev: ScheduleEvent) => void
@@ -218,7 +198,6 @@ const emitChange = (
   const end = `${s.dateKey}T${scheduleMath.formatTime(s.eMin)}`;
   onChange({ ...s.event, start, end });
 };
-
 const endDrag = (
   e: DragPtr,
   onChange?: (ev: ScheduleEvent) => void
@@ -233,17 +212,14 @@ const endDrag = (
   emitChange(s, onChange);
   return true;
 };
-
 const consumeDragged = (card: CardHost | null): boolean => {
   if (!card || !DRAGGED.has(card)) return false;
   DRAGGED.delete(card);
   return true;
 };
-
 const fireIfNotDragged = (card: CardHost | null, fn?: () => void): void => {
   if (!consumeDragged(card)) fn?.();
 };
-
 export { scheduleMath, type ScheduleEvent };
 export const scheduleDrag = {
   snapDelta,

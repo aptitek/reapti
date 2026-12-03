@@ -65,6 +65,7 @@ export default defineConfig({
             'tests/unit/architecture-enforcement.test.ts',
             'tests/unit/architecture-locks-enforcement.test.ts',
             'tests/unit/architecture-tokens-enforcement.test.ts',
+            'tests/unit/clean-code-guidance-plugin.test.ts',
             'tests/unit/css-lint.test.ts',
             'tests/unit/markdown-lint.test.ts',
             'tests/unit/md3-tokens-lint.test.ts',
@@ -77,7 +78,7 @@ export default defineConfig({
       : {
           coverage: {
             provider: 'v8',
-            reporter: ['text', 'json-summary', 'html'],
+            reporter: ['text', 'json-summary', 'html', 'lcov'],
             include: ['src/**/*.{ts,tsx}'],
             exclude: [
               'src/index.ts',
