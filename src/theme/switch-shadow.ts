@@ -1,5 +1,6 @@
 import type { SwitchIcons } from '@m3e/react/switch';
 import type { ReactNode } from 'react';
+import { shadowDom } from '../lib/dom/shadow';
 
 export type SwitchIconsMode = SwitchIcons;
 export type SwitchInteraction = 'interactive' | 'disabled';
@@ -78,23 +79,18 @@ const HANDLE_SLOTS_HTML = `<style>${HANDLE_STYLE_RULES}</style><span class="icon
 const TRACK_BG_SLOT_HTML =
   '<div class="track-bg" aria-hidden="true"><slot name="background"></slot></div>';
 
-function upgradeHandleBase(base: SwitchHandleBase | null): void {
-  if (!base || base.hasAttribute('data-slotted')) return;
-  base.setAttribute('data-slotted', 'true');
-  base.replaceChildren();
-  base.insertAdjacentHTML('afterbegin', HANDLE_SLOTS_HTML);
-}
-
-function upgradeTrackBackground(track: SwitchHandleBase | null): void {
-  if (!track || track.hasAttribute('data-bg-slotted')) return;
-  track.setAttribute('data-bg-slotted', 'true');
-  track.insertAdjacentHTML('afterbegin', TRACK_BG_SLOT_HTML);
-}
-
 function syncShadowSwitch(root: SwitchShadowRoot | null): void {
   if (!root) return;
-  upgradeHandleBase(root.querySelector('.handle .base'));
-  upgradeTrackBackground(root.querySelector('.track'));
+  shadowDom.upgradeShadowOnce(root.querySelector('.handle .base'), {
+    flagAttr: 'data-slotted',
+    html: HANDLE_SLOTS_HTML,
+    mode: 'replace',
+  });
+  shadowDom.upgradeShadowOnce(root.querySelector('.track'), {
+    flagAttr: 'data-bg-slotted',
+    html: TRACK_BG_SLOT_HTML,
+    mode: 'afterbegin',
+  });
 }
 
 function syncDecoratorChildren(element: SwitchHost): void {
@@ -120,11 +116,10 @@ function bindDecoratorSync(element: SwitchHost): void {
 
 function attachSwitchSlots(element: SwitchHost | null): void {
   if (!element) return;
-  syncShadowSwitch(element.shadowRoot);
   bindDecoratorSync(element);
-  void element.updateComplete.then(() => {
-    syncShadowSwitch(element.shadowRoot);
-  });
+  shadowDom.syncOnUpdateComplete(element, () =>
+    syncShadowSwitch(element.shadowRoot)
+  );
 }
 
 export const switchShadow = {

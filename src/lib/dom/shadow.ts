@@ -24,7 +24,7 @@ function insertShadowHtml(
 ): void {
   if (mode === 'replace') {
     target.replaceChildren?.();
-    target.insertAdjacentHTML('beforeend', html);
+    target.insertAdjacentHTML('afterbegin', html);
     return;
   }
   target.insertAdjacentHTML(mode, html);

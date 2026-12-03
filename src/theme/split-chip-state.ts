@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { runtimeDom, type ItemPosition } from '../lib/dom/runtime';
 
 export type SplitChipShape = 'chip' | 'pill' | 'chevron';
 export type SplitChipVariant = 'tonal' | 'filled' | 'outlined' | 'elevated';
@@ -42,21 +43,18 @@ export interface SplitChipProps {
   readonly testId?: string;
 }
 
-function resolveMultiPosition(
-  index: number,
-  total: number
-): SplitChipSegmentPosition {
-  if (index <= 0) return 'start';
-  if (index >= total - 1) return 'end';
-  return 'middle';
-}
+const POSITION_MAP: Readonly<Record<ItemPosition, SplitChipSegmentPosition>> = {
+  only: 'only',
+  first: 'start',
+  middle: 'middle',
+  last: 'end',
+};
 
 function resolveSegmentPosition(
   index: number,
   total: number
 ): SplitChipSegmentPosition {
-  if (total <= 1) return 'only';
-  return resolveMultiPosition(index, total);
+  return POSITION_MAP[runtimeDom.resolveItemPosition(index, total)];
 }
 
 const resolveBlankRel = (target?: string): string | undefined =>

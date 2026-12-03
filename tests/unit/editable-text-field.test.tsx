@@ -112,7 +112,7 @@ describe('EditableTextField Molecule', () => {
     );
 
     const root = findNode(tree, (p) => p['data-testid'] === 'ce');
-    const errNode = findNode(tree, (p) => p['data-testid'] === 'ce-error');
+    const errNode = findNode(tree, (p) => p.dataTestId === 'ce-error');
     const valSlot = findNode(
       tree,
       (p) => p.testId === 'ce' && p.editing === true
@@ -126,7 +126,7 @@ describe('EditableTextField Molecule', () => {
     expect(root['data-invalid']).toBe('true');
     expect(valSlot.hasError).toBe(true);
     expect(valSlot.errorId).toBe('course-email-error');
-    expect(errNode.role).toBe('alert');
+    expect(errNode.id).toBe('course-email-error');
   });
 
   it('renders custom error text and ignores empty error objects', () => {
@@ -146,9 +146,9 @@ describe('EditableTextField Molecule', () => {
         tampered: false,
       }
     );
-    const errNode = findNode(tree, (p) => p['data-testid'] === 'custom-error');
+    const errNode = findNode(tree, (p) => p.dataTestId === 'custom-error');
     const valSlot = findNode(tree, (p) => p.ariaName === 'Custom Aria');
-    expect(errNode?.role).toBe('alert');
+    expect(errNode?.message).toBe('Reserved code');
     expect(valSlot?.placeholderText).toBe('Type code');
 
     const { tree: noErrTree } = runWithState(

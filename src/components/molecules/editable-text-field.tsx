@@ -1,5 +1,5 @@
 import React, { type ReactElement } from 'react';
-import { M3eIcon } from '@m3e/react/icon';
+import { cx } from 'styled-system/css';
 import { Box } from 'styled-system/jsx';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
 import { resolveA11yString, type A11yStringKey } from '../../i18n/strings';
@@ -16,6 +16,7 @@ import {
   EditableFieldActions,
   type EditableFieldActionsProps,
 } from '../atoms/editable-field-actions';
+import { FieldErrorAlert } from '../atoms/field-error-alert';
 import {
   EditableFieldValue,
   type EditableFieldValueProps,
@@ -38,7 +39,7 @@ type Ctx = ReturnType<typeof editableTextFieldHandlers.createFieldHandlers> & {
 
 const lbl = (p: EditableTextFieldProps, k: A11yStringKey): string =>
   resolveA11yString(p.locale ?? DEFAULT_LOCALE, k);
-const rootCls = (c?: string) => (c ? `etf ${c}` : 'etf');
+const rootCls = (c?: string) => cx('etf', c);
 const resolveAria = (p: EditableTextFieldProps) =>
   p.ariaLabel ?? p.label ?? lbl(p, 'editableFieldLabel');
 
@@ -55,16 +56,12 @@ const resolveErrorText = (
 
 const renderError = (id: string, tid: string, text: string | null) =>
   text ? (
-    <Box
+    <FieldErrorAlert
       id={id}
+      message={text}
       className="etf_error"
-      role="alert"
-      aria-live="polite"
-      data-testid={`${tid}-error`}
-    >
-      <M3eIcon name="error" aria-hidden="true" />
-      {text}
-    </Box>
+      dataTestId={`${tid}-error`}
+    />
   ) : null;
 
 const renderValueSlot = (p: EditableTextFieldProps, ctx: Ctx, err: boolean) => (

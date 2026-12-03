@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { cx } from 'styled-system/css';
 import { Box } from 'styled-system/jsx';
 import type {
   AvatarShape,
@@ -50,9 +51,6 @@ const NATIVE_SIZE_MAP: Record<AvatarSize, BadgeSize> = {
 
 const resolveNativeSize = (size: AvatarSize, explicit?: BadgeSize): BadgeSize =>
   explicit ?? NATIVE_SIZE_MAP[size];
-
-const joinBadgeClass = (extra?: string): string =>
-  extra ? `badge ${extra}` : 'badge';
 
 function renderNativeBadge(
   props: BadgeProps,
@@ -122,7 +120,7 @@ export function Badge(props: BadgeProps): ReactElement {
 
   return (
     <Box
-      className={joinBadgeClass(props.className)}
+      className={cx('badge', props.className)}
       data-shape={props.shape ?? 'pill'}
       data-size={cfg.size}
       data-tone={cfg.tone}

@@ -80,5 +80,7 @@ describe('splitChipState pure helpers', () => {
   it('supports chip, pill, and chevron shapes in SplitChipShape', () => {
     const shapes: readonly SplitChipShape[] = ['chip', 'pill', 'chevron'];
     expect(shapes).toEqual(['chip', 'pill', 'chevron']);
+    expect(splitChipState.resolveSegmentPosition(0, 1)).toBe('only');
+    expect(splitChipState.resolveSegmentPosition(2, 3)).toBe('end');
   });
 });

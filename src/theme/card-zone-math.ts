@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { runtimeDom } from '../lib/dom/runtime';
+import { scalarMath } from '../lib/math/scalar';
 import type { FlipCardElevation, FlipCardProps } from './flip-card-motion';
 
 export type CardHandLayout = 'fan' | 'linear' | 'compact';
@@ -64,14 +66,9 @@ const NAV_DELTAS: Readonly<Record<string, number>> = {
   ArrowUp: -1,
 };
 
-const round2 = (v: number): number => {
-  const rounded = Math.round(v * 100) / 100;
-  return rounded === 0 ? 0 : rounded;
-};
-const clamp = (v: number, lo: number, hi: number): number =>
-  Math.max(lo, Math.min(hi, v));
-const isActivationKey = (key: string): boolean =>
-  key === 'Enter' || key === ' ';
+const round2 = scalarMath.round2;
+const clamp = scalarMath.clamp;
+const isActivationKey = runtimeDom.isActivationKey;
 
 function computeNormalizedPos(index: number, count: number): number {
   if (count <= 1) return 0;

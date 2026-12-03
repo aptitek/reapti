@@ -66,7 +66,7 @@ describe('shadowDom', () => {
       })
     ).toBe(true);
     expect(b.replaceChildren).toHaveBeenCalledTimes(1);
-    expect(b.insertAdjacentHTML).toHaveBeenCalledWith('beforeend', '<div/>');
+    expect(b.insertAdjacentHTML).toHaveBeenCalledWith('afterbegin', '<div/>');
   });
 
   it('runs sync task immediately and again after Lit updateComplete resolves', async () => {

@@ -66,6 +66,9 @@ describe('cardZoneMath', () => {
     expect(cardZoneMath.resolveVisibleLayers(3, 5)).toBe(3);
     expect(cardZoneMath.resolveVisibleLayers(40, 5)).toBe(5);
     expect(cardZoneMath.resolveVisibleLayers(4, 0)).toBe(1);
+    expect(cardZoneMath.isActivationKey('Enter')).toBe(true);
+    expect(cardZoneMath.isActivationKey(' ')).toBe(true);
+    expect(cardZoneMath.isActivationKey('Tab')).toBe(false);
 
     const neat = cardZoneMath.buildStackLayers(2, 'neat');
     expect(neat).toEqual([

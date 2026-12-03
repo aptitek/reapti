@@ -124,6 +124,7 @@ describe('switch-shadow domain module', () => {
     switchShadow.attachSwitchSlots(host);
     expect(hostAttrs['data-anim-sync']).toBe('true');
     expect(eventTypes).toEqual(['change']);
+    expect(hostAttrs['data-anim-sync']).toBe('true');
     expect(listeners).toHaveLength(1);
 
     listeners[0]?.();

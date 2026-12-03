@@ -63,5 +63,7 @@ describe('Badge Atom (M3E Badge + MD3 Shapes)', () => {
     (btn?.onKeyDown as (e: { key: string }) => void)({ key: 'Escape' });
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onKeyDown).toHaveBeenCalledTimes(1);
+    const clsHtml = renderToStaticMarkup(<Badge className="extra_b">9</Badge>);
+    expect(clsHtml).toContain('class="badge extra_b"');
   });
 });
