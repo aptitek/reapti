@@ -190,6 +190,9 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
       ratio: '63/88',
       holoMaskImage: '/front.svg',
       holoMaskImageBack: 'linear-gradient(black, transparent)',
+      shineBorder: true,
+      shineBorderWidth: 3,
+      shineDuration: 12,
     };
     flipCardMotion.syncCardHost(host, props, false);
     expect(attrs.get('data-flipped')).toBe('false');
@@ -200,13 +203,21 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     expect(vars.get('--holo-mask-image-back')).toBe(
       'linear-gradient(black, transparent)'
     );
+    expect(vars.get('--flip-shine-width')).toBe('3px');
+    expect(vars.get('--flip-shine-duration')).toBe('12s');
     expect(frontClasses.get('is-facing-away')).toBe(false);
     expect(backClasses.get('is-facing-away')).toBe(true);
 
-    flipCardMotion.syncCardHost(host, { frontContent: 'F' }, true);
+    flipCardMotion.syncCardHost(
+      host,
+      { frontContent: 'F', shineBorderWidth: 0, shineDuration: -1 },
+      true
+    );
     expect(vars.get('--flip-card-flip-angle')).toBe('180deg');
     expect(vars.has('--holo-mask-image')).toBe(false);
     expect(vars.has('--holo-mask-image-back')).toBe(false);
+    expect(vars.has('--flip-shine-width')).toBe(false);
+    expect(vars.has('--flip-shine-duration')).toBe(false);
     expect(frontClasses.get('is-facing-away')).toBe(true);
     expect(backClasses.get('is-facing-away')).toBe(false);
   });

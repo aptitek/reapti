@@ -36,6 +36,9 @@ export interface CardItem {
   readonly holoMaskImage?: string;
   readonly holoMaskImageBack?: string;
   readonly showSheen?: boolean;
+  readonly shineBorder?: boolean;
+  readonly shineBorderWidth?: number;
+  readonly shineDuration?: number;
   readonly isTransparent?: boolean;
   readonly disabled?: boolean;
 }
@@ -184,44 +187,26 @@ function resolveHandNavIndex(
   return edge ?? stepWrappedIndex(key, currentIndex, count);
 }
 
-function toggleMultipleId(
-  selected: readonly string[],
-  id: string
-): readonly string[] {
-  return selected.includes(id)
+const toggleMultipleId = (selected: readonly string[], id: string) =>
+  selected.includes(id)
     ? selected.filter((item) => item !== id)
     : [...selected, id];
-}
-
-function toggleSelectionId(
+const toggleSelectionId = (
   selected: readonly string[],
   id: string,
   mode: CardSelectionMode
-): readonly string[] {
-  if (mode === 'multiple') return toggleMultipleId(selected, id);
-  return selected.includes(id) ? [] : [id];
-}
-
-function toggleFlippedId(
-  flippedIds: readonly string[],
-  id: string
-): readonly string[] {
-  return toggleMultipleId(flippedIds, id);
-}
-
-function collectDefaultFlippedIds(
-  cards: readonly CardItem[]
-): readonly string[] {
-  return cards.filter((c) => Boolean(c.defaultFlipped)).map((c) => c.id);
-}
-
-function resolveCardFlipped(
-  card: CardItem,
-  flippedIds: readonly string[]
-): boolean {
-  if (card.isFlipped !== undefined) return card.isFlipped;
-  return flippedIds.includes(card.id);
-}
+): readonly string[] =>
+  mode === 'multiple'
+    ? toggleMultipleId(selected, id)
+    : selected.includes(id)
+      ? []
+      : [id];
+const toggleFlippedId = (flippedIds: readonly string[], id: string) =>
+  toggleMultipleId(flippedIds, id);
+const collectDefaultFlippedIds = (cards: readonly CardItem[]) =>
+  cards.filter((c) => Boolean(c.defaultFlipped)).map((c) => c.id);
+const resolveCardFlipped = (card: CardItem, flippedIds: readonly string[]) =>
+  card.isFlipped !== undefined ? card.isFlipped : flippedIds.includes(card.id);
 
 const resolveTiltStrength = (cardTilt?: number, groupTilt?: number): number =>
   cardTilt ?? groupTilt ?? 1;
@@ -232,26 +217,28 @@ const buildHoloFields = (card: CardItem) => ({
   holoMaskImage: card.holoMaskImage,
   holoMaskImageBack: card.holoMaskImageBack,
   showSheen: card.showSheen,
+  shineBorder: card.shineBorder,
+  shineBorderWidth: card.shineBorderWidth,
+  shineDuration: card.shineDuration,
   isTransparent: card.isTransparent,
 });
 
 const resolveCardRatio = (card: CardItem) => card.ratio ?? '63/88';
-
 const buildCoreFlipFields = (card: CardItem) => ({
   frontContent: card.frontContent ?? card.content,
   backContent: card.backContent,
   ratio: resolveCardRatio(card),
   elevation: card.elevation ?? 3,
 });
-
+type TabletopFlipOpts = Readonly<{
+  flipped: boolean;
+  tiltStrength?: number;
+  locale?: string;
+  testId: string;
+}>;
 function buildTabletopFlipProps(
   card: CardItem,
-  opts: Readonly<{
-    flipped: boolean;
-    tiltStrength?: number;
-    locale?: string;
-    testId: string;
-  }>
+  opts: TabletopFlipOpts
 ): FlipCardProps {
   return {
     ...buildCoreFlipFields(card),

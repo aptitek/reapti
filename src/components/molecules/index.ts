@@ -38,5 +38,6 @@ export {
   SplitChipSegmentItem,
   type SplitChipSegmentItemProps,
 } from './split-chip';
+export { AvatarOverflowCard } from './avatar-overflow-card';
 export { Timeline, TimelineItem, type TimelineItemProps } from './timeline';
 export { VerticalAppBar, type VerticalAppBarProps } from './vertical-app-bar';

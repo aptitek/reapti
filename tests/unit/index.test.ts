@@ -66,5 +66,7 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof i18nBarrel.resolveGaugeString).toBe('function');
     expect(typeof theme.gaugeMath.buildWavePath).toBe('function');
     expect(typeof theme.histogramMath.buildSeriesPaths).toBe('function');
+    expect(typeof molecules.AvatarOverflowCard).toBe('function');
+    expect(typeof organisms.AvatarStack).toBe('function');
   });
 });

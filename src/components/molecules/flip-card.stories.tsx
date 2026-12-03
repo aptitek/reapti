@@ -242,3 +242,14 @@ export const FrenchFlippedBack: Story = {
     holoMaskImageBack: DIAMOND_MASK,
   },
 };
+
+export const ShineBorderCard: Story = {
+  args: {
+    shineBorder: true,
+    shineBorderWidth: 3,
+    shineDuration: 10,
+    showHolo: true,
+    showHoloBack: true,
+    elevation: 4,
+  },
+};

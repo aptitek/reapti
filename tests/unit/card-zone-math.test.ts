@@ -156,6 +156,9 @@ describe('cardZoneMath', () => {
         ratio: '2/3',
         elevation: 5,
         tiltStrength: 0.5,
+        shineBorder: true,
+        shineBorderWidth: 3,
+        shineDuration: 8,
         disabled: true,
       },
       { flipped: false, tiltStrength: 1.2, testId: 'hand-flip-b' }
@@ -165,5 +168,8 @@ describe('cardZoneMath', () => {
     expect(customFlip.interactive).toBe(false);
     expect(customFlip.ratio).toBe('2/3');
     expect(customFlip.elevation).toBe(5);
+    expect(customFlip.shineBorder).toBe(true);
+    expect(customFlip.shineBorderWidth).toBe(3);
+    expect(customFlip.shineDuration).toBe(8);
   });
 });

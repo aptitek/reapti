@@ -10,6 +10,7 @@ export {
   resolveErrorInfo,
   StrategicSectionBoundary,
 } from './error-boundary';
+export { AvatarStack } from './avatar-stack';
 export { CardDeck } from './card-deck';
 export { CardDropZone } from './card-drop-zone';
 export { CardGrid } from './card-grid';

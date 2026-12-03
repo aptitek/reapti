@@ -3,15 +3,11 @@ import { Box } from 'styled-system/jsx';
 import { resolveA11yString } from '../../i18n/strings';
 import {
   flipCardMotion,
+  type FlipCardClickEvent,
+  type FlipCardHost,
+  type FlipCardKeyEvent,
+  type FlipCardPointerEvent,
   type FlipCardProps,
-} from '../../theme/flip-card-motion';
-import type {
-  FlipCardClickEvent,
-  FlipCardHost,
-} from '../../theme/flip-card-motion';
-import type {
-  FlipCardKeyEvent,
-  FlipCardPointerEvent,
 } from '../../theme/flip-card-motion';
 
 type FlipCardElement = ReactElement<{
@@ -37,54 +33,53 @@ const leave = (
   e: { readonly currentTarget?: FlipCardHost | null }
 ) => flipCardMotion.handlePointerLeave(p, e.currentTarget);
 
-const frontSpec = (p: FlipCardProps, flipped: boolean) => ({
-  side: 'front' as const,
-  content: p.frontContent,
-  facingAway: flipped,
+const pickSide = <T,>(side: 'front' | 'back', f: T, b: T): T =>
+  side === 'front' ? f : b;
+
+const buildFaceSpec = (
+  p: FlipCardProps,
+  side: 'front' | 'back',
+  flipped: boolean
+) => ({
+  side,
+  content: pickSide(side, p.frontContent, p.backContent),
+  facingAway: pickSide(side, flipped, !flipped),
   elevation: p.elevation ?? 2,
   showSheen: flipCardMotion.resolveCardFlags(p).showSheen,
-  showHolo: Boolean(p.showHolo),
-  hasMask: Boolean(p.holoMaskImage),
+  showHolo: Boolean(pickSide(side, p.showHolo, p.showHoloBack)),
+  shineBorder: Boolean(p.shineBorder),
+  hasMask: Boolean(pickSide(side, p.holoMaskImage, p.holoMaskImageBack)),
   testId: resolveTestId(p),
 });
 
-const backSpec = (p: FlipCardProps, flipped: boolean) => ({
-  side: 'back' as const,
-  content: p.backContent,
-  facingAway: !flipped,
-  elevation: p.elevation ?? 2,
-  showSheen: flipCardMotion.resolveCardFlags(p).showSheen,
-  showHolo: Boolean(p.showHoloBack),
-  hasMask: Boolean(p.holoMaskImageBack),
-  testId: resolveTestId(p),
-});
+type FaceSpec = ReturnType<typeof buildFaceSpec>;
 
-type FaceSpec = ReturnType<typeof frontSpec> | ReturnType<typeof backSpec>;
+const renderOverlay = (show: boolean, cls: string, tid: string): ReactNode =>
+  show ? <Box className={cls} data-testid={tid} aria-hidden="true" /> : null;
+
+const renderHolo = (s: FaceSpec): ReactNode =>
+  s.showHolo ? (
+    <Box
+      className="flip_card_holo"
+      data-has-mask={String(s.hasMask)}
+      data-testid={`${s.testId}-${s.side}-holo`}
+      aria-hidden="true"
+    />
+  ) : null;
 
 function renderCardFace(s: FaceSpec): ReactNode {
+  const p = `${s.testId}-${s.side}`;
   return (
     <Box
       className={resolveFaceCls(s.side, s.facingAway)}
       data-elevation={s.elevation}
-      data-testid={`${s.testId}-${s.side}`}
+      data-testid={p}
       aria-hidden={faceHidden(s.facingAway)}
     >
       {s.content}
-      {s.showHolo ? (
-        <Box
-          className="flip_card_holo"
-          data-has-mask={String(s.hasMask)}
-          data-testid={`${s.testId}-${s.side}-holo`}
-          aria-hidden="true"
-        />
-      ) : null}
-      {s.showSheen ? (
-        <Box
-          className="flip_card_sheen"
-          data-testid={`${s.testId}-${s.side}-sheen`}
-          aria-hidden="true"
-        />
-      ) : null}
+      {renderHolo(s)}
+      {renderOverlay(s.showSheen, 'flip_card_sheen', `${p}-sheen`)}
+      {renderOverlay(s.shineBorder, 'flip_card_shine', `${p}-shine`)}
     </Box>
   );
 }
@@ -94,8 +89,10 @@ function renderBody(props: FlipCardProps, flipped: boolean): ReactNode {
   return (
     <Box className="flip_card_tilt" data-testid={`${id}-tilt`}>
       <Box className="flip_card_flip" data-testid={`${id}-flip`}>
-        {renderCardFace(frontSpec(props, flipped))}
-        {props.backContent ? renderCardFace(backSpec(props, flipped)) : null}
+        {renderCardFace(buildFaceSpec(props, 'front', flipped))}
+        {props.backContent
+          ? renderCardFace(buildFaceSpec(props, 'back', flipped))
+          : null}
       </Box>
     </Box>
   );
@@ -117,6 +114,7 @@ function renderInteractive(
       data-interactive="true"
       data-flipped={String(flipped)}
       data-transparent={String(Boolean(props.isTransparent))}
+      data-shine-border={String(Boolean(props.shineBorder))}
       data-hovering="false"
       data-testid={resolveTestId(props)}
       onClick={(e) => flipCardMotion.handleClick(props, e)}
@@ -141,6 +139,7 @@ function renderStatic(props: FlipCardProps, flipped: boolean): FlipCardElement {
       data-hovering="false"
       data-interactive="false"
       data-transparent={String(Boolean(props.isTransparent))}
+      data-shine-border={String(Boolean(props.shineBorder))}
       data-flipped={String(flipped)}
       ref={(el) => flipCardMotion.syncCardHost(el, props, flipped)}
       onPointerLeave={(e) => leave(props, e)}

@@ -240,6 +240,57 @@
 }
 
 .flip_card_face.is-facing-away .flip_card_holo,
-.flip_card_face.is-facing-away .flip_card_sheen {
+.flip_card_face.is-facing-away .flip_card_sheen,
+.flip_card_face.is-facing-away .flip_card_shine {
   opacity: 0;
+  animation-play-state: paused;
+}
+
+.flip_card_shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: inherit;
+  padding: var(--flip-shine-width, 2px);
+  background-image: radial-gradient(
+    transparent,
+    transparent,
+    var(--colors-primary),
+    var(--colors-tertiary),
+    var(--colors-secondary),
+    transparent,
+    transparent
+  );
+  background-size: 300% 300%;
+  background-position: 0% 0%;
+  -webkit-mask:
+    linear-gradient(var(--colors-primary) 0 0) content-box,
+    linear-gradient(var(--colors-primary) 0 0);
+  mask:
+    linear-gradient(var(--colors-primary) 0 0) content-box,
+    linear-gradient(var(--colors-primary) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: flip-card-shine var(--flip-shine-duration, 14s) infinite linear;
+  will-change: background-position;
+}
+
+@keyframes flip-card-shine {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip_card_shine {
+    animation: none;
+    background-position: 50% 50%;
+  }
 }
