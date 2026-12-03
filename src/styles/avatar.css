@@ -375,7 +375,10 @@
 }
 
 .avatar_stack_slot + .avatar_stack_slot {
-  margin-inline-start: calc(var(--av-stack-size) * var(--av-overlap-ratio));
+  margin-inline-start: max(
+    calc(var(--av-stack-size) * var(--av-overlap-ratio)),
+    calc(24px - var(--av-stack-size))
+  );
 }
 
 /* Expressive Hover & Focus Fan-Out Animation */

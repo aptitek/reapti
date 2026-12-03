@@ -7,12 +7,20 @@ function storyUrl(baseUrl: string, id: string, mode: 'light' | 'dark'): string {
   return `${baseUrl}/iframe.html?id=${id}&viewMode=story&theme=solarized&mode=${mode}&globals=theme:solarized;colorMode:${mode}`;
 }
 
-async function assertGaugeA11y(page: Page): Promise<void> {
-  const report = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .include('#storybook-root')
-    .analyze();
-  expect(report.violations).toStrictEqual([]);
+async function assertGaugeA11y(page: Page, retries = 5): Promise<void> {
+  try {
+    const report = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .include('#storybook-root')
+      .analyze();
+    expect(report.violations).toStrictEqual([]);
+  } catch (err) {
+    const isBusy =
+      err instanceof Error && err.message.includes('Axe is already running');
+    if (!isBusy || retries <= 0) throw err;
+    await page.waitForTimeout(150);
+    await assertGaugeA11y(page, retries - 1);
+  }
 }
 
 test.describe('Caelestia MD3 Expressive Gauges Visual & WCAG 2.2 AA E2E', () => {

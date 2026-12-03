@@ -370,12 +370,9 @@
     var(--motion-expressive-default-spatial);
 }
 
-.tank_gauge[data-tone='secondary'] .tank_gauge_fill {
-  background-color: color-mix(
-    in srgb,
-    var(--theme-secondary) 80%,
-    var(--theme-shadow)
-  );
+.tank_gauge[data-tone='secondary'] {
+  --m3e-gauge-accent: var(--theme-inverse-surface);
+  --m3e-gauge-on-accent: var(--theme-inverse-on-surface);
 }
 
 .tank_gauge[data-orientation='horizontal'] .tank_gauge_fill {

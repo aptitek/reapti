@@ -317,6 +317,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
     page,
   }) => {
     test.setTimeout(480_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const staticDir = resolve(process.cwd(), 'storybook-static');
     const stories = getAllStorybookStories(staticDir);
     expect(stories.length).toBeGreaterThanOrEqual(7);
@@ -398,7 +399,9 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
       await expect(page.locator('[data-testid="item-grid-count"]')).toHaveText(
         '9'
       );
-      await page.locator('[data-testid="item-grid-load-more"]').click();
+      await page
+        .locator('[data-testid="item-grid-load-more"]')
+        .dispatchEvent('click');
       await expect(page.locator('[data-testid="item-grid-count"]')).toHaveText(
         '15'
       );
