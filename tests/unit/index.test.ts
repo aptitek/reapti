@@ -42,6 +42,7 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof atoms.Confetti).toBe('function');
     expect(typeof atoms.HoldButton).toBe('function');
     expect(typeof molecules.ConfettiButton).toBe('function');
+    expect(typeof molecules.PillNavRail).toBe('function');
     expect(typeof molecules.EditableImage).toBe('function');
     expect(typeof organisms.CardHand).toBe('function');
     expect(typeof organisms.CardDeck).toBe('function');

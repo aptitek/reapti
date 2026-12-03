@@ -39,4 +39,10 @@ export {
 } from './split-chip';
 export { AvatarOverflowCard } from './avatar-overflow-card';
 export { Timeline, TimelineItem, type TimelineItemProps } from './timeline';
-export { VerticalAppBar, type VerticalAppBarProps } from './vertical-app-bar';
+export {
+  PillNavRail,
+  type PillNavRailItem,
+  type PillNavRailMode,
+  type PillNavRailProps,
+  type PillNavRailSide,
+} from './pill-nav-rail';

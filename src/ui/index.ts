@@ -75,7 +75,11 @@ export {
   Switch,
   Timeline,
   TimelineItem,
-  VerticalAppBar,
+  PillNavRail,
+  type PillNavRailItem,
+  type PillNavRailMode,
+  type PillNavRailProps,
+  type PillNavRailSide,
   type ConfettiButtonProps,
   type EditableFieldActionsProps,
   type EditableFieldValueProps,
@@ -90,7 +94,6 @@ export {
   type ScheduleAgendaProps,
   type SplitChipSegmentItemProps,
   type TimelineItemProps,
-  type VerticalAppBarProps,
 } from '../components/molecules';
 export {
   AvatarStack,

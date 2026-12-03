@@ -136,9 +136,7 @@ import {
   analogClockPeriod,
   timelineState,
   toThemeCssVariables,
-  VerticalAppBar,
-  verticalAppBarShadow,
-  verticalAppBarState,
+  PillNavRail,
   ArcGauge,
   GAUGE_STRINGS,
   gaugeMath,
@@ -203,7 +201,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof HoloDecorator).toBe('function');
     expect(typeof MapPin).toBe('function');
     expect(typeof Switch).toBe('function');
-    expect(typeof VerticalAppBar).toBe('function');
+    expect(typeof PillNavRail).toBe('function');
     expect(typeof ScheduleCalendar).toBe('function');
     expect(typeof ScheduleCard).toBe('function');
     expect(typeof ScheduleViews).toBe('function');
@@ -228,8 +226,6 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof itemGridState.resolveConfig).toBe('function');
     expect(typeof analogClockPeriod.periodHandlePos).toBe('function');
     expect(typeof timelineState.clampIndex).toBe('function');
-    expect(typeof verticalAppBarShadow.mount).toBe('function');
-    expect(typeof verticalAppBarState.resolveSpec).toBe('function');
     expect(typeof ErrorBoundaryView).toBe('function');
     expect(typeof StrategicSectionBoundary).toBe('function');
     expect(typeof resolveErrorInfo).toBe('function');

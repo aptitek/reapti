@@ -5,6 +5,7 @@ import {
   md3SemanticTokens,
   md3Tokens,
 } from './src/tokens/md3.ts';
+import { md3SlotRecipes } from './src/tokens/slot-recipes.ts';
 
 export default defineConfig({
   presets: ['@pandacss/preset-base'],
@@ -23,6 +24,7 @@ export default defineConfig({
     tokens: md3Tokens,
     semanticTokens: md3SemanticTokens,
     recipes: md3Recipes,
+    slotRecipes: md3SlotRecipes,
   },
   outdir: 'styled-system',
   jsxFramework: 'react',

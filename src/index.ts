@@ -11,7 +11,7 @@ export { AnimationDecorator, EditableImageMedia, resolveErrorInfo } from './ui';
 export { EditableFieldValue, AvatarOverflowCard, ScheduleCalendar } from './ui';
 export { ScrollingHistogram, EditableTextField, ErrorBoundaryView } from './ui';
 export { LoadingSkeleton, ConfettiButton, ItemGridHeader, MapPin } from './ui';
-export { ScheduleAgenda, VerticalAppBar, HoloDecorator, PaperFold } from './ui';
+export { ScheduleAgenda, PillNavRail, HoloDecorator, PaperFold } from './ui';
 export { CalendarSheet, EditableImage, AnalogClock, SplitFlap } from './ui';
 export { ScheduleViews, DigitalClock, LazySentinel, TimelineItem } from './ui';
 export { CardDropZone, AvatarStack, LinearGauge, HoldButton } from './ui';
@@ -25,7 +25,14 @@ export type { SplitChipSegmentItemProps, LoadingSkeletonVariant } from './ui';
 export type { ErrorBoundaryViewProps, HoldButtonBorderWidth } from './ui';
 export type { MapPinGroundEffects, ConfettiButtonProps, ErrorInfo } from './ui';
 export type { ItemGridHeaderProps, ScheduleAgendaProps, BadgeTone } from './ui';
-export type { VerticalAppBarProps, StrategicBoundaryId, HoloHost } from './ui';
+export type {
+  PillNavRailItem,
+  PillNavRailMode,
+  PillNavRailProps,
+  PillNavRailSide,
+  StrategicBoundaryId,
+  HoloHost,
+} from './ui';
 export type { HoloDecoratorProps, MapPinEvent, HoloRect, MapProps } from './ui';
 export type { PaperFoldKeyEvent, HoloDecoratorType, PaperFoldHost } from './ui';
 export type { MapPinInteraction, MapPinOrientation, PaperFoldMode } from './ui';
@@ -56,6 +63,7 @@ export { STANDARD_SEMANTIC_TOKENS, DEFAULT_THEME_MODE } from './tokens/md3';
 export { md3SemanticTokens, debugNeonPalette, THEME_MODES } from './tokens/md3';
 export { solarizedPalette, md3Breakpoints, DEFAULT_THEME } from './tokens/md3';
 export { THEME_NAMES, md3Recipes, md3Tokens } from './tokens/md3';
+export { md3SlotRecipes, pillNavRailRecipe } from './tokens/slot-recipes';
 export type { ThemeSemanticPalette, SemanticColorToken } from './tokens/md3';
 export type { ThemeTargetElement, DebugNeonColorHex } from './tokens/md3';
 export type { SolarizedColorHex, ThemeInput, ThemeName } from './tokens/md3';
@@ -73,10 +81,10 @@ export { formatMapPinAlignment, isMapPinActivationKey } from './theme';
 export { resolveMapPinIconName, editableImageHandlers } from './theme';
 export { AVATAR_STACK_DEFAULTS, isMeshWebGLSupported, mapState } from './theme';
 export { DEFAULT_MESH_PALETTE, hasMapPinCoordinates, gaugeMath } from './theme';
-export { resolveMapPinClasses, verticalAppBarShadow, domUtils } from './theme';
+export { resolveMapPinClasses, domUtils } from './theme';
 export { getThemePaletteHexes, AVATAR_CARD_DEFAULTS, mapStyle } from './theme';
 export { computeMeshMatrices, resolveHoldBorderPx, calendarDom } from './theme';
-export { isMapPinInteractive, verticalAppBarState, galaxyWebgl } from './theme';
+export { isMapPinInteractive, galaxyWebgl } from './theme';
 export { toThemeCssVariables, CONFETTI_THEME_VARS, defineTheme } from './theme';
 export { resolveHoldFabSize, createHoldBindings, galaxyShaders } from './theme';
 export { analogClockRuntime, animationDecorator, galaxyRuntime } from './theme';
@@ -101,17 +109,14 @@ export type { AnimationDecoratorHandlers, AnimationEventDetail } from './theme';
 export type { CommuteAnimationPresetName, MeshRendererInstance } from './theme';
 export type { EditableTextFieldKeyEvent, AnimationPointerEvent } from './theme';
 export type { EditableImageChangeDetail, MeshAnimationSnapshot } from './theme';
-export type { VerticalAppBarShadowRoot, AnimationDecoratorHost } from './theme';
-export type { SplitChipSegmentPosition, VerticalAppBarBaseNode } from './theme';
+export type { AnimationDecoratorHost, SplitChipSegmentPosition } from './theme';
 export type { EditableValidationConfig, EditableSanitizeResult } from './theme';
 export type { EditableValidationResult, EditableValidationMode } from './theme';
 export type { EditableImageAspectRatio, EditableTextFieldEvent } from './theme';
 export type { EditableImageDisplayMode, EditableTextFieldProps } from './theme';
 export type { ConfettiButtonClickEvent, EditableTextFieldState } from './theme';
 export type { AnimationDecoratorProps, TimeAnimationPresetName } from './theme';
-export type { VerticalAppBarChildHost, ConfettiResolvedOptions } from './theme';
-export type { AvatarOverflowCardProps, ScrollingHistogramProps } from './theme';
-export type { GalaxyRendererOptions, VerticalAppBarRailCtx } from './theme';
+export type { ConfettiResolvedOptions, GalaxyRendererOptions } from './theme';
 export type { ScheduleCalendarProps } from './theme';
 export type { EditableImageErrorKey, EditableImageKeyEvent } from './theme';
 export type { ConfettiGlobalOptions, FlipCardOpticalState } from './theme';
@@ -123,15 +128,17 @@ export type { EditableImageSource, CardDropZoneVariant } from './theme';
 export type { AnimationStageHost, MeshHostController, CardItem } from './theme';
 export type { FlipCardClickEvent, GalaxyPointerEvent, RgbVec3 } from './theme';
 export type { GalaxyPointerState, WebGlShaderContext } from './theme';
-export type { SwitchAnimatedNode, VerticalAppBarHost } from './theme';
-export type { VerticalAppBarMode, VerticalAppBarSide } from './theme';
-export type { VerticalAppBarItem, VerticalAppBarSpec } from './theme';
+export type { AvatarOverflowCardProps, ScrollingHistogramProps } from './theme';
+export type {
+  SwitchAnimatedNode,
+  FlipCardElevation,
+  GalaxyRect,
+} from './theme';
 export type { SplitChipLinkEvent, SplitChipSeparator } from './theme';
 export type { EditableImageProps, EditableImageShape } from './theme';
 export type { EditableImageState, EditableImageEvent } from './theme';
 export type { CardDropZoneLayout, CardDropZoneStatus } from './theme';
 export type { ConfettiCanvasHost, DigitalClockProps, ClockTime } from './theme';
-export type { FlipCardElevation, ScrollEnvironment, GalaxyRect } from './theme';
 export type { ItemGridElevation, SwitchHost, EditableImageSize } from './theme';
 export type { GalaxyVec3, CardSelectionMode, CardDropZoneProps } from './theme';
 export type { AvatarSize, CardZoneBaseProps, ConfettiContext2D } from './theme';
@@ -158,10 +165,15 @@ export type { ItemGridEntry, ItemGridProps, TimelineEntry } from './theme';
 export type { SplitChipTone, ConfettiShape, AvatarOverlap } from './theme';
 export type { ArcGaugeProps, AvatarItem } from './theme';
 export { scalarMath, geometryMath, svgMath, dateTimeFormat } from './lib';
-export { runtimeDom, shadowDom, canvasGraphics } from './lib';
+export { runtimeDom, shadowDom, canvasGraphics, selectionState } from './lib';
 export type { Point2D, PolarOrigin, BoxRect, ArcSpan } from './lib';
 export type { SupportedLocaleTag, DurationDisplayStyle } from './lib';
 export type { ClockFormatOptions, ItemPosition, StateSlot } from './lib';
 export type { RafDriver, IntersectionOptions, ShadowPatchTarget } from './lib';
 export type { LitUpdateHost, ShadowInsertMode, ShadowUpgradeSpec } from './lib';
-export type { CanvasMetrics, GlAttribSpec } from './lib';
+export type {
+  CanvasMetrics,
+  GlAttribSpec,
+  ActiveIndexOptions,
+  IdentifiableItem,
+} from './lib';

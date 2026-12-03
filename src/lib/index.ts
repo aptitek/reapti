@@ -31,3 +31,8 @@ export {
 } from './math/geometry.ts';
 export { scalarMath } from './math/scalar.ts';
 export { svgMath, type ArcSpan } from './math/svg.ts';
+export {
+  selectionState,
+  type ActiveIndexOptions,
+  type IdentifiableItem,
+} from './state/selection.ts';

@@ -5,6 +5,7 @@ import {
   geometryMath,
   runtimeDom,
   scalarMath,
+  selectionState,
   shadowDom,
   svgMath,
 } from '../../../src/lib/index.ts';
@@ -18,5 +19,6 @@ describe('src/lib barrel', () => {
     expect(typeof runtimeDom.createStateSlot).toBe('function');
     expect(typeof shadowDom.upgradeShadowOnce).toBe('function');
     expect(typeof canvasGraphics.measureCanvas).toBe('function');
+    expect(typeof selectionState.resolveActiveIndex).toBe('function');
   });
 });

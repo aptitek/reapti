@@ -44,7 +44,6 @@ export const LEGACY_RAW_CSS_SUNSET: ReadonlySet<string> = new Set([
   'theme.css',
   'time-animation-decorator.css',
   'timeline.css',
-  'vertical-app-bar.css',
 ]);
 
 const STORY_SELECTOR_RE = /\.[a-z0-9_-]*story[a-z0-9_-]*/gi;

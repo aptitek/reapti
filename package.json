@@ -77,6 +77,7 @@
       "files": [
         "panda.config.ts",
         "src/tokens/md3.ts",
+        "src/tokens/slot-recipes.ts",
         "package.json"
       ],
       "output": [

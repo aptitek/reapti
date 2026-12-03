@@ -62,5 +62,6 @@ describe('Panda CSS Fortress Validator', () => {
     expect(result.errors).toEqual([]);
     expect(result.legacyCssCount).toBe(LEGACY_RAW_CSS_SUNSET.size);
     expect(LEGACY_RAW_CSS_SUNSET.has('accordion.css')).toBe(false);
+    expect(LEGACY_RAW_CSS_SUNSET.has('vertical-app-bar.css')).toBe(false);
   });
 });
