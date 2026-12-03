@@ -83,6 +83,43 @@ const watchTheme = (onTheme: () => void): (() => void) => {
   return () => obs.disconnect();
 };
 
+const watchVisibility = (
+  target: Element | null,
+  onChange: (visible: boolean) => void
+): (() => void) => {
+  const Io = globalThis.IntersectionObserver;
+  if (!target || typeof Io !== 'function') return () => undefined;
+  const obs = new Io(
+    (entries) => entries.forEach((e) => onChange(e.isIntersecting)),
+    { threshold: 0.01 }
+  );
+  obs.observe(target);
+  return () => obs.disconnect();
+};
+
+type DomRectLike = Readonly<
+  Record<'left' | 'top' | 'width' | 'height', number>
+>;
+const RECT_CACHE = new WeakMap<object, DomRectLike>();
+
+const measureRect = (host: {
+  readonly getBoundingClientRect?: () => DomRectLike;
+}): DomRectLike | undefined => {
+  const fresh = host.getBoundingClientRect?.();
+  if (fresh) RECT_CACHE.set(host, fresh);
+  return fresh;
+};
+
+const readCachedRect = (
+  host:
+    { readonly getBoundingClientRect?: () => DomRectLike } | null | undefined
+): DomRectLike | undefined =>
+  host ? (RECT_CACHE.get(host) ?? measureRect(host)) : undefined;
+
+const clearCachedRect = (host: object | null | undefined): void => {
+  if (host) RECT_CACHE.delete(host);
+};
+
 export const domUtils = {
   prop,
   num,
@@ -97,4 +134,7 @@ export const domUtils = {
   cancelTick,
   watchResize,
   watchTheme,
+  watchVisibility,
+  readCachedRect,
+  clearCachedRect,
 };

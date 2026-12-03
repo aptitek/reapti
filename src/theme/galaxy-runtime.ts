@@ -35,6 +35,7 @@ interface RuntimeSlot {
   readonly smooth: GalaxyPointerState;
   readonly startMs: number;
   readonly lastSec: number;
+  readonly visible: boolean;
 }
 
 interface DriverCtx {
@@ -69,15 +70,6 @@ const sampleThemePalette = (canvas: GalaxyCanvasHost): GalaxyPalette => {
 
 const { requestTick, cancelTick, watchTheme } = domUtils;
 
-const watchResize = (
-  canvas: GalaxyCanvasHost,
-  onResize: (w: number, h: number) => void
-): (() => void) =>
-  domUtils.watchResize(
-    canvas.parentElement ?? domUtils.asElement(canvas),
-    onResize
-  );
-
 function stopRaf(raf: Map<'id', number>): void {
   const curId = raf.get('id');
   if (curId !== undefined) cancelTick(curId);
@@ -100,11 +92,13 @@ function drawDriverFrame(ctx: DriverCtx, nowMs: number): void {
 
 function syncDriverLoop(ctx: DriverCtx): void {
   stopRaf(ctx.raf);
+  const cur = ctx.get();
+  if (cur.cfg.disableAnimation || !cur.visible) return;
   const tick = (ms: number): void => {
     if (!isDocHidden()) drawDriverFrame(ctx, ms);
     ctx.raf.set('id', requestTick(tick));
   };
-  if (!ctx.get().cfg.disableAnimation) ctx.raf.set('id', requestTick(tick));
+  ctx.raf.set('id', requestTick(tick));
 }
 
 function makeDriverCtx(renderer: GalaxyRenderer, cfg: GalaxyConfig): DriverCtx {
@@ -114,6 +108,7 @@ function makeDriverCtx(renderer: GalaxyRenderer, cfg: GalaxyConfig): DriverCtx {
     smooth: CENTER_PTR,
     startMs: readClockMs(),
     lastSec: 0,
+    visible: true,
   };
   const state = new Set<RuntimeSlot>([slot]);
   return {
@@ -138,14 +133,19 @@ function updateDriverPtr(ctx: DriverCtx, target: GalaxyPointerState): void {
 
 function bindObservers(ctx: DriverCtx, canvas: GalaxyCanvasHost): () => void {
   const redraw = () => drawDriverFrame(ctx, readClockMs());
-  const unResize = watchResize(
-    canvas,
+  const target = canvas.parentElement ?? domUtils.asElement(canvas);
+  const unResize = domUtils.watchResize(
+    target,
     (w, h) => (ctx.renderer.resize(w, h), redraw())
   );
   const unTheme = watchTheme(
     () => (ctx.renderer.setPalette(sampleThemePalette(canvas)), redraw())
   );
-  return () => (unResize(), unTheme());
+  const unVis = domUtils.watchVisibility(target, (visible) => {
+    ctx.put({ ...ctx.get(), visible });
+    syncDriverLoop(ctx);
+  });
+  return () => (unResize(), unTheme(), unVis());
 }
 
 function createLoopDriver(

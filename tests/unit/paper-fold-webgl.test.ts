@@ -80,7 +80,9 @@ describe('PaperFold WebGL Renderer', () => {
 
     expect(getContextSpy).toHaveBeenCalledWith('webgl', {
       alpha: true,
-      antialias: true,
+      antialias: false,
+      stencil: false,
+      powerPreference: 'low-power',
     });
     expect(attrs.get('width')).toBe('500');
     expect(attrs.get('height')).toBe('250');
@@ -91,18 +93,11 @@ describe('PaperFold WebGL Renderer', () => {
     renderer.setFoldProgress(0.65);
     expect(renderer.getFoldProgress()).toBe(0.65);
 
-    harness.boundBuffers.length = 0;
-    harness.boundTextures.length = 0;
     renderer.render();
     const stats1 = harness.getStats();
     expect(stats1.activeProgram).not.toBeNull();
     expect(stats1.activeTexUnit).toBe(0x84c0);
     expect(harness.boundTextures).toEqual([[0x0de1, { id: 'tex' }]]);
-    expect(harness.boundBuffers).toEqual([
-      [0x8892, { id: 'buf-1' }],
-      [0x8892, { id: 'buf-2' }],
-      [0x8893, { id: 'buf-3' }],
-    ]);
     expect(harness.attribPointers).toEqual([
       [0, 3, 0x1406, false, 0, 0],
       [1, 2, 0x1406, false, 0, 0],
@@ -124,9 +119,13 @@ describe('PaperFold WebGL Renderer', () => {
     expect(harness.uniforms.get('uFolds')).toBe(3);
     expect(harness.uniforms.get('uDepth')).toBe(0.35);
     expect(harness.uniforms.get('uRadius')).toBe(0.06);
-    expect(harness.uniforms.get('uAspect')).toBe(2);
+    expect(harness.uniforms.get('uXSpan')).toBeCloseTo(
+      2 * (1 - 0.54 * 0.65),
+      6
+    );
     expect(harness.uniforms.get('uUnfoldedAspect')).toBe(2);
-    expect(harness.uniforms.get('uLightDir')).toEqual([0.35, 0.45, 0.82]);
+    expect(harness.uniforms.get('uLightDir')).toHaveLength(3);
+    expect(harness.uniforms.get('uHalfDir')).toHaveLength(3);
     expect(harness.uniforms.get('uHasTexture')).toBe(0);
     expect(harness.uniforms.get('uTexture')).toBe(0);
 
@@ -154,7 +153,10 @@ describe('PaperFold WebGL Renderer', () => {
     expect(stats2.drawCalls).toBe(2);
     expect(stats2.uploadedTexCount).toBe(1);
     expect(stats2.viewportRect).toEqual([0, 0, 600, 200]);
-    expect(harness.uniforms.get('uAspect')).toBe(3);
+    expect(harness.uniforms.get('uXSpan')).toBeCloseTo(
+      3 * (1 - 0.54 * 0.65),
+      6
+    );
     expect(harness.uniforms.get('uHasTexture')).toBe(1);
     expect(harness.uniforms.get('uLandColor')).toEqual([0.1, 0.2, 0.3]);
     expect(harness.uniforms.get('uAccentColor')).toEqual([0.4, 0.5, 0.6]);

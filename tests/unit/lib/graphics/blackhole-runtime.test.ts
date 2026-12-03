@@ -1,0 +1,205 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { blackholeRuntime } from '../../../../src/lib/graphics/blackhole-runtime.ts';
+import { blackholeSimulation } from '../../../../src/lib/graphics/blackhole-simulation.ts';
+
+function createMockCanvas(hasCtx = true) {
+  const gradient = { addColorStop: vi.fn() };
+  const ctx = {
+    fillStyle: '',
+    strokeStyle: '',
+    shadowColor: '',
+    shadowBlur: 0,
+    lineWidth: 0,
+    lineDashOffset: 0,
+    globalAlpha: 1,
+    save: vi.fn(),
+    restore: vi.fn(),
+    setTransform: vi.fn(),
+    translate: vi.fn(),
+    scale: vi.fn(),
+    rotate: vi.fn(),
+    beginPath: vi.fn(),
+    closePath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    arc: vi.fn(),
+    ellipse: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    fillRect: vi.fn(),
+    setLineDash: vi.fn(),
+    createRadialGradient: vi.fn(() => gradient),
+    createLinearGradient: vi.fn(() => gradient),
+  };
+  const root = { tag: 'root' };
+  const attrs = new Map<string, string>();
+  const canvas = {
+    parentElement: root,
+    closest: vi.fn(() => root),
+    getContext: vi.fn(() => (hasCtx ? ctx : null)),
+    getBoundingClientRect: vi.fn(() => ({ width: 340, height: 476 })),
+    setAttribute: vi.fn((k: string, v: string) => attrs.set(k, v)),
+  };
+  return {
+    canvas: canvas as unknown as HTMLCanvasElement,
+    root,
+    ctx,
+    attrs,
+  };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('blackholeRuntime', () => {
+  it('returns undefined for null canvas or missing 2D context', () => {
+    expect(blackholeRuntime.mount(null)).toBeUndefined();
+    expect(blackholeRuntime.mountCanvas(null)).toBeUndefined();
+    const { canvas } = createMockCanvas(false);
+    expect(blackholeRuntime.mount(canvas)).toBeUndefined();
+    expect(
+      blackholeRuntime.mount({
+        getBoundingClientRect: () => ({ width: 100, height: 100 }) as DOMRect,
+        setAttribute: () => {},
+      })
+    ).toBeUndefined();
+    expect(blackholeRuntime.getInstance(canvas)).toBeUndefined();
+    const { ctx } = createMockCanvas(true);
+    const orphanCleanup = blackholeRuntime.mount(
+      {
+        getContext: () => ctx as unknown as CanvasRenderingContext2D,
+        getBoundingClientRect: () => ({ width: 100, height: 100 }) as DOMRect,
+        setAttribute: () => {},
+      },
+      blackholeSimulation.resolveBlackholeConfig({ disableAnimation: true })
+    );
+    orphanCleanup?.();
+  });
+
+  it('mounts, renders, updates config, and cleans up registry cleanly', () => {
+    const { canvas, root, ctx, attrs } = createMockCanvas(true);
+    const cleanup = blackholeRuntime.mount(
+      canvas,
+      blackholeSimulation.resolveBlackholeConfig({ disableAnimation: true })
+    );
+    expect(typeof cleanup).toBe('function');
+    expect(attrs.get('width')).toBe('340');
+    expect(attrs.get('height')).toBe('476');
+
+    const inst = blackholeRuntime.getInstance(root);
+    expect(inst).toBe(blackholeRuntime.getInstance(canvas));
+
+    expect(canvas.closest).toHaveBeenCalledWith(
+      '[data-blackhole-card-back="true"]'
+    );
+    const prevCalls = ctx.setTransform.mock.calls.length;
+    inst?.renderFrame(2.5);
+    expect(ctx.setTransform.mock.calls.length).toBe(prevCalls + 1);
+
+    const starsBefore = ctx.quadraticCurveTo.mock.calls.length;
+    blackholeRuntime.syncRoot(
+      root,
+      blackholeSimulation.resolveBlackholeConfig({
+        size: 'nano',
+        disableAnimation: true,
+        seed: 421337,
+      })
+    );
+    const starsAfterSize = ctx.quadraticCurveTo.mock.calls.length - starsBefore;
+    const starsBeforeSeed = ctx.quadraticCurveTo.mock.calls.length;
+    blackholeRuntime.syncRoot(
+      root,
+      blackholeSimulation.resolveBlackholeConfig({
+        size: 'nano',
+        disableAnimation: true,
+        seed: 99,
+      })
+    );
+    expect(ctx.quadraticCurveTo.mock.calls.length - starsBeforeSeed).toBe(
+      starsAfterSize
+    );
+    expect(ctx.setTransform.mock.calls.length).toBe(prevCalls + 3);
+
+    cleanup?.();
+    expect(blackholeRuntime.getInstance(canvas)).toBeUndefined();
+    expect(blackholeRuntime.getInstance(root)).toBeUndefined();
+  });
+
+  it('pauses rAF when hidden via IntersectionObserver and resizes via ResizeObserver', () => {
+    const origRo = globalThis.ResizeObserver;
+    const origIo = globalThis.IntersectionObserver;
+    const origRaf = globalThis.requestAnimationFrame;
+    const origCaf = globalThis.cancelAnimationFrame;
+    const origDoc = globalThis.document;
+    const cbs: {
+      ro?: () => void;
+      io?: (entries: Array<{ isIntersecting: boolean }>) => void;
+      tick?: (ms: number) => void;
+    } = {};
+    const cancelSpy = vi.fn();
+    const rafSpy = vi.fn((cb: (ms: number) => void) => {
+      cbs.tick = cb;
+      return 42;
+    });
+    Reflect.set(globalThis, 'requestAnimationFrame', rafSpy);
+    Reflect.set(globalThis, 'cancelAnimationFrame', cancelSpy);
+    Reflect.set(
+      globalThis,
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          cbs.ro = cb;
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    Reflect.set(
+      globalThis,
+      'IntersectionObserver',
+      class {
+        constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+          cbs.io = cb;
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    try {
+      const { canvas, ctx, root } = createMockCanvas(true);
+      const cleanup = blackholeRuntime.mountCanvas(canvas);
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+      const beforeTick = ctx.setTransform.mock.calls.length;
+      Reflect.set(globalThis, 'document', { hidden: true });
+      cbs.tick?.(1000);
+      expect(ctx.setTransform.mock.calls.length).toBe(beforeTick);
+      Reflect.set(globalThis, 'document', { hidden: false });
+      cbs.tick?.(1500);
+      expect(ctx.setTransform.mock.calls.length).toBe(beforeTick + 1);
+      blackholeRuntime.syncRoot(
+        root,
+        blackholeSimulation.resolveBlackholeConfig({})
+      );
+      blackholeRuntime.syncRoot(
+        null,
+        blackholeSimulation.resolveBlackholeConfig({})
+      );
+      cbs.io?.([{ isIntersecting: false }]);
+      expect(cancelSpy).toHaveBeenCalledWith(42);
+      cbs.io?.([{ isIntersecting: true }]);
+      expect(rafSpy).toHaveBeenCalledTimes(5);
+      const drawsBefore = ctx.setTransform.mock.calls.length;
+      cbs.ro?.();
+      expect(ctx.setTransform.mock.calls.length).toBe(drawsBefore + 1);
+      cleanup?.();
+    } finally {
+      Reflect.set(globalThis, 'ResizeObserver', origRo);
+      Reflect.set(globalThis, 'IntersectionObserver', origIo);
+      Reflect.set(globalThis, 'requestAnimationFrame', origRaf);
+      Reflect.set(globalThis, 'cancelAnimationFrame', origCaf);
+      Reflect.set(globalThis, 'document', origDoc);
+    }
+  });
+});

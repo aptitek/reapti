@@ -32,5 +32,79 @@ describe('dom-utils shared helpers', () => {
     domUtils.cancelTick(id);
     expect(typeof domUtils.watchResize(null, () => {})).toBe('function');
     expect(typeof domUtils.watchTheme(() => {})).toBe('function');
+    expect(typeof domUtils.watchVisibility(null, () => {})).toBe('function');
+    const visEvents: boolean[] = [];
+    const prevIo = globalThis.IntersectionObserver;
+    const ioBox: {
+      cb?: (entries: Array<{ isIntersecting: boolean }>) => void;
+    } = {};
+    let ioOpts: IntersectionObserverInit | undefined;
+    let observedEl: Element | null = null;
+    let disconnected = 0;
+    Reflect.set(
+      globalThis,
+      'IntersectionObserver',
+      class {
+        constructor(
+          cb: (entries: Array<{ isIntersecting: boolean }>) => void,
+          opts?: IntersectionObserverInit
+        ) {
+          ioBox.cb = cb;
+          ioOpts = opts;
+        }
+        observe(el: Element) {
+          observedEl = el;
+        }
+        disconnect() {
+          disconnected += 1;
+        }
+      }
+    );
+    try {
+      const targetEl = {} as Element;
+      const stopVis = domUtils.watchVisibility(targetEl, (v) =>
+        visEvents.push(v)
+      );
+      ioBox.cb?.([{ isIntersecting: false }, { isIntersecting: true }]);
+      stopVis();
+      expect(ioOpts).toEqual({ threshold: 0.01 });
+      expect(observedEl).toBe(targetEl);
+      expect(visEvents).toEqual([false, true]);
+      expect(disconnected).toBe(1);
+    } finally {
+      Reflect.set(globalThis, 'IntersectionObserver', prevIo);
+    }
+
+    expect(domUtils.readCachedRect(null)).toBeUndefined();
+    expect(domUtils.readCachedRect({})).toBeUndefined();
+    let reads = 0;
+    const rectHost = {
+      getBoundingClientRect: () => {
+        reads += 1;
+        return { left: reads, top: 2, width: 100, height: 50 };
+      },
+    };
+    expect(domUtils.readCachedRect(rectHost)).toEqual({
+      left: 1,
+      top: 2,
+      width: 100,
+      height: 50,
+    });
+    expect(domUtils.readCachedRect(rectHost)).toEqual({
+      left: 1,
+      top: 2,
+      width: 100,
+      height: 50,
+    });
+    expect(reads).toBe(1);
+    domUtils.clearCachedRect(null);
+    domUtils.clearCachedRect(rectHost);
+    expect(domUtils.readCachedRect(rectHost)).toEqual({
+      left: 2,
+      top: 2,
+      width: 100,
+      height: 50,
+    });
+    expect(reads).toBe(2);
   });
 });

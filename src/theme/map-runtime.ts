@@ -15,71 +15,60 @@ import {
 export { mapState, mapStyle };
 
 type MapResolved = ReturnType<typeof mapState.resolveState>;
-type CameraOpts = {
-  readonly center?: [number, number];
-  readonly zoom?: number;
-  readonly pitch?: number;
-  readonly bearing?: number;
-  readonly duration?: number;
-};
-type MapInstanceLike = {
-  readonly easeTo: (o: CameraOpts) => void;
-  readonly flyTo: (o: CameraOpts) => void;
-  readonly zoomIn: () => void;
-  readonly zoomOut: () => void;
-  readonly resize: () => void;
-  readonly remove: () => void;
-  readonly on?: (ev: string, fn: () => void) => void;
-};
-type MapDomNode = {
-  readonly getAttribute: (name: string) => string | null;
-  readonly setAttribute: (name: string, value: string) => void;
-  readonly querySelector?: (sel: string) => MapDomNode | null;
-  readonly closest?: (sel: string) => MapDomNode | null;
-  readonly addEventListener?: (
+type CameraOpts = Readonly<
+  Partial<Record<'zoom' | 'pitch' | 'bearing' | 'duration', number>>
+> & { readonly center?: [number, number] };
+type MapInstanceLike = Readonly<{
+  easeTo: (o: CameraOpts) => void;
+  flyTo: (o: CameraOpts) => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resize: () => void;
+  remove: () => void;
+  on?: (ev: string, fn: () => void) => void;
+}>;
+type MapDomNode = Readonly<{
+  getAttribute: (name: string) => string | null;
+  setAttribute: (name: string, value: string) => void;
+  querySelector?: (sel: string) => MapDomNode | null;
+  closest?: (sel: string) => MapDomNode | null;
+  addEventListener?: (
     t: string,
     fn: (e: { readonly stopPropagation: () => void }) => void
   ) => void;
-};
-type MapMountSpec = {
-  readonly container: HTMLElement;
-  readonly state: MapResolved;
-  readonly style: string | StyleSpecification;
-  readonly pinEl: MapDomNode | null;
-};
+}>;
+type MapMountSpec = Readonly<{
+  container: HTMLElement;
+  state: MapResolved;
+  style: string | StyleSpecification;
+  pinEl: MapDomNode | null;
+}>;
 type MapFactory = { readonly mount: (spec: MapMountSpec) => MapInstanceLike };
-type MapEntry = {
-  readonly map: MapInstanceLike;
-  readonly root: MapDomNode;
-  readonly state: MapResolved;
-  readonly onFoldChange?: (f: boolean) => void;
-};
-type MountOpts = {
-  readonly factory?: MapFactory;
-  readonly onFoldChange?: (f: boolean) => void;
-};
-
+type MapEntry = Readonly<{
+  map: MapInstanceLike;
+  root: MapDomNode;
+  state: MapResolved;
+  onFoldChange?: (f: boolean) => void;
+}>;
+type MountOpts = Readonly<{
+  factory?: MapFactory;
+  onFoldChange?: (f: boolean) => void;
+}>;
 const HOST_ENTRIES = new WeakMap<MapDomNode, MapEntry>();
 const ROOT_ENTRIES = new WeakMap<MapDomNode, MapEntry>();
-
-const initPitch = (s: MapResolved): number => (s.startsFolded ? 0 : s.pitch);
-const initBearing = (s: MapResolved): number =>
-  s.startsFolded ? 0 : s.bearing;
-
-type MapLibLike<M extends MapInstanceLike = MapInstanceLike> = {
-  readonly Map: new (opts: MapOptions) => M;
-  readonly Marker: new (opts: MarkerOptions) => {
+type MapLibLike<M extends MapInstanceLike = MapInstanceLike> = Readonly<{
+  Map: new (opts: MapOptions) => M;
+  Marker: new (opts: MarkerOptions) => {
     readonly setLngLat: (ll: [number, number]) => {
       readonly addTo: (m: M) => unknown;
     };
   };
-};
+}>;
 
 const asHtmlEl = (el: MapDomNode | null): HTMLElement | undefined =>
   typeof HTMLElement !== 'undefined' && el instanceof HTMLElement
     ? el
     : undefined;
-
 function addDomMarker<M extends MapInstanceLike>(
   lib: MapLibLike<M>,
   map: M,
@@ -90,7 +79,10 @@ function addDomMarker<M extends MapInstanceLike>(
     .setLngLat([spec.state.lon, spec.state.lat])
     .addTo(map);
 }
-
+const mapPixelRatio = (): number =>
+  typeof globalThis.window === 'undefined'
+    ? 1
+    : Math.min(globalThis.window.devicePixelRatio || 1, 1.5);
 function createDefaultFactory<M extends MapInstanceLike>(
   lib: MapLibLike<M>
 ): MapFactory {
@@ -101,14 +93,17 @@ function createDefaultFactory<M extends MapInstanceLike>(
         style,
         center: [state.lon, state.lat],
         zoom: state.zoom,
-        pitch: initPitch(state),
-        bearing: initBearing(state),
+        pitch: state.startsFolded ? 0 : state.pitch,
+        bearing: state.startsFolded ? 0 : state.bearing,
         maxPitch: state.maxPitch,
         interactive: state.interactive,
         attributionControl: false,
+        renderWorldCopies: false,
+        pixelRatio: mapPixelRatio(),
         canvasContextAttributes: {
-          preserveDrawingBuffer: true,
-          antialias: true,
+          preserveDrawingBuffer: state.foldable,
+          antialias: false,
+          powerPreference: 'low-power',
         },
       });
       addDomMarker(lib, map, { state, pinEl });
@@ -118,10 +113,8 @@ function createDefaultFactory<M extends MapInstanceLike>(
 }
 
 const defaultFactory: MapFactory = createDefaultFactory(maplibregl);
-
 const qNode = (r: MapDomNode, s: string): MapDomNode | null =>
   r.querySelector ? r.querySelector(s) : null;
-
 const pushTex = (
   ctrl: NonNullable<ReturnType<typeof getPaperFoldMeshController>>,
   cvs: MapDomNode,
@@ -129,7 +122,6 @@ const pushTex = (
 ) => {
   if (force || ctrl.getProgress() > 0) ctrl.setTextureSource(Object(cvs));
 };
-
 const syncMeshTexture = (root: MapDomNode, force: boolean): void => {
   const ctrl = getPaperFoldMeshController(qNode(root, '.paper_fold_root'));
   if (!ctrl) return;
@@ -172,7 +164,6 @@ const findPin = (root: MapDomNode, showPin: boolean): MapDomNode | null =>
   showPin && root.querySelector ? root.querySelector('.map_pin_anchor') : null;
 const pickFactory = (opts: MountOpts): MapFactory =>
   opts.factory ?? defaultFactory;
-
 function bindMapEvents(
   host: MapDomNode,
   root: MapDomNode,
@@ -183,7 +174,6 @@ function bindMapEvents(
   });
   map.on?.('render', () => syncMeshTexture(root, false));
 }
-
 function createEntry(
   host: HTMLElement,
   state: MapResolved,
@@ -200,22 +190,18 @@ function createEntry(
   bindMapEvents(host, root, map);
   return { map, root, state, onFoldChange: opts.onFoldChange };
 }
-
 function scheduleAutoUnfold(entry: MapEntry): void {
   if (!entry.state.startsFolded || entry.state.initialFolded) return;
   setTimeout(() => setFoldState(entry, false), 260);
 }
-
 const isSkipped = (host: HTMLElement, st: MapResolved): boolean =>
   st.disableWebGL || HOST_ENTRIES.has(host);
-
 function registerEntry(host: HTMLElement, entry: MapEntry | null): void {
   if (!entry) return;
   HOST_ENTRIES.set(host, entry);
   ROOT_ENTRIES.set(entry.root, entry);
   scheduleAutoUnfold(entry);
 }
-
 function mountHost(
   host: HTMLElement | null,
   state: MapResolved,
@@ -225,16 +211,9 @@ function mountHost(
   registerEntry(host, createEntry(host, state, opts));
 }
 
-const closestRoot = (
-  target: EventTarget | null | undefined
-): MapDomNode | null => {
-  const hit = domUtils.closest(target, '.map_root');
+const closestRoot = (t: EventTarget | null | undefined): MapDomNode | null => {
+  const hit = domUtils.closest(t, '.map_root');
   return hit && typeof hit === 'object' ? Object(hit) : null;
-};
-
-const findEntry = (target: EventTarget | null | undefined): MapEntry | null => {
-  const root = closestRoot(target);
-  return root ? (ROOT_ENTRIES.get(root) ?? null) : null;
 };
 
 const ACTION_MAP: Readonly<
@@ -262,7 +241,8 @@ function runAction(
   target: EventTarget | null | undefined,
   action: 'zoom-in' | 'zoom-out' | 'reset' | 'toggle-fold'
 ): void {
-  const entry = findEntry(target);
+  const root = closestRoot(target);
+  const entry = root ? ROOT_ENTRIES.get(root) : undefined;
   if (entry) ACTION_MAP[action](entry);
 }
 

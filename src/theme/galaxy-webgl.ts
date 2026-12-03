@@ -1,6 +1,8 @@
+import { galaxyFrameMath } from './galaxy-frame-math';
 import {
   DEFAULT_GALAXY_PALETTE,
   GALAXY_SHADERS,
+  GALAXY_UNIFORM_KEYS,
   galaxyShaders,
   type GalaxyCanvasHost,
   type GalaxyConfig,
@@ -38,10 +40,13 @@ export interface GalaxyRenderer {
   readonly destroy: () => void;
 }
 
+type Loc = WebGLUniformLocation | null;
+type GalaxyUniformLocs = (name: (typeof GALAXY_UNIFORM_KEYS)[number]) => Loc;
+
 interface GalaxyGlBundle {
   readonly gl: GalaxyGlContext;
   readonly program: WebGLProgram;
-  readonly quadBuffer: WebGLBuffer | null;
+  readonly locs: GalaxyUniformLocs;
 }
 
 interface GalaxyFrameModel {
@@ -53,7 +58,8 @@ interface GalaxyFrameModel {
   readonly aspect: number;
 }
 
-const QUAD_VERTS = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+const TRI_VERTS = new Float32Array([-1, -1, 3, -1, -1, 3]);
+const TAU = Math.PI * 2;
 
 const buildProgram = (gl: GalaxyGlContext): WebGLProgram | null =>
   webglProgram.createProgram(
@@ -64,18 +70,35 @@ const buildProgram = (gl: GalaxyGlContext): WebGLProgram | null =>
 
 const openGlContext = (c: GalaxyCanvasHost): GalaxyGlContext | null =>
   c.getContext
-    ? c.getContext('webgl', { alpha: true, premultipliedAlpha: true })
+    ? c.getContext('webgl', {
+        alpha: true,
+        premultipliedAlpha: true,
+        depth: false,
+        stencil: false,
+        antialias: false,
+        powerPreference: 'low-power',
+      })
     : null;
+
+function bindStaticQuad(gl: GalaxyGlContext, program: WebGLProgram): void {
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, TRI_VERTS, gl.STATIC_DRAW);
+  gl.useProgram(program);
+  const posLoc = gl.getAttribLocation(program, 'position');
+  if (posLoc < 0) return;
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+}
 
 function acquireBundle(canvas: GalaxyCanvasHost): GalaxyGlBundle | null {
   const gl = openGlContext(canvas);
   if (!gl) return null;
   const program = buildProgram(gl);
   if (!program) return null;
-  const quadBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, QUAD_VERTS, gl.STATIC_DRAW);
-  return { gl, program, quadBuffer };
+  bindStaticQuad(gl, program);
+  const locs = webglProgram.cacheUniforms(gl, program, GALAXY_UNIFORM_KEYS);
+  return { gl, program, locs };
 }
 
 function writeCanvasDims(
@@ -88,56 +111,70 @@ function writeCanvasDims(
   canvas.setAttribute('height', String(ph));
 }
 
-const setVec3Uniform = (b: GalaxyGlBundle, name: string, v: GalaxyVec3): void =>
-  b.gl.uniform3f(b.gl.getUniformLocation(b.program, name), v[0], v[1], v[2]);
+const setVec3 = (gl: GalaxyGlContext, loc: Loc, v: GalaxyVec3): void =>
+  gl.uniform3f(loc, v[0], v[1], v[2]);
+function syncPaletteUniforms(b: GalaxyGlBundle, m: GalaxyFrameModel): void {
+  const { gl, locs } = b;
+  const bake = (v: GalaxyVec3) =>
+    galaxyFrameMath.bakeStarColor(v, m.pal, m.cfg);
+  setVec3(gl, locs('uBgColor'), m.pal.bg);
+  setVec3(gl, locs('uSurfaceColor'), m.pal.surface);
+  setVec3(gl, locs('uStarRed'), bake(m.pal.starRed));
+  setVec3(gl, locs('uStarYellow'), bake(m.pal.starYellow));
+  setVec3(gl, locs('uStarBlue'), bake(m.pal.starBlue));
+  setVec3(gl, locs('uStarWhite'), m.pal.starWhite);
+}
 
-function uploadMotionUniforms(
+function syncStaticUniforms(b: GalaxyGlBundle, m: GalaxyFrameModel): void {
+  const { gl, locs } = b;
+  const c = m.cfg;
+  const sector = TAU / Math.max(1, Math.floor(c.spikeCount + 0.5));
+  gl.viewport(0, 0, m.pw, m.ph);
+  gl.uniform4f(
+    locs('uSpCfg'),
+    Math.cos(c.spikeAngleRad),
+    Math.sin(c.spikeAngleRad),
+    sector,
+    0.5 * sector
+  );
+  gl.uniform2f(locs('uFocalScale'), m.aspect, 1);
+  gl.uniform2f(locs('uFocalOff'), c.focalX * m.aspect, c.focalY);
+  syncPaletteUniforms(b, m);
+}
+
+function uploadLayerUniforms(
+  b: GalaxyGlBundle,
+  c: GalaxyConfig,
+  ss: number
+): void {
+  const { scales, fades } = galaxyFrameMath.computeLayers(c, ss);
+  b.gl.uniform4f(b.locs('uLayerScale'), scales[0], scales[1], scales[2], 0);
+  b.gl.uniform4f(b.locs('uLayerFade'), fades[0], fades[1], fades[2], 0);
+}
+function uploadFrameUniforms(
   b: GalaxyGlBundle,
   m: GalaxyFrameModel,
   t: number
 ): void {
-  const { gl, program } = b;
-  const loc = (k: string) => gl.getUniformLocation(program, k);
+  const { gl, locs } = b;
   const c = m.cfg;
-  gl.uniform1f(loc('uTime'), t);
-  gl.uniform3f(loc('uResolution'), m.pw, m.ph, m.aspect);
-  gl.uniform2f(loc('uFocal'), c.focalX, c.focalY);
-  gl.uniform2f(loc('uRotation'), c.rotX, c.rotY);
-  gl.uniform1f(loc('uStarSpeed'), t * c.starSpeed * 0.1);
-  gl.uniform1f(loc('uDensity'), c.density);
-  gl.uniform1f(loc('uHueShift'), c.hueShift);
-  gl.uniform1f(loc('uSpeed'), c.speed);
-  gl.uniform1f(loc('uRotationSpeed'), c.rotationSpeed);
-}
-
-const forceDir = (m: GalaxyConfig['repulsionMode']): number =>
-  m === 'attract' ? 1 : -1;
-
-function uploadEffectUniforms(b: GalaxyGlBundle, m: GalaxyFrameModel): void {
-  const { gl, program } = b;
-  const loc = (k: string) => gl.getUniformLocation(program, k);
-  const c = m.cfg;
-  gl.uniform2f(loc('uMouse'), m.ptr.x, m.ptr.y);
-  gl.uniform1f(loc('uGlowIntensity'), c.glowIntensity);
-  gl.uniform1f(loc('uSaturation'), c.saturation);
-  gl.uniform1f(loc('uMouseRepulsion'), c.mouseRepulsion ? 1 : 0);
-  gl.uniform1f(loc('uRepulsionDir'), forceDir(c.repulsionMode));
-  gl.uniform1f(loc('uTwinkleIntensity'), c.twinkleIntensity);
-  gl.uniform1f(loc('uRepulsionStrength'), c.repulsionStrength);
-  gl.uniform1f(loc('uMouseActiveFactor'), m.ptr.active);
-  gl.uniform1f(loc('uAutoCenterRepulsion'), c.autoCenterRepulsion);
-  gl.uniform1f(loc('uTransparent'), c.transparent ? 1 : 0);
-  gl.uniform1f(loc('uSpikeCount'), c.spikeCount);
-  gl.uniform1f(loc('uSpikeAngle'), c.spikeAngleRad);
-}
-
-function uploadColorUniforms(b: GalaxyGlBundle, p: GalaxyPalette): void {
-  setVec3Uniform(b, 'uBgColor', p.bg);
-  setVec3Uniform(b, 'uSurfaceColor', p.surface);
-  setVec3Uniform(b, 'uStarRed', p.starRed);
-  setVec3Uniform(b, 'uStarYellow', p.starYellow);
-  setVec3Uniform(b, 'uStarBlue', p.starBlue);
-  setVec3Uniform(b, 'uStarWhite', p.starWhite);
+  const ss = t * c.starSpeed * 0.1;
+  const rep = galaxyFrameMath.resolveRepulsion(c, m.ptr, m.aspect);
+  const rot = galaxyFrameMath.computeRotMatrix(c, t);
+  const light = galaxyFrameMath.isLightBg(m.pal.bg);
+  const trans = c.transparent ? 1 : 0;
+  gl.uniform4f(
+    locs('uFrameA'),
+    t * c.speed,
+    ss,
+    0.048 * c.glowIntensity,
+    c.twinkleIntensity
+  );
+  gl.uniform4f(locs('uFrameB'), rep.repK, light, trans, c.spikeCount);
+  gl.uniform4f(locs('uRot'), rot.m00, rot.m01, rot.m10, rot.m11);
+  uploadLayerUniforms(b, c, ss);
+  gl.uniform2f(locs('uRepCenter'), rep.cx, rep.cy);
+  gl.uniform2f(locs('uPanOff'), rep.px, rep.py);
 }
 
 function renderGalaxyPass(
@@ -145,21 +182,12 @@ function renderGalaxyPass(
   m: GalaxyFrameModel,
   t: number
 ): void {
-  const { gl, program, quadBuffer } = b;
-  gl.viewport(0, 0, m.pw, m.ph);
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.useProgram(program);
-  const posLoc = gl.getAttribLocation(program, 'position');
-  if (posLoc >= 0) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+  if (m.cfg.transparent) {
+    b.gl.clearColor(0, 0, 0, 0);
+    b.gl.clear(b.gl.COLOR_BUFFER_BIT);
   }
-  uploadMotionUniforms(b, m, t);
-  uploadEffectUniforms(b, m);
-  uploadColorUniforms(b, m.pal);
-  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  uploadFrameUniforms(b, m, t);
+  b.gl.drawArrays(b.gl.TRIANGLES, 0, 3);
 }
 
 function computeResizedModel(
@@ -182,11 +210,16 @@ function bindRendererState(
   const read = (): GalaxyFrameModel => [...box][0];
   const write = (next: GalaxyFrameModel): void =>
     void (box.clear(), box.add(next));
+  const syncWrite = (next: GalaxyFrameModel): void => (
+    write(next),
+    syncStaticUniforms(bundle, next)
+  );
+  syncStaticUniforms(bundle, initial);
   return {
     render: (timeSec) => renderGalaxyPass(bundle, read(), timeSec),
-    resize: (w, h) => write(computeResizedModel(canvas, read(), [w, h])),
-    setConfig: (cfg) => write({ ...read(), cfg }),
-    setPalette: (pal) => write({ ...read(), pal }),
+    resize: (w, h) => syncWrite(computeResizedModel(canvas, read(), [w, h])),
+    setConfig: (cfg) => syncWrite({ ...read(), cfg }),
+    setPalette: (pal) => syncWrite({ ...read(), pal }),
     setPointer: (ptr) => write({ ...read(), ptr }),
     getPointer: () => read().ptr,
     destroy: () =>
@@ -211,6 +244,4 @@ function createGalaxyRenderer(
   });
 }
 
-export const galaxyWebgl = {
-  createGalaxyRenderer,
-} as const;
+export const galaxyWebgl = { createGalaxyRenderer } as const;

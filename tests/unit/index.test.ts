@@ -44,7 +44,6 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof atoms.CollectionHeader).toBe('function');
     expect(typeof atoms.GridTrackLayout).toBe('function');
     expect(typeof atoms.MediaSurface).toBe('function');
-    expect(typeof atoms.FieldErrorAlert).toBe('function');
     expect(typeof atoms.GaugeFrame).toBe('function');
     expect(typeof atoms.Confetti).toBe('function');
     expect(typeof atoms.HoldButton).toBe('function');

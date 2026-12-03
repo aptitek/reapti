@@ -98,8 +98,11 @@ const resolveBearMax = (p: MapProps) => ({
   bearing: p.bearing ?? -25,
   maxPitch: p.maxPitch ?? 85,
 });
-const startsFoldedOf = (f: boolean, init: boolean, auto: boolean): boolean =>
-  f && (init || auto);
+const startsFoldedOf = (o: {
+  readonly foldable: boolean;
+  readonly initialFolded: boolean;
+  readonly unfoldOnLoad: boolean;
+}): boolean => o.foldable && (o.initialFolded || o.unfoldOnLoad);
 
 function resolveFold(p: MapProps) {
   const foldable = p.foldable ?? true;
@@ -109,7 +112,7 @@ function resolveFold(p: MapProps) {
     foldable,
     initialFolded,
     unfoldOnLoad,
-    startsFolded: startsFoldedOf(foldable, initialFolded, unfoldOnLoad),
+    startsFolded: startsFoldedOf({ foldable, initialFolded, unfoldOnLoad }),
   };
 }
 
@@ -117,10 +120,36 @@ const resolvePinInter = (p: MapProps) => ({
   showPin: p.showPin ?? true,
   interactive: p.interactive ?? true,
 });
+const WEBGL2_CACHE = new WeakMap<object, boolean>();
+
+const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null;
+const loseExt = (ext: unknown): void => {
+  if (!isObj(ext)) return;
+  const lose = Reflect.get(Object(ext), 'loseContext');
+  if (typeof lose === 'function') Reflect.apply(lose, ext, []);
+};
+
+const releaseWebGl2 = (ctx: WebGL2RenderingContext | null): void => {
+  if (!ctx) return;
+  const getExt = Reflect.get(ctx, 'getExtension');
+  if (typeof getExt === 'function')
+    loseExt(Reflect.apply(getExt, ctx, ['WEBGL_lose_context']));
+};
+
+function probeWebGl2(doc: Document): boolean {
+  const ctx = doc.createElement('canvas').getContext('webgl2');
+  releaseWebGl2(ctx);
+  return Boolean(ctx);
+}
+
 const hasWebGl2 = (): boolean => {
-  if (typeof globalThis.document === 'undefined') return true;
-  const cvs = globalThis.document.createElement('canvas');
-  return Boolean(cvs.getContext('webgl2'));
+  const doc = globalThis.document;
+  if (typeof doc === 'undefined') return true;
+  const cached = WEBGL2_CACHE.get(doc);
+  if (cached !== undefined) return cached;
+  const supported = probeWebGl2(doc);
+  WEBGL2_CACHE.set(doc, supported);
+  return supported;
 };
 
 const resolveVisualFlags = (p: MapProps) => ({

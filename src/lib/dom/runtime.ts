@@ -92,10 +92,10 @@ function buildObserverInit(
   el: HTMLElement,
   options: IntersectionOptions
 ): IntersectionObserverInit {
-  return {
-    root: resolveObserverRoot(el, options.rootSelector),
-    rootMargin: options.rootMargin ?? '200px',
-  };
+  const root = resolveObserverRoot(el, options.rootSelector);
+  return options.rootMargin
+    ? { root, rootMargin: options.rootMargin }
+    : { root };
 }
 
 function startObserver(
@@ -121,6 +121,19 @@ function observeIntersection(
   return startObserver(el, onEnter, options ?? {});
 }
 
+function observeVisibility(
+  el: Element | null,
+  onChange: (visible: boolean) => void
+): () => void {
+  if (!el || typeof IntersectionObserver !== 'function') return () => undefined;
+  const observer = new IntersectionObserver(
+    (entries) => entries.forEach((e) => onChange(e.isIntersecting)),
+    { threshold: 0.01 }
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
 export const runtimeDom = {
   createStateSlot,
   createRafDriver,
@@ -128,4 +141,5 @@ export const runtimeDom = {
   prefersReducedMotion,
   resolveItemPosition,
   observeIntersection,
+  observeVisibility,
 } as const;

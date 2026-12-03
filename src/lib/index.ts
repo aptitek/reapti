@@ -13,6 +13,42 @@ export {
   type ShadowUpgradeSpec,
 } from './dom/shadow.ts';
 export {
+  blackholeBackdrop,
+  type BlackholeViewport,
+  type StarDrawSpec,
+} from './graphics/blackhole-backdrop.ts';
+export { blackholeHorizon } from './graphics/blackhole-horizon.ts';
+export {
+  blackholeObservers,
+  type BlackholeDriverState,
+  type BlackholeObserverHost,
+} from './graphics/blackhole-observers.ts';
+export { blackholePalette } from './graphics/blackhole-palette.ts';
+export {
+  blackholeRenderer,
+  type BlackholeFrameInput,
+} from './graphics/blackhole-renderer.ts';
+export {
+  blackholeRuntime,
+  type BlackholeCanvasHost,
+  type BlackholeInstance,
+} from './graphics/blackhole-runtime.ts';
+export {
+  BLACKHOLE_DISK_ASPECT,
+  BLACKHOLE_HORIZON_RADIUS,
+  BLACKHOLE_TILT_RAD,
+  DEFAULT_BLACKHOLE_PALETTE,
+  DEFAULT_BLACKHOLE_SEED,
+  blackholeSimulation,
+  type BlackholeConfig,
+  type BlackholeDust,
+  type BlackholeField,
+  type BlackholeFinish,
+  type BlackholePalette,
+  type BlackholeSize,
+  type BlackholeStar,
+} from './graphics/blackhole-simulation.ts';
+export {
   canvasGraphics,
   type CanvasMetrics,
   type GlAttribSpec,

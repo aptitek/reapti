@@ -151,8 +151,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     Reflect.deleteProperty(globalThis, 'window');
     expect(galaxyShaders.isGalaxyWebGLSupported()).toBe(false);
     expect(galaxyShaders.measureGalaxyCanvas({})).toEqual({
-      pw: 480,
-      ph: 270,
+      pw: 384,
+      ph: 216,
       aspect: 640 / 360,
     });
 
@@ -165,8 +165,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(
       galaxyShaders.measureGalaxyCanvas({ clientWidth: 0, clientHeight: 0 })
     ).toEqual({
-      pw: 480,
-      ph: 270,
+      pw: 384,
+      ph: 216,
       aspect: 640 / 360,
     });
 
@@ -182,8 +182,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(
       galaxyShaders.measureGalaxyCanvas({ clientWidth: 500, clientHeight: 250 })
     ).toEqual({
-      pw: 375,
-      ph: 188,
+      pw: 300,
+      ph: 150,
       aspect: 2,
     });
     expect(galaxyShaders.measureGalaxyCanvas({}, [0.2, 0.2])).toEqual({
@@ -192,8 +192,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
       aspect: 0.2,
     });
     expect(galaxyShaders.measureGalaxyCanvas({}, [300, 150])).toEqual({
-      pw: 225,
-      ph: 113,
+      pw: 180,
+      ph: 90,
       aspect: 2,
     });
 
@@ -205,20 +205,20 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(
       galaxyShaders.measureGalaxyCanvas({ clientWidth: 400, clientHeight: 200 })
     ).toEqual({
-      pw: 150,
-      ph: 75,
+      pw: 120,
+      ph: 60,
       aspect: 2,
     });
   });
 
-  it('separates deformed StarCore from undeformed screen-space StarSpikes in GLSL shaders', () => {
+  it('separates StarCore from StarSpikes with 2x2 quadrant optimization in GLSL shaders', () => {
     expect(GALAXY_SHADERS.vertex).toContain('attribute vec2 position;');
     expect(GALAXY_SHADERS.fragment).toContain('float StarCore(float d)');
     expect(GALAXY_SHADERS.fragment).toContain(
       'float StarSpikes(vec2 q,float flare,vec4 sc)'
     );
-    expect(GALAXY_SHADERS.fragment).toContain('uSpikeCount');
-    expect(GALAXY_SHADERS.fragment).toContain('uSpikeAngle');
+    expect(GALAXY_SHADERS.fragment).toContain('uSpCfg');
+    expect(GALAXY_SHADERS.fragment).toContain('uFrameB');
     expect(GALAXY_SHADERS.fragment).toContain('KelvinColor');
     expect(GALAXY_SHADERS.fragment).not.toContain('MAT45');
     expect(galaxyShaders.isGalaxyWebGLSupported()).toBe(false);

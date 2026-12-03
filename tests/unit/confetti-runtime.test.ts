@@ -114,9 +114,9 @@ describe('confettiRuntime', () => {
     });
     expect(inst).not.toBeNull();
     if (!inst) return;
-    expect(host.width).toBe(600);
-    expect(host.height).toBe(300);
-    expect(transforms[0]).toEqual([2, 0, 0, 2, 0, 0]);
+    expect(host.width).toBe(300);
+    expect(host.height).toBe(150);
+    expect(transforms[0]).toEqual([1, 0, 0, 1, 0, 0]);
 
     inst.fire();
     expect(inst.getParticleCount()).toBe(4);
@@ -127,6 +127,20 @@ describe('confettiRuntime', () => {
     expect(inst.getParticleCount()).toBe(6);
     expect(rafQueue).toHaveLength(1);
 
+    // Hidden document defers stepping without draining particles
+    Object.defineProperty(globalThis, 'document', {
+      value: { hidden: true },
+      configurable: true,
+      writable: true,
+    });
+    inst.renderStep();
+    expect(inst.getParticleCount()).toBe(6);
+    Object.defineProperty(globalThis, 'document', {
+      value: { hidden: false },
+      configurable: true,
+      writable: true,
+    });
+
     // Step 1 advances ticks from 0 -> 1
     inst.renderStep();
     expect(inst.getParticleCount()).toBe(6);
@@ -136,8 +150,8 @@ describe('confettiRuntime', () => {
     expect(idleCount).toBe(1);
 
     inst.resize(500, 250);
-    expect(host.width).toBe(1000);
-    expect(host.height).toBe(500);
+    expect(host.width).toBe(500);
+    expect(host.height).toBe(250);
 
     inst.fire({ particleCount: 3, ticks: 10 });
     expect(inst.getParticleCount()).toBe(3);
@@ -153,8 +167,12 @@ describe('confettiRuntime', () => {
   });
 
   it('respects prefers-reduced-motion unless disabled in options', () => {
+    const queries: string[] = [];
     Object.defineProperty(globalThis, 'matchMedia', {
-      value: () => ({ matches: true }),
+      value: (q: string) => {
+        queries.push(q);
+        return { matches: true };
+      },
       configurable: true,
       writable: true,
     });
@@ -162,12 +180,34 @@ describe('confettiRuntime', () => {
     const inst = confettiRuntime.createInstance(host, {
       options: { particleCount: 5 },
     });
-    inst?.fire();
-    expect(inst?.getParticleCount()).toBe(0);
+    expect(inst).not.toBeNull();
+    if (!inst) return;
+    inst.fire();
+    expect(queries).toContain('(prefers-reduced-motion: reduce)');
+    expect(inst.getParticleCount()).toBe(0);
 
-    inst?.fire({ particleCount: 5, disableForReducedMotion: false });
-    expect(inst?.getParticleCount()).toBe(5);
-    inst?.destroy();
+    inst.fire({ particleCount: 5, disableForReducedMotion: false });
+    expect(inst.getParticleCount()).toBe(5);
+    inst.fire({ particleCount: 80, disableForReducedMotion: false });
+    inst.fire({ particleCount: 80, disableForReducedMotion: false });
+    expect(inst.getParticleCount()).toBe(140);
+    inst.destroy();
+  });
+
+  it('allows globalOptions to override reduced motion and resize', () => {
+    Object.defineProperty(globalThis, 'matchMedia', {
+      value: () => ({ matches: true }),
+      configurable: true,
+      writable: true,
+    });
+    const { host } = createCanvasStub();
+    const instGlobalOff = confettiRuntime.createInstance(host, {
+      globalOptions: { resize: false, disableForReducedMotion: false },
+      options: { particleCount: 4 },
+    });
+    instGlobalOff?.fire();
+    expect(instGlobalOff?.getParticleCount()).toBe(4);
+    instGlobalOff?.destroy();
   });
 
   it('mounts canvas with object ref, callback ref, manualstart, and cleanup', () => {
@@ -245,11 +285,15 @@ describe('confettiRuntime', () => {
     const { ctx } = createCtxStub();
     let removed = false;
     let appended = false;
+    const overlayAttrs = new Map<string, string>();
+    const overlayTags: string[] = [];
     const mockCanvas = {
       width: 300,
       height: 150,
-      style: {},
-      setAttribute: () => undefined,
+      style: {} as Record<string, string>,
+      setAttribute: (k: string, v: string) => {
+        overlayAttrs.set(k, v);
+      },
       getContext: () => ctx,
       remove: () => {
         removed = true;
@@ -257,7 +301,10 @@ describe('confettiRuntime', () => {
     };
     Object.defineProperty(globalThis, 'document', {
       value: {
-        createElement: () => mockCanvas,
+        createElement: (tag: string) => {
+          overlayTags.push(tag);
+          return mockCanvas;
+        },
         body: {
           appendChild: () => {
             appended = true;
@@ -268,9 +315,20 @@ describe('confettiRuntime', () => {
       writable: true,
     });
     const inst = confettiRuntime.fireOverlay({ particleCount: 0, zIndex: 555 });
+    expect(overlayTags).toEqual(['canvas']);
+    expect(overlayAttrs.get('class')).toBe('confetti_overlay_canvas');
+    expect(overlayAttrs.get('aria-hidden')).toBe('true');
+    expect(mockCanvas.style.zIndex).toBe('555');
     expect(appended).toBe(true);
     expect(removed).toBe(true);
     expect(inst?.getParticleCount()).toBe(0);
+
+    removed = false;
+    const instDefaultZ = confettiRuntime.fireOverlay({ particleCount: 2 });
+    expect(mockCanvas.style.zIndex).toBe('9999');
+    expect(removed).toBe(false);
+    expect(instDefaultZ?.getParticleCount()).toBe(2);
+    instDefaultZ?.destroy();
 
     const brokenDocCanvas = {
       style: {},

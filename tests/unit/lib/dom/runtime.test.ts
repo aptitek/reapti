@@ -120,6 +120,22 @@ describe('runtimeDom', () => {
     const stopDefault = runtimeDom.observeIntersection(el, onEnter);
     stopDefault();
     expect(disconnectSpy).toHaveBeenCalledTimes(3);
+
+    expect(
+      runtimeDom.observeVisibility(null, () => undefined)()
+    ).toBeUndefined();
+    const visEvents: boolean[] = [];
+    const stopVis = runtimeDom.observeVisibility(el, (v) => visEvents.push(v));
+    cbBox.fn?.(
+      [
+        { isIntersecting: false } as IntersectionObserverEntry,
+        { isIntersecting: true } as IntersectionObserverEntry,
+      ],
+      mockObs
+    );
+    expect(visEvents).toEqual([false, true]);
+    stopVis();
+    expect(disconnectSpy).toHaveBeenCalledTimes(4);
     Reflect.set(globalThis, 'IntersectionObserver', origIo);
   });
 });

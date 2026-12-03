@@ -15,6 +15,7 @@ const SAVED = {
   caf: globalThis.cancelAnimationFrame,
   ro: globalThis.ResizeObserver,
   mo: globalThis.MutationObserver,
+  io: globalThis.IntersectionObserver,
 };
 
 function setGlobal(key: string, val: unknown): void {
@@ -37,6 +38,7 @@ afterEach(() => {
   setGlobal('cancelAnimationFrame', SAVED.caf);
   setGlobal('ResizeObserver', SAVED.ro);
   setGlobal('MutationObserver', SAVED.mo);
+  setGlobal('IntersectionObserver', SAVED.io);
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -187,6 +189,17 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
       }
     );
 
+    const ioDisconnect = vi.fn();
+    setGlobal(
+      'IntersectionObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {
+          ioDisconnect();
+        }
+      }
+    );
+
     vi.spyOn(performance, 'now').mockReturnValue(1000);
     const harness = createMockWebGlHarness();
     const rootEl = new FakeEl() as unknown as Element;
@@ -223,8 +236,12 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     expect(harness.getStats().drawCalls).toBe(drawsBeforeSkip);
     setGlobal('document', { documentElement: docRoot, hidden: false });
     firstTick?.(2000);
-    expect(harness.uniforms.get('uTime')).toBeCloseTo(1, 6);
-    expect(harness.uniforms.get('uMouseActiveFactor')).toBe(0);
+    expect(
+      (harness.uniforms.get('uFrameA') as readonly number[])[0]
+    ).toBeCloseTo(1, 6);
+    expect(
+      (harness.uniforms.get('uFrameB') as readonly number[])[0]
+    ).toBeCloseTo(0, 6);
 
     galaxyRuntime.handlePointerMove(rootEl, true, {
       clientX: 500,
@@ -233,8 +250,12 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     });
     const secondTick = [...rafQueue.values()].at(-1);
     secondTick?.(2500);
-    expect(harness.uniforms.get('uMouse')).toEqual([0.54, 0.54]);
-    expect(harness.uniforms.get('uMouseActiveFactor')).toBeCloseTo(0.08, 6);
+    const repCenter = harness.uniforms.get('uRepCenter') as readonly number[];
+    expect(repCenter[0]).toBeCloseTo(0.08, 6);
+    expect(repCenter[1]).toBeCloseTo(0.04, 6);
+    expect(
+      (harness.uniforms.get('uFrameB') as readonly number[])[0]
+    ).toBeCloseTo(-0.008, 6);
     galaxyRuntime.handlePointerMove(rootEl, true, {
       clientX: 120,
       clientY: 100,
@@ -242,8 +263,8 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     });
     galaxyRuntime.getInstance(rootEl)?.renderFrame(2516);
     expect(
-      (harness.uniforms.get('uMouse') as readonly [number, number])[0]
-    ).toBeLessThan(0.54);
+      (harness.uniforms.get('uRepCenter') as readonly [number, number])[0]
+    ).toBeLessThan(0.08);
 
     galaxyRuntime.handlePointerMove(rootEl, true, {
       clientX: -50,
@@ -255,7 +276,7 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     galaxyRuntime.handlePointerMove(rootEl, true, { clientX: 10, clientY: 10 });
 
     resizeCb?.([{ contentRect: { width: 900, height: 450 } }]);
-    expect(harness.uniforms.get('uResolution')).toEqual([675, 338, 2]);
+    expect(harness.getStats().viewportRect).toEqual([0, 0, 540, 270]);
 
     cssVars.set('--theme-background', '#002b36');
     mutationCb?.();
@@ -268,7 +289,7 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     const lastScheduledBeforeFreeze = [...rafQueue.keys()].at(-1);
     const queuedBeforeFreeze = rafQueue.size;
     galaxyRuntime.syncRoot(rootEl, frozenCfg);
-    expect(harness.uniforms.get('uSpikeCount')).toBe(8);
+    expect((harness.uniforms.get('uFrameB') as readonly number[])[3]).toBe(8);
     expect(cancelSpy).toHaveBeenCalledWith(lastScheduledBeforeFreeze);
     expect(rafQueue.size).toBe(queuedBeforeFreeze - 1);
 
@@ -283,18 +304,55 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     expect(cancelSpy).toHaveBeenCalledWith(resumedRafId);
 
     galaxyRuntime.handlePointerLeave(rootEl);
-    expect(harness.uniforms.get('uMouse')).toEqual([0.5, 0.5]);
-    expect(harness.uniforms.get('uMouseActiveFactor')).toBe(0);
+    expect(harness.uniforms.get('uRepCenter')).toEqual([0, 0]);
+    expect(
+      (harness.uniforms.get('uFrameB') as readonly number[])[0]
+    ).toBeCloseTo(0, 6);
 
     const cancelsBeforeCleanup = cancelSpy.mock.calls.length;
     cleanup!();
     expect(roDisconnect).toHaveBeenCalledTimes(1);
     expect(moDisconnect).toHaveBeenCalledTimes(1);
+    expect(ioDisconnect).toHaveBeenCalledTimes(1);
     expect(cancelSpy).toHaveBeenCalledTimes(cancelsBeforeCleanup);
     cleanup!();
     expect(cancelSpy).toHaveBeenCalledTimes(cancelsBeforeCleanup);
     expect(galaxyRuntime.getInstance(canvasHost)).toBeUndefined();
     expect(galaxyRuntime.getInstance(rootEl)).toBeUndefined();
+  });
+
+  it('pauses and resumes rAF when visibility changes via IntersectionObserver', () => {
+    let ioCb:
+      ((entries: Array<{ isIntersecting: boolean }>) => void) | undefined;
+    const cancelSpy = vi.fn();
+    let rafSeq = 0;
+    setGlobal('requestAnimationFrame', () => ++rafSeq);
+    setGlobal('cancelAnimationFrame', cancelSpy);
+    setGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+          ioCb = cb;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      }
+    );
+    const harness = createMockWebGlHarness();
+    const rootEl = new FakeEl() as unknown as Element;
+    const canvasHost = {
+      clientWidth: 200,
+      clientHeight: 100,
+      parentElement: rootEl,
+      getContext: () => harness.gl,
+    } as unknown as GalaxyCanvasHost;
+    const cleanup = galaxyRuntime.mountCanvas(canvasHost);
+    expect(rafSeq).toBe(1);
+    ioCb?.([{ isIntersecting: false }]);
+    expect(cancelSpy).toHaveBeenCalledWith(1);
+    ioCb?.([{ isIntersecting: true }]);
+    expect(rafSeq).toBe(2);
+    cleanup?.();
   });
 
   it('supports setTimeout timer fallback when rAF and observers are unavailable in headless environments', () => {
@@ -319,7 +377,7 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
       galaxyShaders.resolveGalaxyConfig({ spikeCount: 3 })
     );
     expect(harness.uniforms.get('uBgColor')).toEqual(DEFAULT_GALAXY_PALETTE.bg);
-    expect(harness.uniforms.get('uSpikeCount')).toBe(3);
+    expect((harness.uniforms.get('uFrameB') as readonly number[])[3]).toBe(3);
 
     const beforeDraws = harness.getStats().drawCalls;
     vi.advanceTimersByTime(60);

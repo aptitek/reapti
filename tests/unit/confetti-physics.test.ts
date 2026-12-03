@@ -28,12 +28,21 @@ function createMockCtx(): RecordedDraw {
       calls.push(`scale:${x},${Number(y.toFixed(2))}`),
     beginPath: () => calls.push('beginPath'),
     closePath: () => calls.push('closePath'),
-    moveTo: () => calls.push('moveTo'),
-    lineTo: () => calls.push('lineTo'),
-    arc: () => calls.push('arc'),
-    fillRect: () => calls.push('fillRect'),
+    moveTo: (x: number, y: number) =>
+      calls.push(`moveTo:${x.toFixed(2)},${y.toFixed(2)}`),
+    lineTo: (x: number, y: number) =>
+      calls.push(`lineTo:${x.toFixed(2)},${y.toFixed(2)}`),
+    arc: (x: number, y: number, r: number) =>
+      calls.push(`arc:${x},${y},${r.toFixed(2)}`),
+    fillRect: (...a: number[]) =>
+      calls.push(
+        `fillRect:${a[0]},${a[1].toFixed(2)},${a[2]},${a[3].toFixed(2)}`
+      ),
     fill: () => calls.push('fill'),
-    setTransform: () => calls.push('setTransform'),
+    setTransform: (...a: number[]) =>
+      calls.push(
+        `setTransform:${a.map((n) => Number(n.toFixed(3))).join(',')}`
+      ),
     set fillStyle(v: string) {
       fillStyles.push(v);
     },
@@ -119,6 +128,8 @@ describe('confettiPhysics', () => {
       themeColors
     );
     expect(withTheme.particleCount).toBe(0);
+    const capped = confettiPhysics.resolveOptions({ particleCount: 9999 });
+    expect(capped.particleCount).toBe(80);
     expect(withTheme.angle).toBe(60);
     expect(withTheme.spread).toBe(0);
     expect(withTheme.startVelocity).toBe(0);
@@ -248,13 +259,25 @@ describe('confettiPhysics', () => {
       colors: ['#268bd2'],
       shapes: ['square'],
     });
-    const square = confettiPhysics.createParticle(
-      baseOpts,
-      { width: 100, height: 100 },
-      () => 0
-    );
+    const square = {
+      ...confettiPhysics.createParticle(
+        baseOpts,
+        { width: 100, height: 100 },
+        () => 0.25
+      ),
+      shape: 'square' as const,
+      scalar: 2,
+      tiltAngle: Math.PI / 6,
+      wobble: Math.PI / 3,
+      tick: 0,
+    };
     const circle = { ...square, shape: 'circle' as const, flat: true, tick: 5 };
     const star = { ...square, shape: 'star' as const, tick: 2 };
+
+    expect(confettiPhysics.stepParticles([square], square.y)).toHaveLength(1);
+    expect(confettiPhysics.stepParticles([square], square.y - 1)).toHaveLength(
+      0
+    );
 
     confettiPhysics.drawFrame(rec.ctx, { width: 100, height: 100 }, [
       square,
@@ -262,14 +285,24 @@ describe('confettiPhysics', () => {
       star,
     ]);
 
-    expect(rec.calls[0]).toBe('clearRect:0,0,100,100');
+    expect(rec.calls[0]).toBe('setTransform:1,0,0,1,0,0');
+    expect(rec.calls[1]).toBe('clearRect:0,0,100,100');
     expect(rec.fillStyles).toEqual(['#268bd2', '#268bd2', '#268bd2']);
     expect(rec.alphas).toEqual([1, 0.5, 0.8]);
-    expect(rec.calls).toContain('fillRect');
-    expect(rec.calls).toContain('arc');
-    expect(rec.calls).toContain('moveTo');
-    expect(rec.calls.filter((c) => c === 'lineTo')).toHaveLength(9);
+    expect(rec.calls).toContain('setTransform:0.866,0.5,-0.25,0.433,50,50');
+    expect(rec.calls).toContain('setTransform:0.866,0.5,-0.5,0.866,50,50');
+    expect(rec.calls).toContain('fillRect:-12,-6.60,24,13.20');
+    expect(rec.calls).toContain('arc:0,0,7.80');
+    expect(rec.calls).toContain('beginPath');
+    expect(rec.calls).toContain('closePath');
+    expect(rec.calls.some((c) => c.startsWith('moveTo:0.00,-12.00'))).toBe(
+      true
+    );
+    expect(rec.calls.filter((c) => c.startsWith('lineTo:'))).toHaveLength(9);
     expect(rec.calls.filter((c) => c === 'fill')).toHaveLength(2);
-    expect(rec.calls).toContain('scale:1,1');
+    expect(rec.calls.filter((c) => c.startsWith('setTransform:'))).toHaveLength(
+      5
+    );
+    expect(rec.calls[rec.calls.length - 1]).toBe('setTransform:1,0,0,1,0,0');
   });
 });

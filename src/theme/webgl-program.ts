@@ -85,6 +85,24 @@ const createProgram = (
   return vs && fs ? linkProgram(gl, vs, fs) : null;
 };
 
+export interface WebGlUniformHost {
+  readonly getUniformLocation: (
+    program: WebGLProgram,
+    name: string
+  ) => WebGLUniformLocation | null;
+}
+
+const cacheUniforms = <K extends string>(
+  gl: WebGlUniformHost,
+  program: WebGLProgram,
+  names: readonly K[]
+): ((name: K) => WebGLUniformLocation | null) => {
+  const map = new Map<K, WebGLUniformLocation | null>(
+    names.map((name) => [name, gl.getUniformLocation(program, name)] as const)
+  );
+  return (name) => map.get(name) ?? null;
+};
+
 export const webglProgram = {
   isWebGLSupported,
   parseHexRgb,
@@ -93,4 +111,5 @@ export const webglProgram = {
   compileShader,
   linkProgram,
   createProgram,
+  cacheUniforms,
 };

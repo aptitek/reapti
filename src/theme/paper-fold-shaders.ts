@@ -33,7 +33,7 @@ export const isMeshWebGLSupported = webglProgram.isWebGLSupported;
 
 function resolveDpr(): number {
   if (typeof window === 'undefined') return 1;
-  return Math.min(window.devicePixelRatio || 1, 2);
+  return Math.min(window.devicePixelRatio || 1, 1.5);
 }
 
 const pickDim = (
@@ -64,27 +64,13 @@ const resolvePaletteColor = webglProgram.resolveColorVar;
 export function resolveMeshThemePalette(
   readVar?: (name: string) => string
 ): MeshThemePalette {
+  const d = DEFAULT_MESH_PALETTE;
+  const rc = resolvePaletteColor;
   return {
-    land: resolvePaletteColor(
-      readVar,
-      '--theme-surface-container-high',
-      DEFAULT_MESH_PALETTE.land
-    ),
-    accent: resolvePaletteColor(
-      readVar,
-      '--theme-info',
-      DEFAULT_MESH_PALETTE.accent
-    ),
-    card: resolvePaletteColor(
-      readVar,
-      '--theme-surface-container-lowest',
-      DEFAULT_MESH_PALETTE.card
-    ),
-    border: resolvePaletteColor(
-      readVar,
-      '--theme-outline-variant',
-      DEFAULT_MESH_PALETTE.border
-    ),
+    land: rc(readVar, '--theme-surface-container-high', d.land),
+    accent: rc(readVar, '--theme-info', d.accent),
+    card: rc(readVar, '--theme-surface-container-lowest', d.card),
+    border: rc(readVar, '--theme-outline-variant', d.border),
   };
 }
 
@@ -138,34 +124,127 @@ export const computeMeshMatrices = (aspect: number) => ({
   modelView: buildMv(aspect),
 });
 
+export type MeshRenderState = Readonly<
+  Record<
+    | 'progress'
+    | 'folds'
+    | 'depth'
+    | 'radius'
+    | 'aspect'
+    | 'unfoldedAspect'
+    | 'hasTexture'
+    | 'pw'
+    | 'ph',
+    number
+  >
+>;
+
+export type MeshStateInit = {
+  readonly canvas: MeshCanvasHost;
+  readonly folds?: number;
+  readonly depth?: number;
+  readonly radius?: number;
+  readonly initialProgress?: number;
+};
+
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+const numOr = (v: number | undefined, d: number): number => v ?? d;
+
+export function syncMeshCanvasAttrs(
+  canvas: MeshCanvasHost,
+  pw: number,
+  ph: number
+): void {
+  if (!canvas.setAttribute) return;
+  canvas.setAttribute('width', String(pw));
+  canvas.setAttribute('height', String(ph));
+}
+
+export function createInitialMeshState(opts: MeshStateInit): MeshRenderState {
+  const m = measureMeshCanvas(opts.canvas);
+  syncMeshCanvasAttrs(opts.canvas, m.pw, m.ph);
+  return {
+    progress: clamp01(numOr(opts.initialProgress, 0)),
+    folds: numOr(opts.folds, 2),
+    depth: numOr(opts.depth, 0.42),
+    radius: numOr(opts.radius, 0.05),
+    aspect: m.aspect,
+    unfoldedAspect: m.unfoldedAspect,
+    hasTexture: 0,
+    pw: m.pw,
+    ph: m.ph,
+  };
+}
+
+export function nextResizedMeshState(
+  canvas: MeshCanvasHost,
+  cur: MeshRenderState,
+  sz: readonly [number, number]
+): MeshRenderState {
+  if (sz[0] <= 0 || sz[1] <= 0) return cur;
+  const m = measureMeshCanvas(canvas, sz);
+  syncMeshCanvasAttrs(canvas, m.pw, m.ph);
+  return { ...cur, pw: m.pw, ph: m.ph, aspect: m.aspect };
+}
+
+export const MESH_UNIFORM_KEYS = [
+  'projectionMatrix',
+  'modelViewMatrix',
+  'uFoldProgress',
+  'uFolds',
+  'uDepth',
+  'uRadius',
+  'uXSpan',
+  'uUnfoldedAspect',
+  'uLightDir',
+  'uHalfDir',
+  'uHasTexture',
+  'uTexture',
+  'uLandColor',
+  'uAccentColor',
+  'uCardColor',
+  'uBorderColor',
+] as const;
+
+const norm3 = (v: RgbVec3): RgbVec3 => {
+  const len = Math.hypot(v[0], v[1], v[2]);
+  return [v[0] / len, v[1] / len, v[2] / len];
+};
+export const MESH_LIGHT_DIR: RgbVec3 = norm3([0.35, 0.45, 0.82]);
+export const MESH_HALF_DIR: RgbVec3 = norm3([
+  MESH_LIGHT_DIR[0],
+  MESH_LIGHT_DIR[1],
+  MESH_LIGHT_DIR[2] + 1,
+]);
+
 export const PAPER_FOLD_SHADERS = {
   vertex: [
-    'precision highp float;',
+    'precision mediump float;',
     'attribute vec3 position;attribute vec2 uv;',
     'uniform mat4 modelViewMatrix,projectionMatrix;',
     'uniform float uFoldProgress;uniform float uFolds;uniform float uDepth;',
-    'varying vec2 vUv;varying vec3 vNormal,vPosition;varying float vDepth,vBezel;',
+    'varying vec2 vUv;varying vec3 vNormal;varying float vDepth,vBezel;',
     'void main(){vUv=uv;vec3 pos=position;float panelCount=uFolds*2.0,t2=mod(uv.x*panelCount,2.0),signVal=t2>1.0?-1.0:1.0,s=t2>1.0?2.0-t2:t2;float r = 0.08;float z=-r*0.5-(s-r),ds=-1.0,bezelFactor=0.0;',
     'if(s<r){float u=s/r;z=-0.5*r*(u*u);ds=-u;bezelFactor=1.0-u;}else if(s>1.0-r){float u=(1.0-s)/r;z=-1.0+0.5*r*(u*u);ds=-(1.0-u);bezelFactor=1.0-u;}',
     'float xScale=mix(1.0,0.46,uFoldProgress);pos.x*=xScale;pos.z+=(z+0.5)*uDepth*uFoldProgress;vDepth=z*uDepth*uFoldProgress;vBezel=bezelFactor*uFoldProgress;',
-    'float dzdx=(ds*signVal*panelCount*uDepth*uFoldProgress)/(2.0*xScale);vec3 computedNormal = normalize(vec3(-dzdx, 0.0, 1.0));vNormal=computedNormal;vPosition=pos;gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);}',
+    'float dzdx=(ds*signVal*panelCount*uDepth*uFoldProgress)/(2.0*xScale);vec3 computedNormal = normalize(vec3(-dzdx, 0.0, 1.0));vNormal=computedNormal;gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);}',
   ].join('\n'),
   fragment: [
-    'precision highp float;',
-    'uniform sampler2D uTexture;uniform float uHasTexture,uFoldProgress,uRadius,uAspect,uUnfoldedAspect;',
-    'uniform vec3 uLightDir,uLandColor,uAccentColor,uCardColor,uBorderColor;',
-    'varying vec2 vUv;varying vec3 vNormal,vPosition;varying float vDepth,vBezel;',
+    'precision mediump float;',
+    'uniform sampler2D uTexture;uniform float uHasTexture,uFoldProgress,uRadius,uXSpan,uUnfoldedAspect;',
+    'uniform vec3 uLightDir,uHalfDir,uLandColor,uAccentColor,uCardColor,uBorderColor;',
+    'varying vec2 vUv;varying vec3 vNormal;varying float vDepth,vBezel;',
     'float roundedBoxSdf(vec2 p,vec2 b,float r){vec2 d=abs(p)-b+vec2(r);return min(max(d.x,d.y),0.0)+length(max(d,0.0))-r;}',
-    'vec4 getProceduralMapColor(vec2 uv,float unfoldedAspect){vec2 p=vec2((uv.x-0.5)*unfoldedAspect,uv.y-0.5);vec3 color=uLandColor;',
-    'color=mix(color,uAccentColor,(1.0-smoothstep(0.04,0.08,length(abs(fract(p*14.0)-0.5))))*0.38);',
+    'vec4 getProceduralMapColor(vec2 uv,float unfoldedAspect){vec2 p=vec2((uv.x-0.5)*unfoldedAspect,uv.y-0.5);vec3 color=uLandColor;vec2 gp=abs(fract(p*14.0)-0.5);',
+    'color=mix(color,uAccentColor,(1.0-smoothstep(0.0016,0.0064,dot(gp,gp)))*0.38);',
     'color=mix(color,uCardColor,(1.0-smoothstep(0.042,0.052,abs(p.y+0.325*p.x)))*0.88);',
-    'float cardDist=roundedBoxSdf(p,vec2(0.16,0.10),0.035);vec3 insideCard=mix(uCardColor,uAccentColor,1.0-smoothstep(0.022,0.026,length(p-vec2(0.0,0.032))));',
+    'float cardDist=roundedBoxSdf(p,vec2(0.16,0.10),0.035);vec2 dp=p-vec2(0.0,0.032);vec3 insideCard=mix(uCardColor,uAccentColor,1.0-smoothstep(0.000484,0.000676,dot(dp,dp)));',
     'insideCard=mix(insideCard,uBorderColor,1.0-smoothstep(0.0,0.004,roundedBoxSdf(p-vec2(0.0,-0.038),vec2(0.088,0.011),0.011)));',
     'insideCard=mix(insideCard,uBorderColor,1.0-smoothstep(0.004,0.011,abs(cardDist)));return vec4(mix(color,insideCard,1.0-smoothstep(0.0,0.005,cardDist)),1.0);}',
-    'void main(){float xSpan=uAspect*mix(1.0,0.46,uFoldProgress),dist=roundedBoxSdf(vec2((vUv.x-0.5)*xSpan,vUv.y-0.5),vec2(0.5*xSpan,0.5),uRadius),alpha=1.0-smoothstep(-0.004,0.005,dist);if(alpha<=0.0){discard;}',
+    'void main(){float dist=roundedBoxSdf(vec2((vUv.x-0.5)*uXSpan,vUv.y-0.5),vec2(0.5*uXSpan,0.5),uRadius),alpha=1.0-smoothstep(-0.004,0.005,dist);if(alpha<=0.0){discard;}',
     'vec4 color=uHasTexture>0.5?texture2D(uTexture,vec2(vUv.x,1.0-vUv.y)):getProceduralMapColor(vUv,uUnfoldedAspect);vec3 baseRgb=mix(color.rgb,uBorderColor,(1.0-smoothstep(0.0,0.008,abs(dist+0.004)))*0.42);',
-    'vec3 norm=normalize(vNormal),lightDir=normalize(uLightDir);float diffuse=max(0.0,dot(norm,lightDir));float ao = 1.0 - smoothstep(-0.04,-0.35,vDepth)*0.32*uFoldProgress;float shade=mix(1.0,(0.76+0.28*diffuse)*ao,uFoldProgress);',
-    'float spec=pow(max(0.0,dot(norm,normalize(lightDir+vec3(0.0,0.0,1.0)))),18.0);float bezelHighlight = spec * vBezel * 0.22;vec3 sunLift=vec3(0.992,0.965,0.890)*(bezelHighlight+diffuse*0.04*uFoldProgress),shaded=clamp(baseRgb*shade+sunLift,0.0,1.0);',
+    'vec3 norm=normalize(vNormal);float diffuse=max(0.0,dot(norm,uLightDir));float ao = 1.0 - smoothstep(-0.04,-0.35,vDepth)*0.32*uFoldProgress;float shade=mix(1.0,(0.76+0.28*diffuse)*ao,uFoldProgress);',
+    'float nh=max(0.0,dot(norm,uHalfDir));float nh2=nh*nh;float nh4=nh2*nh2;float nh8=nh4*nh4;float spec=nh8*nh8*nh2;float bezelHighlight = spec * vBezel * 0.22;vec3 sunLift=vec3(0.992,0.965,0.890)*(bezelHighlight+diffuse*0.04*uFoldProgress),shaded=clamp(baseRgb*shade+sunLift,0.0,1.0);',
     'float outAlpha=color.a*alpha;gl_FragColor=vec4(shaded*outAlpha,outAlpha);}',
   ].join('\n'),
 } as const;

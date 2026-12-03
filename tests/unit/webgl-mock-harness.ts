@@ -177,6 +177,18 @@ export function createMockWebGlHarness(opts: MockGlOptions = {}) {
     ) => {
       if (args[0]) uniforms.set(locName(args[0]), [args[1], args[2], args[3]]);
     },
+    uniform4f: (
+      ...args: readonly [
+        WebGLUniformLocation | null,
+        number,
+        number,
+        number,
+        number,
+      ]
+    ) => {
+      if (args[0])
+        uniforms.set(locName(args[0]), [args[1], args[2], args[3], args[4]]);
+    },
     uniformMatrix4fv: (
       loc: WebGLUniformLocation | null,
       transpose: boolean,

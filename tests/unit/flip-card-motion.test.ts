@@ -367,6 +367,12 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
       clientY: 50,
       currentTarget: host,
     });
+    // Second pointermove hits cached rect without re-querying getBoundingClientRect
+    flipCardMotion.handlePointerMove(props, {
+      clientX: 300,
+      clientY: 50,
+      currentTarget: host,
+    });
     expect(vars.get('--flip-card-rotate-x')).toBe('15.00deg');
     expect(vars.get('--flip-card-rotate-y')).toBe('15.00deg');
     expect(vars.get('--mouse-x')).toBe('100%');

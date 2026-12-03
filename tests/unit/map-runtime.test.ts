@@ -225,9 +225,12 @@ describe('map-runtime camera and fold orchestration', () => {
       const mountedOpts = mapOpts[1]!;
       expect(mountedOpts.center).toEqual([2.1698, 48.7118]);
       expect(mountedOpts.attributionControl).toBe(false);
+      expect(mountedOpts.renderWorldCopies).toBe(false);
+      expect(mountedOpts.pixelRatio).toBe(1);
       expect(mountedOpts.canvasContextAttributes).toEqual({
-        antialias: true,
-        preserveDrawingBuffer: true,
+        antialias: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'low-power',
       });
       expect(markerOpts[1]!.anchor).toBe('bottom');
       expect(markerOpts[1]!.element).toBe(pin);

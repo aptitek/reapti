@@ -57,8 +57,8 @@ describe('PaperFold Shaders, Geometry & Theme Palette Math', () => {
       expect(
         measureMeshCanvas({ clientWidth: 200, clientHeight: 400 })
       ).toEqual({
-        pw: 400,
-        ph: 800,
+        pw: 300,
+        ph: 600,
         aspect: 0.5,
         unfoldedAspect: 1.25,
       });
@@ -162,7 +162,7 @@ describe('PaperFold Shaders, Geometry & Theme Palette Math', () => {
     expect(PAPER_FOLD_SHADERS.fragment).toContain(
       'float bezelHighlight = spec * vBezel * 0.22;'
     );
-    expect(PAPER_FOLD_SHADERS.vertex).toContain('precision highp float;');
+    expect(PAPER_FOLD_SHADERS.vertex).toContain('precision mediump float;');
     expect(PAPER_FOLD_SHADERS.fragment).toContain(
       'texture2D(uTexture,vec2(vUv.x,1.0-vUv.y))'
     );

@@ -89,12 +89,38 @@ describe('map-state pure state and style resolution', () => {
       )
     ).toBe(solarizedTheme.modes.light.surface);
 
+    const loseSpy = vi.fn();
+    const extNames: string[] = [];
     vi.stubGlobal('document', {
       documentElement: { getAttribute: () => null },
-      createElement: () => ({ getContext: () => ({}) }),
+      createElement: () => ({
+        getContext: () => ({
+          getExtension: (name: string) => {
+            extNames.push(name);
+            return { loseContext: loseSpy };
+          },
+        }),
+      }),
     });
     const lightGl = mapState.resolveState({});
     expect(lightGl.disableWebGL).toBe(false);
+    expect(extNames).toEqual(['WEBGL_lose_context']);
+    expect(loseSpy).toHaveBeenCalledTimes(1);
+    expect(loseSpy).toHaveBeenCalledWith();
+    // Second call hits WeakMap cache without probing WebGL2 again
+    expect(mapState.resolveState({}).disableWebGL).toBe(false);
+    expect(loseSpy).toHaveBeenCalledTimes(1);
+
+    // Non-object / null / missing loseContext extensions do not throw
+    for (const badExt of [null, 'none', { loseContext: 42 }]) {
+      vi.stubGlobal('document', {
+        documentElement: { getAttribute: () => null },
+        createElement: () => ({
+          getContext: () => ({ getExtension: () => badExt }),
+        }),
+      });
+      expect(mapState.resolveState({}).disableWebGL).toBe(false);
+    }
     expect(bgColorOf(mapState.resolveStyleSpec(lightGl))).toBe(
       solarizedTheme.modes.light.surface
     );

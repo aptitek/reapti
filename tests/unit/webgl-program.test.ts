@@ -49,6 +49,19 @@ describe('webgl-program shared WebGL helper', () => {
     expect(webglProgram.resolveColorVar(undefined, '--x', [1, 1, 1])).toEqual([
       1, 1, 1,
     ]);
+
+    const locA = { id: 'a' } as unknown as WebGLUniformLocation;
+    const getUniformLocation = vi.fn((_p: WebGLProgram, name: string) =>
+      name === 'uA' ? locA : null
+    );
+    const lookup = webglProgram.cacheUniforms(
+      { getUniformLocation },
+      {} as WebGLProgram,
+      ['uA', 'uMissing'] as const
+    );
+    expect(lookup('uA')).toBe(locA);
+    expect(lookup('uMissing')).toBeNull();
+    expect(getUniformLocation).toHaveBeenCalledTimes(2);
   });
 
   it('cleans up and returns null on shader or link failures', () => {

@@ -42,7 +42,19 @@ export {
 export { DEFAULT_MESH_PALETTE, computeMeshMatrices } from './paper-fold-webgl';
 export { measureMeshCanvas } from './paper-fold-webgl';
 export type { MeshThemePalette, MeshCanvasHost } from './paper-fold-shaders';
-export type { MeshGlContext } from './paper-fold-shaders';
+export type {
+  MeshGlContext,
+  MeshRenderState,
+  MeshStateInit,
+} from './paper-fold-shaders';
+export {
+  MESH_HALF_DIR,
+  MESH_LIGHT_DIR,
+  MESH_UNIFORM_KEYS,
+  createInitialMeshState,
+  nextResizedMeshState,
+  syncMeshCanvasAttrs,
+} from './paper-fold-shaders';
 export type { FlipCardOpticalState, FlipCardProps } from './flip-card-motion';
 export type { FlipCardPointerEvent, FlipCardHost } from './flip-card-motion';
 export type { FlipCardClickEvent, FlipCardElevation } from './flip-card-motion';
@@ -51,7 +63,13 @@ export { flipCardMotion } from './flip-card-motion';
 export { DEFAULT_GALAXY_PALETTE, type GalaxyGlContext } from './galaxy-shaders';
 export type { GalaxyCanvasHost, GalaxyForceMode } from './galaxy-shaders';
 export type { GalaxyPalette, GalaxyConfig, GalaxyVec3 } from './galaxy-shaders';
-export { type GalaxyProps, GALAXY_SHADERS } from './galaxy-shaders';
+export {
+  type GalaxyProps,
+  GALAXY_SHADERS,
+  GALAXY_UNIFORM_KEYS,
+} from './galaxy-shaders';
+export { galaxyFrameMath, type GalaxyPointerLike } from './galaxy-frame-math';
+export type { WebGlUniformHost } from './webgl-program';
 export type { GalaxyPointerEvent, GalaxyInstance } from './galaxy-runtime';
 export { type GalaxyRect, galaxyShaders, webglProgram } from './galaxy-runtime';
 export { galaxyRuntime, galaxyWebgl } from './galaxy-runtime';

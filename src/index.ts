@@ -1,10 +1,11 @@
 import './index.css';
+export { StrategicSectionBoundary, EditableImageControls, Galaxy } from './ui';
+export { Avatar, Badge, BlackholeCardBack, CardPlaceholder } from './ui';
 export {
-  StrategicSectionBoundary,
-  EditableImageControls,
-  Galaxy,
-  Avatar,
-  Badge,
+  CollectionHeader,
+  GridTrackLayout,
+  MediaSurface,
+  GaugeFrame,
 } from './ui';
 export { EditableFieldActions, SplitChipSegmentItem, ScheduleCard } from './ui';
 export { AnimationDecorator, EditableImageMedia, resolveErrorInfo } from './ui';
@@ -18,27 +19,11 @@ export { CardDropZone, AvatarStack, LinearGauge, HoldButton } from './ui';
 export { LazyPanel, SplitChip, WaveGauge, TankGauge, Confetti } from './ui';
 export { Calendar, FlipCard, ItemGrid, Map3D, Timeline, CardDeck } from './ui';
 export { CardGrid, CardHand, ArcGauge, Switch, Card } from './ui';
-export {
-  CardPlaceholder,
-  CollectionHeader,
-  GridTrackLayout,
-  MediaSurface,
-  FieldErrorAlert,
-  GaugeFrame,
-} from './ui';
-export type {
-  CardProps,
-  CardSize,
-  CardPlaceholderProps,
-  CardPlaceholderStatus,
-  CollectionHeaderProps,
-  GridTrackFlow,
-  GridTrackLayoutProps,
-  MediaSurfaceMode,
-  MediaSurfaceProps,
-  FieldErrorAlertProps,
-  GaugeFrameProps,
-} from './ui';
+export type { BadgeSizeOption, BlackholeCardBackProps, CardProps } from './ui';
+export type { CardSize, CardPlaceholderProps, GridTrackFlow } from './ui';
+export type { CardPlaceholderStatus, CollectionHeaderProps } from './ui';
+export type { GridTrackLayoutProps, MediaSurfaceMode } from './ui';
+export type { MediaSurfaceProps, GaugeFrameProps, HoloHost } from './ui';
 export type { StrategicSectionBoundaryProps, LoadingSkeletonProps } from './ui';
 export type { EditableImageControlsProps, EditableImageMediaProps } from './ui';
 export type { EditableFieldActionsProps, EditableFieldValueProps } from './ui';
@@ -46,13 +31,11 @@ export type { SplitChipSegmentItemProps, LoadingSkeletonVariant } from './ui';
 export type { ErrorBoundaryViewProps, HoldButtonBorderWidth } from './ui';
 export type { MapPinGroundEffects, ConfettiButtonProps, ErrorInfo } from './ui';
 export type { ItemGridHeaderProps, ScheduleAgendaProps, BadgeTone } from './ui';
+export type { PillNavRailItem, PillNavRailMode, PillNavRailProps } from './ui';
 export type {
-  PillNavRailItem,
-  PillNavRailMode,
-  PillNavRailProps,
+  PillNavRailSection,
   PillNavRailSide,
   StrategicBoundaryId,
-  HoloHost,
 } from './ui';
 export type { HoloDecoratorProps, MapPinEvent, HoloRect, MapProps } from './ui';
 export type { PaperFoldKeyEvent, HoloDecoratorType, PaperFoldHost } from './ui';
@@ -92,7 +75,7 @@ export {
   pillNavRailRecipe,
 } from './tokens/slot-recipes';
 export {
-  fieldErrorAlertRecipe,
+  blackholeCardBackRecipe,
   md3UiSlotRecipes,
   mediaSurfaceRecipe,
 } from './tokens/ui-recipes';
@@ -128,7 +111,18 @@ export { cardDropZoneState, cardFlightRuntime, digitalClockDom } from './theme';
 export { paperFoldSpatial, stepMeshProgress, resolveThemeMode } from './theme';
 export { resolveThemeName, hasMapPinGround, hasMapPinShadow } from './theme';
 export { cardDragRuntime, confettiPhysics, confettiRuntime } from './theme';
-export { flipCardMotion, GALAXY_SHADERS } from './theme';
+export {
+  flipCardMotion,
+  GALAXY_SHADERS,
+  GALAXY_UNIFORM_KEYS,
+  galaxyFrameMath,
+  MESH_HALF_DIR,
+  MESH_LIGHT_DIR,
+  MESH_UNIFORM_KEYS,
+  createInitialMeshState,
+  nextResizedMeshState,
+  syncMeshCanvasAttrs,
+} from './theme';
 export { hasMapPinRadar, solarizedTheme, splitChipState } from './theme';
 export { CARD_DRAG_MIME, cardHandState, cardDeckState } from './theme';
 export { cardGridState, AVATAR_SHAPES, histogramMath } from './theme';
@@ -159,7 +153,14 @@ export type { EditableAffixConfig, EditableTextVariant } from './theme';
 export type { EditableImageSource, CardDropZoneVariant } from './theme';
 export type { AnimationStageHost, MeshHostController, CardItem } from './theme';
 export type { FlipCardClickEvent, GalaxyPointerEvent, RgbVec3 } from './theme';
-export type { GalaxyPointerState, WebGlShaderContext } from './theme';
+export type {
+  GalaxyPointerState,
+  GalaxyPointerLike,
+  WebGlShaderContext,
+  WebGlUniformHost,
+  MeshRenderState,
+  MeshStateInit,
+} from './theme';
 export type { AvatarOverflowCardProps, ScrollingHistogramProps } from './theme';
 export type {
   SwitchAnimatedNode,
@@ -203,7 +204,35 @@ export type { SupportedLocaleTag, DurationDisplayStyle } from './lib';
 export type { ClockFormatOptions, ItemPosition, StateSlot } from './lib';
 export type { RafDriver, IntersectionOptions, ShadowPatchTarget } from './lib';
 export type { LitUpdateHost, ShadowInsertMode, ShadowUpgradeSpec } from './lib';
+export {
+  BLACKHOLE_DISK_ASPECT,
+  BLACKHOLE_HORIZON_RADIUS,
+  BLACKHOLE_TILT_RAD,
+  DEFAULT_BLACKHOLE_PALETTE,
+  DEFAULT_BLACKHOLE_SEED,
+  blackholeBackdrop,
+  blackholeHorizon,
+  blackholeObservers,
+  blackholePalette,
+  blackholeRenderer,
+  blackholeRuntime,
+  blackholeSimulation,
+} from './lib';
 export type {
+  BlackholeCanvasHost,
+  BlackholeConfig,
+  BlackholeDriverState,
+  BlackholeDust,
+  BlackholeField,
+  BlackholeFinish,
+  BlackholeFrameInput,
+  BlackholeInstance,
+  BlackholeObserverHost,
+  BlackholePalette,
+  BlackholeSize,
+  BlackholeStar,
+  BlackholeViewport,
+  StarDrawSpec,
   CanvasMetrics,
   GlAttribSpec,
   ActiveIndexOptions,

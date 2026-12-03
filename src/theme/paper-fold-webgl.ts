@@ -1,14 +1,20 @@
 import {
+  MESH_HALF_DIR,
+  MESH_LIGHT_DIR,
+  MESH_UNIFORM_KEYS,
   PAPER_FOLD_SHADERS,
   computeMeshMatrices,
+  createInitialMeshState,
   createPaperFoldPlaneGeometry,
   DEFAULT_MESH_PALETTE,
   measureMeshCanvas,
+  nextResizedMeshState,
   type MeshCanvasHost,
   type MeshGlContext,
+  type MeshRenderState,
   type MeshThemePalette,
 } from './paper-fold-shaders';
-import { webglProgram } from './webgl-program';
+import { webglProgram, type RgbVec3 } from './webgl-program';
 
 export {
   PAPER_FOLD_SHADERS,
@@ -39,41 +45,22 @@ export type MeshRendererInstance = {
 };
 
 type GlBuf = WebGLBuffer | null;
+type Loc = WebGLUniformLocation | null;
+type MeshUniformLocs = (name: (typeof MESH_UNIFORM_KEYS)[number]) => Loc;
+type MeshAttribSpec = {
+  readonly name: string;
+  readonly buf: GlBuf;
+  readonly size: number;
+};
 type GlResources = {
   readonly gl: MeshGlContext;
   readonly program: WebGLProgram;
-  readonly posBuf: GlBuf;
-  readonly uvBuf: GlBuf;
-  readonly idxBuf: GlBuf;
+  readonly locs: MeshUniformLocs;
   readonly texture: WebGLTexture | null;
   readonly indexCount: number;
 };
 
-type RenderState = Readonly<
-  Record<
-    | 'progress'
-    | 'folds'
-    | 'depth'
-    | 'radius'
-    | 'aspect'
-    | 'unfoldedAspect'
-    | 'hasTexture'
-    | 'pw'
-    | 'ph',
-    number
-  >
->;
-
-const numOr = (v: number | undefined, d: number): number => v ?? d;
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
-
-const createGlProgram = (gl: MeshGlContext): WebGLProgram | null =>
-  webglProgram.createProgram(
-    gl,
-    PAPER_FOLD_SHADERS.vertex,
-    PAPER_FOLD_SHADERS.fragment
-  );
-
 function uploadBuffer(
   gl: MeshGlContext,
   target: number,
@@ -84,27 +71,50 @@ function uploadBuffer(
   gl.bufferData(target, data, gl.STATIC_DRAW);
   return buf;
 }
-
-function bindFloatAttrib(
-  res: GlResources,
-  name: string,
-  spec: readonly [GlBuf, number]
+function bindStaticAttrib(
+  gl: MeshGlContext,
+  program: WebGLProgram,
+  spec: MeshAttribSpec
 ): void {
-  const loc = res.gl.getAttribLocation(res.program, name);
+  const loc = gl.getAttribLocation(program, spec.name);
   if (loc < 0) return;
-  res.gl.bindBuffer(res.gl.ARRAY_BUFFER, spec[0]);
-  res.gl.enableVertexAttribArray(loc);
-  res.gl.vertexAttribPointer(loc, spec[1], res.gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, spec.buf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, spec.size, gl.FLOAT, false, 0, 0);
 }
 
-function syncCanvasAttrs(canvas: MeshCanvasHost, pw: number, ph: number): void {
-  if (!canvas.setAttribute) return;
-  canvas.setAttribute('width', String(pw));
-  canvas.setAttribute('height', String(ph));
-}
-
+const GL_OPTS: WebGLContextAttributes = {
+  alpha: true,
+  antialias: false,
+  stencil: false,
+  powerPreference: 'low-power',
+};
 const getGl = (c: MeshCanvasHost): MeshGlContext | null =>
-  c.getContext ? c.getContext('webgl', { alpha: true, antialias: true }) : null;
+  c.getContext ? c.getContext('webgl', GL_OPTS) : null;
+
+const setVec3 = (gl: MeshGlContext, loc: Loc, v: RgbVec3): void =>
+  gl.uniform3f(loc, v[0], v[1], v[2]);
+
+function initStaticPipeline(
+  gl: MeshGlContext,
+  program: WebGLProgram,
+  bind: {
+    readonly locs: MeshUniformLocs;
+    readonly texture: WebGLTexture | null;
+  }
+): void {
+  gl.clearColor(0, 0, 0, 0);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, bind.texture);
+  setVec3(gl, bind.locs('uLightDir'), MESH_LIGHT_DIR);
+  setVec3(gl, bind.locs('uHalfDir'), MESH_HALF_DIR);
+  gl.uniform1i(bind.locs('uTexture'), 0);
+}
 
 function setupGlResources(
   canvas: MeshCanvasHost,
@@ -112,133 +122,116 @@ function setupGlResources(
 ): GlResources | null {
   const gl = getGl(canvas);
   if (!gl) return null;
-  const program = createGlProgram(gl);
+  const program = webglProgram.createProgram(
+    gl,
+    PAPER_FOLD_SHADERS.vertex,
+    PAPER_FOLD_SHADERS.fragment
+  );
   if (!program) return null;
   const g = createPaperFoldPlaneGeometry(segments);
-  return {
-    gl,
-    program,
-    posBuf: uploadBuffer(gl, gl.ARRAY_BUFFER, g.positions),
-    uvBuf: uploadBuffer(gl, gl.ARRAY_BUFFER, g.uvs),
-    idxBuf: uploadBuffer(gl, gl.ELEMENT_ARRAY_BUFFER, g.indices),
-    texture: gl.createTexture(),
-    indexCount: g.indexCount,
-  };
+  const posBuf = uploadBuffer(gl, gl.ARRAY_BUFFER, g.positions);
+  const uvBuf = uploadBuffer(gl, gl.ARRAY_BUFFER, g.uvs);
+  const idxBuf = uploadBuffer(gl, gl.ELEMENT_ARRAY_BUFFER, g.indices);
+  const texture = gl.createTexture();
+  const locs = webglProgram.cacheUniforms(gl, program, MESH_UNIFORM_KEYS);
+  initStaticPipeline(gl, program, { locs, texture });
+  bindStaticAttrib(gl, program, { name: 'position', buf: posBuf, size: 3 });
+  bindStaticAttrib(gl, program, { name: 'uv', buf: uvBuf, size: 2 });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+  return { gl, program, locs, texture, indexCount: g.indexCount };
 }
 
-function applyScalarUniforms(res: GlResources, st: RenderState): void {
-  const { gl, program } = res;
-  const u = (n: string) => gl.getUniformLocation(program, n);
+function syncGeometryUniforms(res: GlResources, st: MeshRenderState): void {
+  const { gl, locs } = res;
   const mats = computeMeshMatrices(st.aspect);
-  gl.uniformMatrix4fv(u('projectionMatrix'), false, mats.projection);
-  gl.uniformMatrix4fv(u('modelViewMatrix'), false, mats.modelView);
-  gl.uniform1f(u('uFoldProgress'), st.progress);
-  gl.uniform1f(u('uFolds'), st.folds);
-  gl.uniform1f(u('uDepth'), st.depth);
-  gl.uniform1f(u('uRadius'), st.radius);
-  gl.uniform1f(u('uAspect'), st.aspect);
-  gl.uniform1f(u('uUnfoldedAspect'), st.unfoldedAspect);
-  gl.uniform3f(u('uLightDir'), 0.35, 0.45, 0.82);
-  gl.uniform1f(u('uHasTexture'), st.hasTexture);
-  gl.uniform1i(u('uTexture'), 0);
-}
-
-function applyPaletteUniforms(res: GlResources, pal: MeshThemePalette): void {
-  const { gl, program } = res;
-  const u = (n: string) => gl.getUniformLocation(program, n);
-  gl.uniform3f(u('uLandColor'), pal.land[0], pal.land[1], pal.land[2]);
-  gl.uniform3f(u('uAccentColor'), pal.accent[0], pal.accent[1], pal.accent[2]);
-  gl.uniform3f(u('uCardColor'), pal.card[0], pal.card[1], pal.card[2]);
-  gl.uniform3f(u('uBorderColor'), pal.border[0], pal.border[1], pal.border[2]);
-}
-
-function drawMeshFrame(
-  res: GlResources,
-  st: RenderState,
-  pal: MeshThemePalette
-): void {
-  const { gl, program } = res;
   gl.viewport(0, 0, st.pw, st.ph);
-  gl.clearColor(0, 0, 0, 0);
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  gl.disable(gl.CULL_FACE);
+  gl.uniformMatrix4fv(locs('projectionMatrix'), false, mats.projection);
+  gl.uniformMatrix4fv(locs('modelViewMatrix'), false, mats.modelView);
+  gl.uniform1f(locs('uFolds'), st.folds);
+  gl.uniform1f(locs('uDepth'), st.depth);
+  gl.uniform1f(locs('uRadius'), st.radius);
+  gl.uniform1f(locs('uUnfoldedAspect'), st.unfoldedAspect);
+  gl.uniform1f(locs('uHasTexture'), st.hasTexture);
+}
+
+function syncPaletteUniforms(res: GlResources, pal: MeshThemePalette): void {
+  const { gl, locs } = res;
+  setVec3(gl, locs('uLandColor'), pal.land);
+  setVec3(gl, locs('uAccentColor'), pal.accent);
+  setVec3(gl, locs('uCardColor'), pal.card);
+  setVec3(gl, locs('uBorderColor'), pal.border);
+}
+
+function drawMeshFrame(res: GlResources, st: MeshRenderState): void {
+  const { gl, locs } = res;
+  const xSpan = st.aspect * (1 + (0.46 - 1) * st.progress);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(program);
-  bindFloatAttrib(res, 'position', [res.posBuf, 3]);
-  bindFloatAttrib(res, 'uv', [res.uvBuf, 2]);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, res.idxBuf);
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, res.texture);
-  applyScalarUniforms(res, st);
-  applyPaletteUniforms(res, pal);
+  gl.uniform1f(locs('uFoldProgress'), st.progress);
+  gl.uniform1f(locs('uXSpan'), xSpan);
   gl.drawElements(gl.TRIANGLES, res.indexCount, gl.UNSIGNED_SHORT, 0);
 }
 
 function uploadMeshTexture(res: GlResources, source: TexImageSource): void {
-  const { gl, texture } = res;
+  const { gl, texture, locs } = res;
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1f(locs('uHasTexture'), 1);
 }
 
-function createInitialState(opts: MeshRendererOptions): RenderState {
-  const m = measureMeshCanvas(opts.canvas);
-  syncCanvasAttrs(opts.canvas, m.pw, m.ph);
-  return {
-    progress: clamp01(numOr(opts.initialProgress, 0)),
-    folds: numOr(opts.folds, 2),
-    depth: numOr(opts.depth, 0.42),
-    radius: numOr(opts.radius, 0.05),
-    aspect: m.aspect,
-    unfoldedAspect: m.unfoldedAspect,
-    hasTexture: 0,
-    pw: m.pw,
-    ph: m.ph,
+type StateSlot = {
+  readonly st: MeshRenderState;
+  readonly pal: MeshThemePalette;
+};
+
+function makeStateBox(init: StateSlot) {
+  const slot = new Set<StateSlot>([init]);
+  const cur = (): StateSlot => [...slot][0];
+  const save = (next: StateSlot): void => void (slot.clear(), slot.add(next));
+  const put = (st: MeshRenderState): void => save({ ...cur(), st });
+  return { cur, save, put };
+}
+
+const loseGl = (res: GlResources): void =>
+  void res.gl.getExtension('WEBGL_lose_context')?.loseContext();
+
+const applyMeshResize =
+  (
+    res: GlResources,
+    canvas: MeshCanvasHost,
+    box: ReturnType<typeof makeStateBox>
+  ) =>
+  (w: number, h: number): void => {
+    const next = nextResizedMeshState(canvas, box.cur().st, [w, h]);
+    box.put(next);
+    syncGeometryUniforms(res, next);
   };
-}
-
-function nextResizedState(
-  canvas: MeshCanvasHost,
-  cur: RenderState,
-  sz: readonly [number, number]
-): RenderState {
-  if (sz[0] <= 0 || sz[1] <= 0) return cur;
-  const m = measureMeshCanvas(canvas, sz);
-  syncCanvasAttrs(canvas, m.pw, m.ph);
-  return { ...cur, pw: m.pw, ph: m.ph, aspect: m.aspect };
-}
-
-const loseGl = (gl: MeshGlContext): void =>
-  void gl.getExtension('WEBGL_lose_context')?.loseContext();
-
-type StateSlot = { readonly st: RenderState; readonly pal: MeshThemePalette };
 
 function buildInstance(
   res: GlResources,
   canvas: MeshCanvasHost,
   init: StateSlot
 ): MeshRendererInstance {
-  const slot = new Set<StateSlot>([init]);
-  const cur = (): StateSlot => [...slot][0];
-  const setSlot = (next: StateSlot): void =>
-    void (slot.clear(), slot.add(next));
-  const put = (st: RenderState): void => setSlot({ ...cur(), st });
+  const box = makeStateBox(init);
+  syncGeometryUniforms(res, init.st);
+  syncPaletteUniforms(res, init.pal);
   return {
-    setFoldProgress: (p) => put({ ...cur().st, progress: clamp01(p) }),
-    getFoldProgress: () => cur().st.progress,
-    setPalette: (pal) => setSlot({ ...cur(), pal }),
+    setFoldProgress: (p) => box.put({ ...box.cur().st, progress: clamp01(p) }),
+    getFoldProgress: () => box.cur().st.progress,
+    setPalette: (pal) => (
+      box.save({ ...box.cur(), pal }),
+      syncPaletteUniforms(res, pal)
+    ),
     setTextureSource: (s) => (
       uploadMeshTexture(res, s),
-      put({ ...cur().st, hasTexture: 1 })
+      box.put({ ...box.cur().st, hasTexture: 1 })
     ),
-    resize: (w, h) => put(nextResizedState(canvas, cur().st, [w, h])),
-    render: () => drawMeshFrame(res, cur().st, cur().pal),
-    destroy: () => loseGl(res.gl),
+    resize: applyMeshResize(res, canvas, box),
+    render: () => drawMeshFrame(res, box.cur().st),
+    destroy: () => loseGl(res),
   };
 }
 
@@ -247,6 +240,8 @@ export function createPaperFoldMeshRenderer(
 ): MeshRendererInstance | null {
   const res = setupGlResources(opts.canvas, opts.segments);
   if (!res) return null;
-  const pal = opts.palette ?? DEFAULT_MESH_PALETTE;
-  return buildInstance(res, opts.canvas, { st: createInitialState(opts), pal });
+  return buildInstance(res, opts.canvas, {
+    st: createInitialMeshState(opts),
+    pal: opts.palette ?? DEFAULT_MESH_PALETTE,
+  });
 }

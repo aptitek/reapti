@@ -142,7 +142,6 @@ import {
   CollectionHeader,
   GridTrackLayout,
   MediaSurface,
-  FieldErrorAlert,
   GaugeFrame,
   ArcGauge,
   GAUGE_STRINGS,
@@ -214,7 +213,6 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof CollectionHeader).toBe('function');
     expect(typeof GridTrackLayout).toBe('function');
     expect(typeof MediaSurface).toBe('function');
-    expect(typeof FieldErrorAlert).toBe('function');
     expect(typeof GaugeFrame).toBe('function');
     expect(typeof ScheduleCalendar).toBe('function');
     expect(typeof ScheduleCard).toBe('function');

@@ -122,20 +122,26 @@ describe('Galaxy Atom (Stateless Solarized Kelvin Starfield Background)', () => 
     });
     const cleanup = galaxyRuntime.mountCanvas(canvasHost);
     el.props.ref?.(rootHost);
-    expect(harness.uniforms.get('uSpikeCount')).toBe(6);
-    expect(harness.uniforms.get('uSpikeAngle')).toBeCloseTo(Math.PI / 6, 6);
+    expect((harness.uniforms.get('uFrameB') as readonly number[])[3]).toBe(6);
+    const sp = harness.uniforms.get('uSpCfg') as readonly number[];
+    expect(sp[0]).toBeCloseTo(Math.cos(Math.PI / 6), 6);
+    expect(sp[1]).toBeCloseTo(Math.sin(Math.PI / 6), 6);
 
     el.props.onPointerMove?.({
       clientX: 300,
       clientY: 50,
       currentTarget: rootHost,
     });
-    expect(harness.uniforms.get('uMouse')).toEqual([0.75, 0.75]);
-    expect(harness.uniforms.get('uMouseActiveFactor')).toBe(1);
+    expect(harness.uniforms.get('uRepCenter')).toEqual([0.5, 0.25]);
+    expect(
+      (harness.uniforms.get('uFrameB') as readonly number[])[0]
+    ).toBeCloseTo(-0.1, 6);
 
     el.props.onPointerLeave?.({ currentTarget: rootHost });
-    expect(harness.uniforms.get('uMouse')).toEqual([0.5, 0.5]);
-    expect(harness.uniforms.get('uMouseActiveFactor')).toBe(0);
+    expect(harness.uniforms.get('uRepCenter')).toEqual([0, 0]);
+    expect(
+      (harness.uniforms.get('uFrameB') as readonly number[])[0]
+    ).toBeCloseTo(0, 6);
     cleanup?.();
   });
 });

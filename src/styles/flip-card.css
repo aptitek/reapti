@@ -100,6 +100,7 @@
   inset: 0;
   overflow: hidden;
   isolation: isolate;
+  contain: layout style;
   border-radius: var(--radius-lg);
   background-color: var(--colors-surface);
   color: var(--colors-on-surface);
@@ -249,10 +250,25 @@
 .flip_card_shine {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
   z-index: 4;
   border-radius: inherit;
   padding: var(--flip-shine-width, 2px);
+  -webkit-mask:
+    linear-gradient(var(--colors-primary) 0 0) content-box,
+    linear-gradient(var(--colors-primary) 0 0);
+  mask:
+    linear-gradient(var(--colors-primary) 0 0) content-box,
+    linear-gradient(var(--colors-primary) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.flip_card_shine::before {
+  content: '';
+  position: absolute;
+  inset: -100%;
   background-image: radial-gradient(
     transparent,
     transparent,
@@ -262,35 +278,29 @@
     transparent,
     transparent
   );
-  background-size: 300% 300%;
-  background-position: 0% 0%;
-  -webkit-mask:
-    linear-gradient(var(--colors-primary) 0 0) content-box,
-    linear-gradient(var(--colors-primary) 0 0);
-  mask:
-    linear-gradient(var(--colors-primary) 0 0) content-box,
-    linear-gradient(var(--colors-primary) 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
   animation: flip-card-shine var(--flip-shine-duration, 14s) infinite linear;
-  will-change: background-position;
+  will-change: transform;
+}
+
+.flip_card_face.is-facing-away .flip_card_shine::before {
+  animation-play-state: paused;
 }
 
 @keyframes flip-card-shine {
   0% {
-    background-position: 0% 0%;
+    transform: translate3d(-25%, -25%, 0);
   }
   50% {
-    background-position: 100% 100%;
+    transform: translate3d(25%, 25%, 0);
   }
   100% {
-    background-position: 0% 0%;
+    transform: translate3d(-25%, -25%, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flip_card_shine {
+  .flip_card_shine::before {
     animation: none;
-    background-position: 50% 50%;
+    transform: none;
   }
 }
