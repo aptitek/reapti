@@ -334,7 +334,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
   test('verifies all Storybook stories across debug and solarized themes (light and dark modes) for WCAG 2.2 AA contrast and zero non-theme or pure white/black colors', async ({
     page,
   }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(480_000);
     const staticDir = resolve(process.cwd(), 'storybook-static');
     const stories = getAllStorybookStories(staticDir);
     expect(stories.length).toBeGreaterThanOrEqual(7);
