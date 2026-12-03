@@ -101,6 +101,7 @@ describe('blackholeSimulation', () => {
       size: 3.8,
       sparklePhase: h(b1 + 5) * Math.PI * 2,
     });
+    expect(field.stars[5]?.color).toBe(pal.accents[0]);
 
     const d1 = field.dust[1];
     const db1 = 1006;

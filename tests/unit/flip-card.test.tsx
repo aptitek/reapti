@@ -32,6 +32,8 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     expect(html).toContain('aria-label="Interactive flippable card"');
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('data-interactive="true"');
+    expect(html).toContain('data-size="full"');
+    expect(html).toContain('data-finish="clean"');
     expect(html).toContain('data-flipped="false"');
     expect(html).toContain('data-transparent="true"');
     expect(html).toContain('data-shine-border="true"');
@@ -77,6 +79,8 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     expect(staticHtml).toContain('role="region"');
     expect(staticHtml).toContain('aria-label="Static Showcase"');
     expect(staticHtml).toContain('data-interactive="false"');
+    expect(staticHtml).toContain('data-size="full"');
+    expect(staticHtml).toContain('data-finish="clean"');
     expect(staticHtml).toContain('data-testid="flip-card"');
     expect(staticHtml).not.toContain('tabindex="0"');
     expect(staticHtml).not.toContain('flip-card-back');
@@ -195,10 +199,16 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     );
     expect(html).toContain('data-size="nano"');
     expect(html).toContain('data-finish="clean"');
+    expect(html).toContain('class="flip_card_filigree"');
     expect(html).not.toContain('data-testid="flip-card-front-filigree"');
     expect(html).not.toContain('data-testid="flip-card-front-holo"');
     expect(html).toContain('data-testid="flip-card-back-filigree"');
     expect(html).toContain('data-testid="flip-card-back-holo"');
+
+    const interactiveCosmic = renderToStaticMarkup(
+      <FlipCard frontContent={<Box />} backContent={<Box />} finish="cosmic" />
+    );
+    expect(interactiveCosmic).toContain('data-finish="cosmic"');
 
     const filigreeHtml = renderToStaticMarkup(
       <FlipCard

@@ -92,6 +92,18 @@ describe('CardGrid', () => {
       'data-testid="card-grid-count" class="card_grid_count">2<'
     );
     expect(titleOnlyHtml).not.toContain('card-grid-fullscreen-toggle');
+
+    const flippedHtml = renderToStaticMarkup(
+      <CardGrid
+        cards={[
+          {
+            ...DECK_CARDS[0]!,
+            defaultFlipped: true,
+          },
+        ]}
+      />
+    );
+    expect(flippedHtml).toContain('data-flipped="true"');
   });
 
   it('wires fullscreen toggle, Escape close, column ref sync, and selectable cell handlers', () => {

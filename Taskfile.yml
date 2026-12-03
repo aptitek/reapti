@@ -47,6 +47,7 @@ tasks:
 
   build:lib:
     desc: Build ESM library bundle and TypeScript declarations
+    run: once
     deps: [codegen:panda]
     method: checksum
     sources:
@@ -65,6 +66,7 @@ tasks:
 
   build:storybook:
     desc: Build static Storybook bundle
+    run: once
     deps: [codegen:panda]
     method: checksum
     sources:

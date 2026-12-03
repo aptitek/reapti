@@ -46,7 +46,9 @@ describe('blackholePalette', () => {
     );
     expect(resolved.accents[0]).toBe('#10aa20');
     expect(resolved.accents[1]).toBe(DEFAULT_BLACKHOLE_PALETTE.accents[1]);
+    expect(resolved.accents[2]).toBe(DEFAULT_BLACKHOLE_PALETTE.accents[2]);
     expect(resolved.accents[3]).toBe('#ff2a85');
+    expect(resolved.accents[4]).toBe(DEFAULT_BLACKHOLE_PALETTE.accents[4]);
     expect(resolved.voidSurface).toBe('#050a0f');
 
     const fallbackVoid = blackholePalette.resolveBlackholePalette(() => '   ');
