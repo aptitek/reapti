@@ -12,7 +12,7 @@ type CardHandHost = NonNullable<
 >;
 
 const CARDS = [
-  { id: 'c1', label: 'Card 1', content: 'A' },
+  { id: 'c1', label: 'Card 1', content: 'A', backContent: 'BACK' },
   { id: 'c2', label: 'Card 2', content: 'B' },
   { id: 'c3', label: 'Card 3', content: 'C', disabled: true },
 ];
@@ -21,9 +21,11 @@ const makeRuntime = (
   overrides: Partial<CardHandRuntime> = {}
 ): CardHandRuntime => ({
   selectedIds: [],
+  flippedIds: [],
   focusedIndex: 0,
   activeIndex: 0,
   setSelected: vi.fn(),
+  setFlipped: vi.fn(),
   setFocused: vi.fn(),
   setHovered: vi.fn(),
   ...overrides,
@@ -104,6 +106,33 @@ describe('cardHandState', () => {
     );
     expect(controlledRt.setSelected).not.toHaveBeenCalled();
     expect(onSelectionChange).toHaveBeenLastCalledWith(['c2']);
+
+    const onCardFlip = vi.fn();
+    const flipRt = makeRuntime();
+    cardHandState.selectCard(
+      { ...props, flipOnClick: true, onCardFlip },
+      flipRt,
+      CARDS[0]
+    );
+    expect(flipRt.setFlipped).toHaveBeenCalledWith(['c1']);
+    expect(onCardFlip).toHaveBeenCalledWith('c1', true);
+
+    const noBackRt = makeRuntime();
+    cardHandState.selectCard(
+      { ...props, flipOnClick: true, onCardFlip },
+      noBackRt,
+      CARDS[1]
+    );
+    expect(noBackRt.setFlipped).not.toHaveBeenCalled();
+
+    const ctrlFlipRt = makeRuntime();
+    cardHandState.selectCard(
+      { ...props, flipOnClick: true, onCardFlip },
+      ctrlFlipRt,
+      { ...CARDS[0], isFlipped: true }
+    );
+    expect(ctrlFlipRt.setFlipped).not.toHaveBeenCalled();
+    expect(onCardFlip).toHaveBeenLastCalledWith('c1', false);
   });
 
   it('handles keyboard navigation, activation, Escape clearing, and drag data', () => {

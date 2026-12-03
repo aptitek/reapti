@@ -1,6 +1,25 @@
-import { isValidElement, type ReactNode } from 'react';
+import React, { isValidElement, type ReactNode } from 'react';
+import { vi } from 'vitest';
 
 export type TreeProps = Record<string, unknown>;
+
+export function runWithMockStates<T>(
+  render: () => T,
+  vals: readonly unknown[]
+) {
+  let idx = 0;
+  const setters = vals.map(() => vi.fn());
+  const spy = vi.spyOn(React, 'useState').mockImplementation(() => {
+    const i = idx;
+    idx += 1;
+    return [vals[i], setters[i]];
+  });
+  try {
+    return { tree: render(), setters };
+  } finally {
+    spy.mockRestore();
+  }
+}
 
 export function findTreeNode(
   node: ReactNode,

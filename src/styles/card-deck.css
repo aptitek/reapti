@@ -45,12 +45,17 @@
   will-change: transform;
 }
 
+.card_deck_top {
+  overflow: visible;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
 .card_deck[data-interactive='true']:hover .card_deck_top,
 .card_deck[data-interactive='true']:focus-visible .card_deck_top {
   transform: translate3d(var(--cd-tx, 0px), calc(var(--cd-ty, 0px) - 10px), 0)
     rotate(calc(var(--cd-rot, 0deg) + 1.5deg)) scale(1.03);
-  box-shadow: 0 14px 26px
-    color-mix(in srgb, var(--colors-shadow) 32%, transparent);
 }
 
 .card_deck_empty {

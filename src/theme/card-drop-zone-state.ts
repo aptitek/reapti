@@ -6,6 +6,7 @@ import {
   type CardDropZoneStatus,
   type CardDropZoneVariant,
   type CardItem,
+  type CardZoneBaseProps,
 } from './card-zone-math';
 
 type CardDropZoneDragEvent = Readonly<{
@@ -21,7 +22,7 @@ type CardDropZoneKeyEvent = Readonly<{
   preventDefault?: () => void;
 }>;
 
-export interface CardDropZoneProps {
+export interface CardDropZoneProps extends CardZoneBaseProps {
   readonly zoneId?: string;
   readonly cards?: readonly CardItem[];
   readonly maxCards?: number;
@@ -34,11 +35,6 @@ export interface CardDropZoneProps {
   readonly canDrop?: (cardId: string) => boolean;
   readonly onCardDrop?: (cardId: string, zoneId: string) => void;
   readonly onZoneActivate?: (zoneId: string) => void;
-  readonly ariaLabel?: string;
-  readonly locale?: string;
-  readonly id?: string;
-  readonly className?: string;
-  readonly dataTestId?: string;
 }
 
 type DropDragState = 'none' | 'valid' | 'invalid';
@@ -120,17 +116,65 @@ function handleDrop(
   commitDrop(p, readDraggedCardId(ev));
 }
 
-function handleZoneActivate(p: CardDropZoneProps): void {
-  if (!p.disabled) p.onZoneActivate?.(resolveZoneId(p));
+type ZoneFlipCtx = Readonly<{
+  flippedIds: readonly string[];
+  setFlipped: (ids: readonly string[]) => void;
+}>;
+
+const resolveTopCard = (p: CardDropZoneProps): CardItem | null => {
+  const cards = resolveCards(p);
+  return cards[cards.length - 1] ?? null;
+};
+
+const hasCardBack = (card: CardItem | null): boolean =>
+  card !== null && card.backContent !== undefined;
+
+const findFlippableTop = (p: CardDropZoneProps): CardItem | null => {
+  if (!p.flipOnClick) return null;
+  const top = resolveTopCard(p);
+  return hasCardBack(top) ? top : null;
+};
+
+const commitTopFlip = (top: CardItem, ctx?: ZoneFlipCtx): void => {
+  if (top.isFlipped === undefined && ctx) {
+    ctx.setFlipped(cardZoneMath.toggleFlippedId(ctx.flippedIds, top.id));
+  }
+};
+
+const notifyZoneFlip = (
+  p: CardDropZoneProps,
+  top: CardItem,
+  ctx?: ZoneFlipCtx
+): void => {
+  const cur = ctx ? ctx.flippedIds : [];
+  p.onCardFlip?.(top.id, !cardZoneMath.resolveCardFlipped(top, cur));
+};
+
+function flipTopZoneCard(p: CardDropZoneProps, ctx?: ZoneFlipCtx): void {
+  const top = findFlippableTop(p);
+  if (!top) return;
+  commitTopFlip(top, ctx);
+  notifyZoneFlip(p, top, ctx);
+}
+
+const invokeZoneActivate = (p: CardDropZoneProps): void => {
+  if (p.onZoneActivate) p.onZoneActivate(resolveZoneId(p));
+};
+
+function handleZoneActivate(p: CardDropZoneProps, ctx?: ZoneFlipCtx): void {
+  if (p.disabled) return;
+  flipTopZoneCard(p, ctx);
+  invokeZoneActivate(p);
 }
 
 function handleZoneKeyDown(
   p: CardDropZoneProps,
-  ev: CardDropZoneKeyEvent
+  ev: CardDropZoneKeyEvent,
+  ctx?: ZoneFlipCtx
 ): void {
   if (!cardZoneMath.isActivationKey(ev.key)) return;
   ev.preventDefault?.();
-  handleZoneActivate(p);
+  handleZoneActivate(p, ctx);
 }
 
 export const cardDropZoneState = {

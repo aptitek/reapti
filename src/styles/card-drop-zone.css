@@ -1,14 +1,13 @@
 .card_drop_zone {
-  --cdz-min-w: 168px;
-  --cdz-min-h: 228px;
+  --cdz-card-w: 148px;
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-2);
-  min-inline-size: var(--cdz-min-w);
-  min-block-size: var(--cdz-min-h);
+  min-inline-size: calc(var(--cdz-card-w) + var(--spacing-6));
+  min-block-size: calc(var(--cdz-card-w) * 7 / 5 + var(--spacing-6));
   padding: var(--spacing-3);
   border-radius: var(--radius-xl);
   border: var(--border-thick) dashed var(--colors-outline-variant);
@@ -115,10 +114,18 @@
 }
 
 .card_drop_zone_placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--cdz-card-w);
+  aspect-ratio: 5 / 7;
   text-align: center;
   padding: var(--spacing-3);
+  border-radius: var(--radius-lg);
+  border: var(--border-hairline) dashed var(--colors-outline-variant);
   color: var(--colors-on-surface-variant);
   font-size: 0.875rem;
+  box-sizing: border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

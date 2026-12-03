@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cva } from 'styled-system/css';
 import { Box, Flex } from 'styled-system/jsx';
-import { CardDeck } from '~/components/molecules/card-deck.tsx';
-import { FlipCard } from '~/components/molecules/flip-card.tsx';
+import { CardDeck } from '~/components/organisms/card-deck.tsx';
 
 const deckBackRecipe = cva({
   base: {
@@ -27,31 +26,26 @@ const BACK_FACE = (
   </Flex>
 );
 
-const TOP_CARD = (
-  <FlipCard
-    ratio="63/88"
-    elevation={3}
-    interactive={false}
-    showHolo={true}
-    ariaLabel="A ♠"
-    frontContent={
-      <Flex align="center" justify="center" className={deckFrontRecipe()}>
-        <Box>{'A ♠'}</Box>
-      </Flex>
-    }
-  />
+const TOP_FACE = (
+  <Flex align="center" justify="center" className={deckFrontRecipe()}>
+    <Box>{'A ♠'}</Box>
+  </Flex>
 );
 
 const meta = {
-  title: 'Molecules/CardDeck',
+  title: 'Organisms/CardDeck',
   component: CardDeck,
   parameters: { layout: 'centered' },
   args: {
     count: 24,
-    faceUp: false,
+    defaultFaceUp: false,
+    flipOnClick: true,
+    tiltStrength: 1,
+    showHolo: true,
+    showSheen: true,
     variant: 'neat',
     backContent: BACK_FACE,
-    topCard: TOP_CARD,
+    topCard: TOP_FACE,
     showCount: true,
     onDraw: () => undefined,
   },

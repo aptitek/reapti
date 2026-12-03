@@ -1,12 +1,11 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { CardHand } from '../../src/components/molecules/card-hand';
+import { CardHand } from '../../src/components/organisms/card-hand';
 import type {
   cardHandState,
   CardHandProps,
 } from '../../src/theme/card-hand-state';
-import { findTreeNode } from './react-tree-helper';
+import { findTreeNode, runWithMockStates } from './react-tree-helper';
 
 type CardHandHost = NonNullable<
   Parameters<typeof cardHandState.syncSlotGeometry>[0]
@@ -20,25 +19,16 @@ const SAMPLE_CARDS = [
 
 function runHandWithState(
   props: CardHandProps,
-  vals: readonly [readonly string[], number, number]
+  vals: readonly [readonly string[], readonly string[], number, number]
 ) {
-  let idx = 0;
-  const setters = [vi.fn(), vi.fn(), vi.fn()];
-  const spy = vi.spyOn(React, 'useState').mockImplementation(() => {
-    const i = idx;
-    idx += 1;
-    return [vals[i], setters[i]];
-  });
-  try {
-    return {
-      tree: CardHand(props),
-      setSelected: setters[0]!,
-      setFocused: setters[1]!,
-      setHovered: setters[2]!,
-    };
-  } finally {
-    spy.mockRestore();
-  }
+  const { tree, setters } = runWithMockStates(() => CardHand(props), vals);
+  return {
+    tree,
+    setSelected: setters[0]!,
+    setFlipped: setters[1]!,
+    setFocused: setters[2]!,
+    setHovered: setters[3]!,
+  };
 }
 
 describe('CardHand', () => {
@@ -90,7 +80,7 @@ describe('CardHand', () => {
         onSelectionChange,
         onCardActivate,
       },
-      [[], 0, 1]
+      [[], [], 0, 1]
     );
 
     const ace = findTreeNode(
@@ -104,7 +94,9 @@ describe('CardHand', () => {
     (ace.ref as (el: CardHandHost) => void)(host);
     expect(vars.get('--ch-tx')).toBe('-22px');
 
-    (ace.onClick as () => void)();
+    (ace.onClick as (ev: { currentTarget: object }) => void)({
+      currentTarget: host,
+    });
     expect(setSelected).toHaveBeenCalledWith(['ace']);
     expect(onSelectionChange).toHaveBeenCalledWith(['ace']);
     expect(onCardActivate).toHaveBeenCalledWith('ace');
@@ -124,14 +116,38 @@ describe('CardHand', () => {
     (ace.onKeyDown as (ev: { key: string }) => void)({ key: 'ArrowRight' });
     expect(setFocused).toHaveBeenLastCalledWith(1);
 
-    const setData = vi.fn();
-    (
-      ace.onDragStart as (ev: {
-        dataTransfer: { setData: typeof setData };
-      }) => void
-    )({
-      dataTransfer: { setData },
+    const dragAttrs = new Map<string, string>();
+    const dragHost = {
+      style: {
+        setProperty: (k: string, v: string) => void vars.set(k, v),
+        removeProperty: (k: string) => {
+          vars.delete(k);
+          return '';
+        },
+      },
+      setAttribute: (k: string, v: string) => void dragAttrs.set(k, v),
+    };
+    (ace.onPointerDown as (ev: Record<string, unknown>) => void)({
+      clientX: 0,
+      clientY: 0,
+      currentTarget: dragHost,
     });
-    expect(setData).toHaveBeenCalledWith('application/x-reapti-card', 'ace');
+    (ace.onPointerMove as (ev: Record<string, unknown>) => void)({
+      clientX: 25,
+      clientY: 10,
+      currentTarget: dragHost,
+    });
+    expect(dragAttrs.get('data-dragging')).toBe('true');
+    (ace.onPointerUp as (ev: Record<string, unknown>) => void)({
+      clientX: 25,
+      clientY: 10,
+      currentTarget: dragHost,
+    });
+    expect(dragAttrs.get('data-dragging')).toBe('false');
+
+    (ace.onClick as (ev: { currentTarget: object }) => void)({
+      currentTarget: dragHost,
+    });
+    expect(onCardActivate).toHaveBeenCalledTimes(1);
   });
 });

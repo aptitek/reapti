@@ -157,6 +157,8 @@ export type {
   SplitChipVariant,
 } from './split-chip-state';
 export { splitChipState } from './split-chip-state';
+export { cardDragRuntime } from './card-drag-runtime';
+export { cardFlightRuntime } from './card-flight-runtime';
 export { cardZoneMath } from './card-zone-math';
 export type {
   CardDeckVariant,
@@ -166,6 +168,7 @@ export type {
   CardHandLayout,
   CardItem,
   CardSelectionMode,
+  CardZoneBaseProps,
 } from './card-zone-math';
 export { CARD_DRAG_MIME, cardHandState } from './card-hand-state';
 export type { CardHandProps } from './card-hand-state';

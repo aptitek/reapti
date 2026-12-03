@@ -1,6 +1,7 @@
+import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { CardDeck } from '../../src/components/molecules/card-deck';
+import { CardDeck } from '../../src/components/organisms/card-deck';
 import type { cardDeckState } from '../../src/theme/card-deck-state';
 import { findTreeNode, type TreeProps } from './react-tree-helper';
 
@@ -27,6 +28,8 @@ describe('CardDeck', () => {
     expect(faceDownHtml).toContain('data-testid="card-deck-count"');
     expect(faceDownHtml).toContain('data-testid="card-deck-layer-0"');
     expect(faceDownHtml).toContain('data-testid="card-deck-top"');
+    expect(faceDownHtml).toContain('data-testid="card-deck-flip"');
+    expect(faceDownHtml).toContain('aria-hidden="true"');
     expect(faceDownHtml).toContain('class="card_deck_layer card_deck_top"');
     expect(faceDownHtml).toContain('class="card_deck_layer"');
     expect(faceDownHtml).toContain('Card draw deck (12)');
@@ -74,12 +77,23 @@ describe('CardDeck', () => {
 
   it('wires layer ref transforms and interactive click/keyboard draw handlers', () => {
     const onDraw = vi.fn();
-    const tree = CardDeck({
-      count: 3,
-      variant: 'cascaded',
-      backContent: 'BACK',
-      onDraw,
-    });
+    const setFaceUp = vi.fn();
+    const spy = vi
+      .spyOn(React, 'useState')
+      .mockImplementation(() => [false, setFaceUp]);
+    let tree: ReturnType<typeof CardDeck>;
+    try {
+      tree = CardDeck({
+        count: 3,
+        variant: 'cascaded',
+        backContent: 'BACK',
+        topCard: 'TOP',
+        flipOnClick: true,
+        onDraw,
+      });
+    } finally {
+      spy.mockRestore();
+    }
 
     const topLayer = findTreeNode(
       tree,
@@ -94,8 +108,12 @@ describe('CardDeck', () => {
     expect(vars.get('--cd-ty')).toBe('-6px');
 
     const rootProps = tree.props as TreeProps;
-    (rootProps.onClick as () => void)();
-    (rootProps.onKeyDown as (ev: { key: string }) => void)({ key: 'Enter' });
+    (rootProps.onClick as (ev: { currentTarget: null }) => void)({
+      currentTarget: null,
+    });
+    (rootProps.onKeyDown as (ev: { key: string; currentTarget: null }) => void)(
+      { key: 'Enter', currentTarget: null }
+    );
     expect(onDraw).toHaveBeenCalledTimes(2);
   });
 });

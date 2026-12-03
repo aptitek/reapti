@@ -1,14 +1,14 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { CardDropZone } from '../../src/components/molecules/card-drop-zone';
+import { CardDropZone } from '../../src/components/organisms/card-drop-zone';
 import type {
   cardDropZoneState,
   CardDropZoneProps,
 } from '../../src/theme/card-drop-zone-state';
+import { CARD_DRAG_MIME } from '../../src/theme/card-hand-state';
+import { runWithMockStates } from './react-tree-helper';
 
 type DropDragState = Parameters<typeof cardDropZoneState.resolveStatus>[1];
-import { CARD_DRAG_MIME } from '../../src/theme/card-hand-state';
 
 type AnyProps = Record<string, unknown>;
 
@@ -16,15 +16,11 @@ function runZoneWithState(
   props: CardDropZoneProps,
   initialDrag: DropDragState
 ) {
-  const setDragState = vi.fn();
-  const spy = vi
-    .spyOn(React, 'useState')
-    .mockImplementation(() => [initialDrag, setDragState]);
-  try {
-    return { tree: CardDropZone(props), setDragState };
-  } finally {
-    spy.mockRestore();
-  }
+  const { tree, setters } = runWithMockStates(
+    () => CardDropZone(props),
+    [initialDrag, []]
+  );
+  return { tree, setDragState: setters[0]!, setFlipped: setters[1]! };
 }
 
 describe('CardDropZone', () => {
@@ -66,12 +62,20 @@ describe('CardDropZone', () => {
     const occupiedHtml = renderToStaticMarkup(
       <CardDropZone
         layout="row"
+        flipOnClick={true}
         cards={[{ id: 'c1', label: 'Solaris', content: 'SOLARIS' }]}
       />
     );
     expect(occupiedHtml).toContain('data-status="occupied"');
+    expect(occupiedHtml).toContain('data-interactive="true"');
     expect(occupiedHtml).toContain('data-testid="card-drop-zone-card-c1"');
+    expect(occupiedHtml).toContain('data-testid="card-drop-zone-flip-c1"');
     expect(occupiedHtml).toContain('SOLARIS');
+
+    const emptyFlipHtml = renderToStaticMarkup(
+      <CardDropZone flipOnClick={true} cards={[]} />
+    );
+    expect(emptyFlipHtml).toContain('data-interactive="false"');
   });
 
   it('wires dragOver, dragLeave, drop, click, and keyboard handlers on both interactive and static zones', () => {
@@ -105,6 +109,36 @@ describe('CardDropZone', () => {
     (root.onClick as () => void)();
     (root.onKeyDown as (ev: { key: string }) => void)({ key: 'Enter' });
     expect(onZoneActivate).toHaveBeenCalledTimes(2);
+
+    const zoneEl = new EventTarget();
+    (root.ref as (el: EventTarget) => void)(zoneEl);
+    zoneEl.dispatchEvent(
+      new CustomEvent('reapti-card-hover', { detail: { cardId: 'king' } })
+    );
+    expect(setDragState).toHaveBeenLastCalledWith('valid');
+    zoneEl.dispatchEvent(new CustomEvent('reapti-card-leave'));
+    expect(setDragState).toHaveBeenLastCalledWith('none');
+    zoneEl.dispatchEvent(
+      new CustomEvent('reapti-card-drop', { detail: { cardId: 'king' } })
+    );
+    expect(onCardDrop).toHaveBeenLastCalledWith('king', 'arena');
+
+    const blockedRun = runZoneWithState(
+      { zoneId: 'blocked', disabled: true, onCardDrop },
+      'none'
+    );
+    const blockedEl = new EventTarget();
+    ((blockedRun.tree.props as AnyProps).ref as (el: EventTarget) => void)(
+      blockedEl
+    );
+    blockedEl.dispatchEvent(
+      new CustomEvent('reapti-card-hover', { detail: { cardId: 'king' } })
+    );
+    expect(blockedRun.setDragState).toHaveBeenLastCalledWith('invalid');
+    blockedEl.dispatchEvent(
+      new CustomEvent('reapti-card-drop', { detail: { cardId: 'king' } })
+    );
+    expect(onCardDrop).toHaveBeenCalledTimes(2);
 
     const staticRun = runZoneWithState(
       { zoneId: 'static', onCardDrop },

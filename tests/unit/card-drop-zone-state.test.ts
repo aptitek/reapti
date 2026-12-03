@@ -130,5 +130,45 @@ describe('cardDropZoneState', () => {
 
     cardDropZoneState.handleZoneActivate({ ...props, disabled: true });
     expect(onZoneActivate).toHaveBeenCalledTimes(2);
+
+    const onCardFlip = vi.fn();
+    const setFlipped = vi.fn();
+    cardDropZoneState.handleZoneActivate(
+      {
+        cards: [{ id: 'ace', label: 'Ace', content: 'A', backContent: 'B' }],
+        flipOnClick: true,
+        onCardFlip,
+      },
+      { flippedIds: [], setFlipped }
+    );
+    expect(setFlipped).toHaveBeenCalledWith(['ace']);
+    expect(onCardFlip).toHaveBeenCalledWith('ace', true);
+
+    const noBackSet = vi.fn();
+    cardDropZoneState.handleZoneActivate(
+      { cards: [{ id: 'x', label: 'X', content: 'X' }], flipOnClick: true },
+      { flippedIds: [], setFlipped: noBackSet }
+    );
+    expect(noBackSet).not.toHaveBeenCalled();
+
+    const ctrlSet = vi.fn();
+    cardDropZoneState.handleZoneActivate(
+      {
+        cards: [
+          {
+            id: 'ace',
+            label: 'Ace',
+            content: 'A',
+            backContent: 'B',
+            isFlipped: true,
+          },
+        ],
+        flipOnClick: true,
+        onCardFlip,
+      },
+      { flippedIds: [], setFlipped: ctrlSet }
+    );
+    expect(ctrlSet).not.toHaveBeenCalled();
+    expect(onCardFlip).toHaveBeenLastCalledWith('ace', false);
   });
 });

@@ -13,7 +13,9 @@ import {
   CardGrid,
   CardHand,
   cardDeckState,
+  cardDragRuntime,
   cardDropZoneState,
+  cardFlightRuntime,
   cardGridState,
   cardHandState,
   cardZoneMath,
@@ -373,6 +375,8 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof CardDeck).toBe('function');
     expect(typeof CardDropZone).toBe('function');
     expect(typeof CardGrid).toBe('function');
+    expect(typeof cardDragRuntime.startDrag).toBe('function');
+    expect(typeof cardFlightRuntime.trackCard).toBe('function');
     expect(typeof cardZoneMath.computeFanSlot).toBe('function');
     expect(typeof cardHandState.selectCard).toBe('function');
     expect(typeof cardDeckState.triggerDeckAction).toBe('function');

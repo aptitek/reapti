@@ -9,7 +9,7 @@ type CardGridHost = NonNullable<
 >;
 
 const CARDS = [
-  { id: 'c1', label: 'Card 1', content: '1' },
+  { id: 'c1', label: 'Card 1', content: '1', backContent: 'B' },
   { id: 'c2', label: 'Card 2', content: '2', disabled: true },
 ];
 
@@ -111,19 +111,39 @@ describe('cardGridState', () => {
     expect(onCardSelect).not.toHaveBeenCalled();
 
     cardGridState.handleGridCardKeyDown(props, CARDS[0], {
-      key: 'Tab',
-      preventDefault,
+      ev: { key: 'Tab', preventDefault },
     });
     expect(onCardSelect).not.toHaveBeenCalled();
 
+    const onCardFlip = vi.fn();
+    const setFlipped = vi.fn();
+    cardGridState.handleGridCardKeyDown(
+      { ...props, flipOnClick: true, onCardFlip },
+      CARDS[0],
+      { ev: { key: 'Enter', preventDefault }, flippedIds: [], setFlipped }
+    );
     cardGridState.handleGridCardKeyDown(props, CARDS[0], {
-      key: 'Enter',
-      preventDefault,
-    });
-    cardGridState.handleGridCardKeyDown(props, CARDS[0], {
-      key: ' ',
-      preventDefault,
+      ev: { key: ' ', preventDefault },
     });
     expect(onCardSelect).toHaveBeenCalledTimes(2);
+    expect(setFlipped).toHaveBeenCalledWith(['c1']);
+    expect(onCardFlip).toHaveBeenCalledWith('c1', true);
+
+    const noBackSet = vi.fn();
+    cardGridState.selectGridCard(
+      { cards: CARDS, flipOnClick: true, onCardFlip },
+      { id: 'nb', label: 'No Back', content: 'X' },
+      { flippedIds: [], setFlipped: noBackSet }
+    );
+    expect(noBackSet).not.toHaveBeenCalled();
+
+    const ctrlSet = vi.fn();
+    cardGridState.selectGridCard(
+      { cards: CARDS, flipOnClick: true, onCardFlip },
+      { ...CARDS[0], isFlipped: true },
+      { flippedIds: [], setFlipped: ctrlSet }
+    );
+    expect(ctrlSet).not.toHaveBeenCalled();
+    expect(onCardFlip).toHaveBeenLastCalledWith('c1', false);
   });
 });

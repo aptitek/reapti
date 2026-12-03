@@ -10,4 +10,8 @@ export {
   resolveErrorInfo,
   StrategicSectionBoundary,
 } from './error-boundary';
+export { CardDeck } from './card-deck';
+export { CardDropZone } from './card-drop-zone';
+export { CardGrid } from './card-grid';
+export { CardHand } from './card-hand';
 export { ScheduleCalendar } from './schedule-calendar';

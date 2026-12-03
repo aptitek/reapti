@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cva } from 'styled-system/css';
 import { Box, Flex } from 'styled-system/jsx';
-import { CardHand } from '~/components/molecules/card-hand.tsx';
-import { FlipCard } from '~/components/molecules/flip-card.tsx';
+import { CardHand } from '~/components/organisms/card-hand.tsx';
 import type { CardItem } from '~/theme/card-zone-math.ts';
 
 const handFaceRecipe = cva({
@@ -10,6 +9,15 @@ const handFaceRecipe = cva({
     blockSize: 'var(--story-hand-face-h, 100%)',
     padding: '3',
     boxSizing: 'border-box',
+  },
+});
+
+const handBackRecipe = cva({
+  base: {
+    blockSize: 'var(--story-hand-back-h, 100%)',
+    bg: 'secondaryContainer',
+    color: 'onSecondaryContainer',
+    fontWeight: 'bold',
   },
 });
 
@@ -31,28 +39,26 @@ function makePlayingCard(code: string, suit: string): CardItem {
   return {
     id: code.toLowerCase(),
     label: `${code} ${suit}`,
-    content: (
-      <FlipCard
-        ratio="63/88"
-        elevation={3}
-        interactive={false}
-        tiltStrength={0.6}
-        showSheen={true}
-        ariaLabel={`${code} ${suit}`}
-        frontContent={
-          <Flex
-            direction="column"
-            justify="space-between"
-            className={handFaceRecipe()}
-          >
-            <Box>{code}</Box>
-            <Box className={suitMarkRecipe()}>{suit}</Box>
-            <Box aria-hidden="true" className={rankRightRecipe()}>
-              {code}
-            </Box>
-          </Flex>
-        }
-      />
+    showHolo: true,
+    showSheen: true,
+    elevation: 3,
+    frontContent: (
+      <Flex
+        direction="column"
+        justify="space-between"
+        className={handFaceRecipe()}
+      >
+        <Box>{code}</Box>
+        <Box className={suitMarkRecipe()}>{suit}</Box>
+        <Box aria-hidden="true" className={rankRightRecipe()}>
+          {code}
+        </Box>
+      </Flex>
+    ),
+    backContent: (
+      <Flex align="center" justify="center" className={handBackRecipe()}>
+        <Box>{'REAPTI'}</Box>
+      </Flex>
     ),
   };
 }
@@ -66,7 +72,7 @@ const HAND_CARDS: readonly CardItem[] = [
 ];
 
 const meta = {
-  title: 'Molecules/CardHand',
+  title: 'Organisms/CardHand',
   component: CardHand,
   parameters: { layout: 'centered' },
   args: {
@@ -74,6 +80,8 @@ const meta = {
     layout: 'fan',
     selectionMode: 'single',
     draggable: true,
+    tiltStrength: 1,
+    flipOnClick: false,
     locale: 'en',
   },
 } satisfies Meta<typeof CardHand>;
@@ -82,6 +90,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const FannedHand: Story = {};
+
+export const FlipOnClickHand: Story = {
+  args: {
+    flipOnClick: true,
+    tiltStrength: 1,
+  },
+};
 
 export const MultiSelectLinear: Story = {
   args: {

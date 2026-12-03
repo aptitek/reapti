@@ -1,12 +1,11 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { CardGrid } from '../../src/components/molecules/card-grid';
+import { CardGrid } from '../../src/components/organisms/card-grid';
 import type {
   cardGridState,
   CardGridProps,
 } from '../../src/theme/card-grid-state';
-import { findTreeNode } from './react-tree-helper';
+import { findTreeNode, runWithMockStates } from './react-tree-helper';
 
 type CardGridHost = NonNullable<
   Parameters<typeof cardGridState.syncColumns>[0]
@@ -18,15 +17,11 @@ const DECK_CARDS = [
 ];
 
 function runGridWithState(props: CardGridProps, initialFs: boolean) {
-  const setInnerFs = vi.fn();
-  const spy = vi
-    .spyOn(React, 'useState')
-    .mockImplementation(() => [initialFs, setInnerFs]);
-  try {
-    return { tree: CardGrid(props), setInnerFs };
-  } finally {
-    spy.mockRestore();
-  }
+  const { tree, setters } = runWithMockStates(
+    () => CardGrid(props),
+    [initialFs, []]
+  );
+  return { tree, setInnerFs: setters[0]!, setFlipped: setters[1]! };
 }
 
 describe('CardGrid', () => {

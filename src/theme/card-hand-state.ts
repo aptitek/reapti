@@ -38,6 +38,9 @@ export interface CardHandProps {
   readonly defaultSelectedIds?: readonly string[];
   readonly onSelectionChange?: (selectedIds: readonly string[]) => void;
   readonly onCardActivate?: (cardId: string) => void;
+  readonly flipOnClick?: boolean;
+  readonly onCardFlip?: (cardId: string, isFlipped: boolean) => void;
+  readonly tiltStrength?: number;
   readonly fanSpreadDeg?: number;
   readonly draggable?: boolean;
   readonly ariaLabel?: string;
@@ -49,9 +52,11 @@ export interface CardHandProps {
 
 interface CardHandRuntime {
   readonly selectedIds: readonly string[];
+  readonly flippedIds: readonly string[];
   readonly focusedIndex: number;
   readonly activeIndex: number;
   readonly setSelected: (ids: readonly string[]) => void;
+  readonly setFlipped: (ids: readonly string[]) => void;
   readonly setFocused: (idx: number) => void;
   readonly setHovered: (idx: number) => void;
 }
@@ -109,6 +114,28 @@ function commitSelection(
   props.onSelectionChange?.(next);
 }
 
+const canFlipCard = (props: CardHandProps, card: CardItem): boolean =>
+  Boolean(props.flipOnClick) && card.backContent !== undefined;
+
+const commitFlipIds = (rt: CardHandRuntime, card: CardItem): void => {
+  if (card.isFlipped === undefined) {
+    rt.setFlipped(cardZoneMath.toggleFlippedId(rt.flippedIds, card.id));
+  }
+};
+
+function toggleCardFlip(
+  props: CardHandProps,
+  rt: CardHandRuntime,
+  card: CardItem
+): void {
+  if (!canFlipCard(props, card)) return;
+  commitFlipIds(rt, card);
+  props.onCardFlip?.(
+    card.id,
+    !cardZoneMath.resolveCardFlipped(card, rt.flippedIds)
+  );
+}
+
 function selectCard(
   props: CardHandProps,
   rt: CardHandRuntime,
@@ -121,6 +148,7 @@ function selectCard(
     resolveMode(props)
   );
   commitSelection(props, rt, next);
+  toggleCardFlip(props, rt, card);
   props.onCardActivate?.(card.id);
 }
 

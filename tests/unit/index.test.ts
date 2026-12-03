@@ -30,6 +30,8 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof theme.paperFoldSpatial.resolvePanelCount).toBe('function');
     expect(typeof theme.createHoldBindings).toBe('function');
     expect(typeof theme.resolveHoldFabSize).toBe('function');
+    expect(typeof theme.cardDragRuntime.startDrag).toBe('function');
+    expect(typeof theme.cardFlightRuntime.trackCard).toBe('function');
     expect(typeof theme.cardZoneMath.computeFanSlot).toBe('function');
     expect(typeof theme.cardHandState.selectCard).toBe('function');
     expect(typeof theme.cardDeckState.triggerDeckAction).toBe('function');
@@ -40,10 +42,10 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof molecules.Accordion).toBe('function');
     expect(typeof molecules.AccordionItem).toBe('function');
     expect(typeof molecules.EditableImage).toBe('function');
-    expect(typeof molecules.CardHand).toBe('function');
-    expect(typeof molecules.CardDeck).toBe('function');
-    expect(typeof molecules.CardDropZone).toBe('function');
-    expect(typeof molecules.CardGrid).toBe('function');
+    expect(typeof organisms.CardHand).toBe('function');
+    expect(typeof organisms.CardDeck).toBe('function');
+    expect(typeof organisms.CardDropZone).toBe('function');
+    expect(typeof organisms.CardGrid).toBe('function');
     expect(typeof organisms.ScheduleCalendar).toBe('function');
   });
 });

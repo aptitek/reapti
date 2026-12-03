@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { FlipCardElevation, FlipCardProps } from './flip-card-motion';
 
 export type CardHandLayout = 'fan' | 'linear' | 'compact';
 export type CardSelectionMode = 'single' | 'multiple';
@@ -8,10 +9,34 @@ export type CardDropZoneLayout = 'stack' | 'cascade' | 'row';
 export type CardDropZoneStatus =
   'idle' | 'active' | 'valid' | 'invalid' | 'occupied';
 
+export interface CardZoneBaseProps {
+  readonly flipOnClick?: boolean;
+  readonly onCardFlip?: (cardId: string, isFlipped: boolean) => void;
+  readonly tiltStrength?: number;
+  readonly ariaLabel?: string;
+  readonly locale?: string;
+  readonly id?: string;
+  readonly className?: string;
+  readonly dataTestId?: string;
+}
+
 export interface CardItem {
   readonly id: string;
   readonly label: string;
-  readonly content: ReactNode;
+  readonly frontContent?: ReactNode;
+  readonly backContent?: ReactNode;
+  readonly content?: ReactNode;
+  readonly isFlipped?: boolean;
+  readonly defaultFlipped?: boolean;
+  readonly ratio?: string | number;
+  readonly elevation?: FlipCardElevation;
+  readonly tiltStrength?: number;
+  readonly showHolo?: boolean;
+  readonly showHoloBack?: boolean;
+  readonly holoMaskImage?: string;
+  readonly holoMaskImageBack?: string;
+  readonly showSheen?: boolean;
+  readonly isTransparent?: boolean;
   readonly disabled?: boolean;
 }
 
@@ -177,6 +202,70 @@ function toggleSelectionId(
   return selected.includes(id) ? [] : [id];
 }
 
+function toggleFlippedId(
+  flippedIds: readonly string[],
+  id: string
+): readonly string[] {
+  return toggleMultipleId(flippedIds, id);
+}
+
+function collectDefaultFlippedIds(
+  cards: readonly CardItem[]
+): readonly string[] {
+  return cards.filter((c) => Boolean(c.defaultFlipped)).map((c) => c.id);
+}
+
+function resolveCardFlipped(
+  card: CardItem,
+  flippedIds: readonly string[]
+): boolean {
+  if (card.isFlipped !== undefined) return card.isFlipped;
+  return flippedIds.includes(card.id);
+}
+
+const resolveTiltStrength = (cardTilt?: number, groupTilt?: number): number =>
+  cardTilt ?? groupTilt ?? 1;
+
+const buildHoloFields = (card: CardItem) => ({
+  showHolo: card.showHolo,
+  showHoloBack: card.showHoloBack,
+  holoMaskImage: card.holoMaskImage,
+  holoMaskImageBack: card.holoMaskImageBack,
+  showSheen: card.showSheen,
+  isTransparent: card.isTransparent,
+});
+
+const resolveCardRatio = (card: CardItem) => card.ratio ?? '63/88';
+
+const buildCoreFlipFields = (card: CardItem) => ({
+  frontContent: card.frontContent ?? card.content,
+  backContent: card.backContent,
+  ratio: resolveCardRatio(card),
+  elevation: card.elevation ?? 3,
+});
+
+function buildTabletopFlipProps(
+  card: CardItem,
+  opts: Readonly<{
+    flipped: boolean;
+    tiltStrength?: number;
+    locale?: string;
+    testId: string;
+  }>
+): FlipCardProps {
+  return {
+    ...buildCoreFlipFields(card),
+    ...buildHoloFields(card),
+    isFlipped: opts.flipped,
+    tiltStrength: resolveTiltStrength(card.tiltStrength, opts.tiltStrength),
+    interactive: !card.disabled,
+    flipOnClick: false,
+    ariaLabel: card.label,
+    locale: opts.locale,
+    dataTestId: opts.testId,
+  };
+}
+
 export const cardZoneMath = {
   isActivationKey,
   computeNormalizedPos,
@@ -187,4 +276,8 @@ export const cardZoneMath = {
   buildStackLayers,
   resolveHandNavIndex,
   toggleSelectionId,
+  toggleFlippedId,
+  collectDefaultFlippedIds,
+  resolveCardFlipped,
+  buildTabletopFlipProps,
 } as const;

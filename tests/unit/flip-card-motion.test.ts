@@ -105,6 +105,20 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
       tiltStrength: 0,
       showSheen: false,
     });
+    expect(
+      flipCardMotion.resolveCardFlags({
+        frontContent: 'F',
+        backContent: 'B',
+        flipOnClick: false,
+        tiltStrength: 1,
+      })
+    ).toEqual({
+      isInteractive: true,
+      canFlip: false,
+      canTilt: true,
+      tiltStrength: 1,
+      showSheen: true,
+    });
   });
 
   it('formats mask CSS values for gradients, url() expressions, and raw asset paths', () => {

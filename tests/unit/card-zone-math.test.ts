@@ -116,5 +116,54 @@ describe('cardZoneMath', () => {
     expect(cardZoneMath.toggleSelectionId(['a', 'b'], 'a', 'multiple')).toEqual(
       ['b']
     );
+
+    expect(cardZoneMath.toggleFlippedId([], 'a')).toEqual(['a']);
+    expect(cardZoneMath.toggleFlippedId(['a'], 'a')).toEqual([]);
+    expect(
+      cardZoneMath.collectDefaultFlippedIds([
+        { id: 'a', label: 'A', defaultFlipped: true },
+        { id: 'b', label: 'B' },
+      ])
+    ).toEqual(['a']);
+    expect(
+      cardZoneMath.resolveCardFlipped({ id: 'a', label: 'A' }, ['a'])
+    ).toBe(true);
+    expect(
+      cardZoneMath.resolveCardFlipped(
+        { id: 'a', label: 'A', isFlipped: false },
+        ['a']
+      )
+    ).toBe(false);
+
+    const flipProps = cardZoneMath.buildTabletopFlipProps(
+      { id: 'a', label: 'Ace', content: 'ACE', backContent: 'BACK' },
+      { flipped: true, testId: 'hand-flip-a', locale: 'fr' }
+    );
+    expect(flipProps.frontContent).toBe('ACE');
+    expect(flipProps.backContent).toBe('BACK');
+    expect(flipProps.isFlipped).toBe(true);
+    expect(flipProps.tiltStrength).toBe(1);
+    expect(flipProps.interactive).toBe(true);
+    expect(flipProps.flipOnClick).toBe(false);
+    expect(flipProps.ratio).toBe('63/88');
+    expect(flipProps.elevation).toBe(3);
+
+    const customFlip = cardZoneMath.buildTabletopFlipProps(
+      {
+        id: 'b',
+        label: 'King',
+        frontContent: 'FRONT',
+        ratio: '2/3',
+        elevation: 5,
+        tiltStrength: 0.5,
+        disabled: true,
+      },
+      { flipped: false, tiltStrength: 1.2, testId: 'hand-flip-b' }
+    );
+    expect(customFlip.frontContent).toBe('FRONT');
+    expect(customFlip.tiltStrength).toBe(0.5);
+    expect(customFlip.interactive).toBe(false);
+    expect(customFlip.ratio).toBe('2/3');
+    expect(customFlip.elevation).toBe(5);
   });
 });

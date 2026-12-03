@@ -77,6 +77,19 @@
     rotate(var(--ch-rot, 0deg));
 }
 
+.card_hand_slot[data-draggable='true'] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.card_hand_slot[data-dragging='true'] {
+  cursor: grabbing;
+  z-index: 90;
+  transition: none;
+  transform: translate3d(var(--ch-drag-x, 0px), var(--ch-drag-y, 0px), 0)
+    scale(1.08) rotate(0deg);
+}
+
 .card_hand_card_inner {
   inline-size: 100%;
   border-radius: var(--radius-lg);

@@ -1,4 +1,8 @@
-import { cardZoneMath, type CardItem } from './card-zone-math';
+import {
+  cardZoneMath,
+  type CardItem,
+  type CardZoneBaseProps,
+} from './card-zone-math';
 
 type CardGridHost = Readonly<{
   style?: Readonly<{
@@ -12,7 +16,7 @@ type CardGridKeyEvent = Readonly<{
   preventDefault?: () => void;
 }>;
 
-export interface CardGridProps {
+export interface CardGridProps extends CardZoneBaseProps {
   readonly cards: readonly CardItem[];
   readonly title?: string;
   readonly columns?: number;
@@ -22,11 +26,6 @@ export interface CardGridProps {
   readonly onFullscreenChange?: (fullscreen: boolean) => void;
   readonly selectedIds?: readonly string[];
   readonly onCardSelect?: (cardId: string) => void;
-  readonly ariaLabel?: string;
-  readonly locale?: string;
-  readonly id?: string;
-  readonly className?: string;
-  readonly dataTestId?: string;
 }
 
 const resolveAllowFullscreen = (p: CardGridProps): boolean =>
@@ -78,25 +77,111 @@ function closeFullscreenOnEscape(
   toggleFullscreen(p, true, ctx.setInner);
 }
 
-function selectGridCard(p: CardGridProps, card: CardItem): void {
-  if (!card.disabled) p.onCardSelect?.(card.id);
+type GridFlipCtx = Readonly<{
+  flippedIds: readonly string[];
+  setFlipped: (ids: readonly string[]) => void;
+}>;
+
+const canFlipGridCard = (p: CardGridProps, card: CardItem): boolean =>
+  Boolean(p.flipOnClick) && card.backContent !== undefined;
+
+const commitGridFlip = (card: CardItem, ctx?: GridFlipCtx): void => {
+  if (card.isFlipped === undefined && ctx) {
+    ctx.setFlipped(cardZoneMath.toggleFlippedId(ctx.flippedIds, card.id));
+  }
+};
+
+const notifyGridFlip = (
+  p: CardGridProps,
+  card: CardItem,
+  ctx?: GridFlipCtx
+): void => {
+  const cur = ctx ? ctx.flippedIds : [];
+  p.onCardFlip?.(card.id, !cardZoneMath.resolveCardFlipped(card, cur));
+};
+
+function flipGridCard(
+  p: CardGridProps,
+  card: CardItem,
+  ctx?: GridFlipCtx
+): void {
+  if (!canFlipGridCard(p, card)) return;
+  commitGridFlip(card, ctx);
+  notifyGridFlip(p, card, ctx);
 }
+
+function selectGridCard(
+  p: CardGridProps,
+  card: CardItem,
+  ctx?: GridFlipCtx
+): void {
+  if (card.disabled) return;
+  flipGridCard(p, card, ctx);
+  p.onCardSelect?.(card.id);
+}
+
+const toGridFlipCtx = (
+  ctx: Readonly<{
+    flippedIds?: readonly string[];
+    setFlipped?: (ids: readonly string[]) => void;
+  }>
+): GridFlipCtx | undefined =>
+  ctx.setFlipped
+    ? { flippedIds: ctx.flippedIds ?? [], setFlipped: ctx.setFlipped }
+    : undefined;
 
 function handleGridCardKeyDown(
   p: CardGridProps,
   card: CardItem,
-  ev: CardGridKeyEvent
+  ctx: Readonly<{
+    ev: CardGridKeyEvent;
+    flippedIds?: readonly string[];
+    setFlipped?: (ids: readonly string[]) => void;
+  }>
 ): void {
-  if (!cardZoneMath.isActivationKey(ev.key)) return;
-  ev.preventDefault?.();
-  selectGridCard(p, card);
+  if (!cardZoneMath.isActivationKey(ctx.ev.key)) return;
+  ctx.ev.preventDefault?.();
+  selectGridCard(p, card, toGridFlipCtx(ctx));
 }
+
+const isCellInteractive = (p: CardGridProps, card: CardItem): boolean =>
+  !card.disabled && (Boolean(p.onCardSelect) || Boolean(p.flipOnClick));
+
+const FS_META = {
+  true: {
+    key: 'cardGridFullscreenClose',
+    icon: 'close_fullscreen',
+    role: 'dialog',
+    modal: 'true',
+  },
+  false: {
+    key: 'cardGridFullscreenOpen',
+    icon: 'open_in_full',
+    role: 'region',
+    modal: undefined,
+  },
+} as const;
+
+const resolveFsMeta = (fs: boolean) => FS_META[fs ? 'true' : 'false'];
+
+const createEscHandler = (
+  p: CardGridProps,
+  fs: boolean,
+  setInner: (n: boolean) => void
+) =>
+  fs
+    ? (ev: CardGridKeyEvent) =>
+        closeFullscreenOnEscape(p, { fullscreen: fs, ev, setInner })
+    : undefined;
 
 export const cardGridState = {
   resolveAllowFullscreen,
   resolveSelectedIds,
   hasHeader,
   hasFixedCols,
+  isCellInteractive,
+  resolveFsMeta,
+  createEscHandler,
   syncColumns,
   toggleFullscreen,
   closeFullscreenOnEscape,

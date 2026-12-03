@@ -40,6 +40,7 @@ export interface FlipCardProps {
   readonly ratio?: string | number;
   readonly tiltStrength?: number;
   readonly interactive?: boolean;
+  readonly flipOnClick?: boolean;
   readonly showHolo?: boolean;
   readonly holoMaskImage?: string;
   readonly showHoloBack?: boolean;
@@ -67,9 +68,13 @@ function resolveCardFlags(p: FlipCardProps) {
   const isInteractive = isEnabled(p.interactive);
   const tiltStrength = resolveTilt(p.tiltStrength);
   const canTilt = both(isInteractive, tiltStrength > 0);
+  const canFlip = both(
+    both(isInteractive, isEnabled(p.flipOnClick)),
+    Boolean(p.backContent)
+  );
   return {
     isInteractive,
-    canFlip: both(isInteractive, Boolean(p.backContent)),
+    canFlip,
     canTilt,
     tiltStrength,
     showSheen: both(isEnabled(p.showSheen), canTilt),
