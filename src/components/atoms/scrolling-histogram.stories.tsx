@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { css } from 'styled-system/css';
 import { Box } from 'styled-system/jsx';
 import { ScrollingHistogram } from '~/components/atoms/scrolling-histogram.tsx';
 
@@ -42,7 +43,7 @@ type Story = StoryObj<typeof meta>;
 
 export const NetworkDualSeries: Story = {
   render: (args) => (
-    <Box className="gauge_story_wide">
+    <Box className={css({ minInlineSize: 'md' })}>
       <ScrollingHistogram
         series={args.series}
         mode={args.mode}
@@ -58,7 +59,7 @@ export const NetworkDualSeries: Story = {
 
 export const ScrollingBarsMode: Story = {
   render: () => (
-    <Box className="gauge_story_wide">
+    <Box className={css({ minInlineSize: 'md' })}>
       <ScrollingHistogram
         series={[
           {
@@ -79,7 +80,7 @@ export const ScrollingBarsMode: Story = {
 
 export const CollectingEmptyState: Story = {
   render: () => (
-    <Box className="gauge_story_wide">
+    <Box className={css({ minInlineSize: 'md' })}>
       <ScrollingHistogram series={[]} testId="histogram-empty" />
     </Box>
   ),

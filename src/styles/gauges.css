@@ -710,26 +710,6 @@
   color: var(--theme-on-surface);
 }
 
-/* Story Layout Helpers */
-.gauge_story_row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--spacing-md);
-}
-
-.gauge_story_col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  min-inline-size: 280px;
-}
-
-.gauge_story_wide {
-  min-inline-size: 320px;
-}
-
 /* Reduced Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
   .wave_gauge_svg_front,

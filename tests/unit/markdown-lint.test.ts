@@ -4,6 +4,7 @@ import { validateMarkdownContent } from '../../scripts/lint-markdown-structure.t
 import {
   parseA11yStringsFromSource,
   validateI18nDictionaryEntropy,
+  validateI18nDirectoryEntropy,
 } from '../../scripts/lint-mdx-purity.ts';
 
 describe('Markdown Fenced Divs & Depth-Matched Colons', () => {
@@ -118,10 +119,11 @@ Use the \`<div>\` or \`<span>\` elements in HTML.
     expect(errors).toHaveLength(0);
   });
 
-  it('enforces i18n dictionary translation entropy between en and fr in src/i18n/strings.ts', () => {
+  it('enforces i18n dictionary translation entropy across all src/i18n/*strings*.ts files', () => {
     const stringsSource = readFileSync('src/i18n/strings.ts', 'utf-8');
     const parsed = parseA11yStringsFromSource(stringsSource);
     expect(validateI18nDictionaryEntropy(parsed)).toEqual([]);
+    expect(validateI18nDirectoryEntropy('src/i18n')).toEqual([]);
 
     const untranslatedCopy = validateI18nDictionaryEntropy({
       en: { appTitle: 'Main Application', code: '404' },

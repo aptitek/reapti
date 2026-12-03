@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { css } from 'styled-system/css';
 import { Box } from 'styled-system/jsx';
 import { AvatarStack } from '~/components/organisms/avatar-stack.tsx';
 import type { AvatarItem } from '~/theme/avatar-state.ts';
@@ -134,7 +135,13 @@ const meta = {
   parameters: { layout: 'centered' },
   decorators: [
     (Story) => (
-      <Box className="avatar_story_stage">
+      <Box
+        className={css({
+          position: 'relative',
+          minBlockSize: 'md',
+          minInlineSize: 'sm',
+        })}
+      >
         <Story />
       </Box>
     ),

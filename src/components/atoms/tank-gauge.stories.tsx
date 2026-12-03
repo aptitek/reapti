@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Box } from 'styled-system/jsx';
+import { css } from 'styled-system/css';
+import { HStack } from 'styled-system/jsx';
 import { TankGauge } from '~/components/atoms/tank-gauge.tsx';
 
 const meta = {
@@ -48,7 +49,13 @@ export const HorizontalTank: Story = {
 
 export const TankComparison: Story = {
   render: () => (
-    <Box className="gauge_story_row">
+    <HStack
+      className={css({
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        gap: '4',
+      })}
+    >
       <TankGauge
         value={24}
         label="Battery"
@@ -67,6 +74,6 @@ export const TankComparison: Story = {
         tone="secondary"
         testId="tank-charging"
       />
-    </Box>
+    </HStack>
   ),
 };

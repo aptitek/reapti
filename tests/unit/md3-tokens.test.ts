@@ -60,6 +60,9 @@ describe('MD3 Design Tokens, Orthogonal Multi-Theme Engine & Exhaustive Theme En
       'cubic-bezier'
     );
     expect(md3Breakpoints.md).toBe('840px');
+    expect(md3Tokens.sizes.sm.value).toBe('280px');
+    expect(md3Tokens.sizes.md.value).toBe('320px');
+    expect(md3Tokens.sizes.full.value).toBe('100%');
 
     expect(themeCss).toContain('--radius-sm: 8px;');
     expect(themeCss).toContain('--radius-md: 12px;');

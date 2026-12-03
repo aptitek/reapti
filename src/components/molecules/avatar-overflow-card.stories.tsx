@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { css } from 'styled-system/css';
 import { Box } from 'styled-system/jsx';
 import { AvatarOverflowCard } from '~/components/molecules/avatar-overflow-card.tsx';
 import type { AvatarItem } from '~/theme/avatar-state.ts';
@@ -38,13 +39,19 @@ const SAMPLE_ITEMS: readonly AvatarItem[] = [
   },
 ];
 
+const stageClass = css({
+  position: 'relative',
+  minBlockSize: 'md',
+  minInlineSize: 'sm',
+});
+
 const meta = {
   title: 'Molecules/AvatarOverflowCard',
   component: AvatarOverflowCard,
   parameters: { layout: 'centered' },
   decorators: [
     (Story) => (
-      <Box className="avatar_story_stage">
+      <Box className={stageClass}>
         <Story />
       </Box>
     ),

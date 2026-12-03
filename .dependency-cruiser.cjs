@@ -110,11 +110,19 @@ module.exports = {
       to: { path: '^src/(?!tokens/)' },
     },
     {
+      name: 'lib-independence',
+      severity: 'error',
+      comment:
+        'Shared library utilities in src/lib/ must not depend on UI components, theme engine, or i18n layers.',
+      from: { path: '^src/lib/' },
+      to: { path: '^src/(?!lib/|tokens/|types/)' },
+    },
+    {
       name: 'i18n-independence',
       severity: 'error',
-      comment: 'i18n layer must only depend on tokens or i18n.',
+      comment: 'i18n layer must only depend on tokens, lib, or i18n.',
       from: { path: '^src/i18n/' },
-      to: { path: '^src/(?!tokens/|i18n/)' },
+      to: { path: '^src/(?!tokens/|lib/|i18n/)' },
     },
     {
       name: 'strict-atomic-component-folders',

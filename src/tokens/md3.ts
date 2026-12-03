@@ -86,6 +86,13 @@ export const md3Tokens = {
     '12': { value: '48px' },
     '16': { value: '64px' },
   },
+  sizes: {
+    xs: { value: '200px' },
+    sm: { value: '280px' },
+    md: { value: '320px' },
+    lg: { value: '440px' },
+    full: { value: '100%' },
+  },
   fontSizes: {
     md: { value: '1rem' },
     lg: { value: '1.25rem' },

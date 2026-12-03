@@ -113,6 +113,21 @@ In `tests/**/*.{ts,tsx}`, `eslint.config.js` and `stryker.config.mjs` forbid:
 * **Module mocking**: `vi.mock()` and `jest.mock()` are forbidden. Test real module compositions or inject dependencies explicitly via function parameters.
 * **Surviving Mutants (`pnpm run test:mutation`)**: StrykerJS (`stryker.config.mjs`) mutates `src/**` with `@stryker-mutator/vitest-runner` and enforces a strict `break: 95` mutation score threshold. Every conditional branch, fallback expression, and status code in `src/` must be killed by a concrete unit test assertion.
 
+### Lock 7: `panda-css-fortress`, Pure `src/lib/` Boundary & Native `@m3e/react` First
+
+`scripts/lint-panda-purity.ts` (`lint:panda`), `eslint.config.js`, and `.dependency-cruiser.cjs` enforce:
+
+* **Mandatory Panda CSS for All UI Styling**:
+  * Creating any new raw CSS file in `src/styles/*.css` is **strictly forbidden**. All new and refactored component styles must be authored with Panda CSS (`cva()`, `sva()`, `styled-system/recipes`, `styled-system/jsx` layout primitives, and `cx()`).
+  * `LEGACY_RAW_CSS_SUNSET` in `scripts/lint-panda-purity.ts` acts as a **monotonic sunset ratchet**: whenever a legacy stylesheet is migrated or deleted, its entry must be removed from the allowlist so the count only ever decreases.
+  * Direct `.css` imports inside `src/components/**` and Storybook-only selectors (`*_story_*`, `*-story-*`) in production stylesheets (`src/styles/**`, `src/tokens/**`) are strictly forbidden.
+* **Pure `src/lib/` Utility Layer**:
+  * Generic math, geometry, SVG, localized `Intl` date/time/duration formatting, DOM/Shadow-DOM/drag runtimes, and 2D Canvas / 3D / WebGL engines belong in `src/lib/**` (which may only import from `tokens`, `types`, and `lib`).
+  * `src/theme/**` is reserved exclusively for theme definitions and the theme engine (`theme-engine.ts`, `debug-theme.ts`).
+* **Native `@m3e/react` Primitives First**:
+  * Never reimplement a primitive already provided by `@m3e/react` (`M3eAccordion`/`M3eExpansionPanel`, `M3eCard`, `M3eSkeleton`, `M3eLoadingIndicator`, `M3eNavRail`, `M3eButton`, `M3eIconButton`, `M3eFab`, `M3eBadge`, `M3eSwitch`, `M3eShape`, `M3eAssistChip`).
+  * Use `M3eIconButton` for all icon-only actions, `M3eButton`/`M3eFab` for labelled actions, `Badge` strictly for non-button status/count indicators, and `M3eCard` + `surfaceCard` as the atomic card foundation.
+
 ---
 
 ## 3. Code Complexity, Size Limits & Guardian Script Constraints

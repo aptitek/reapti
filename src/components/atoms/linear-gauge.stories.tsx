@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Box } from 'styled-system/jsx';
+import { css } from 'styled-system/css';
+import { VStack } from 'styled-system/jsx';
 import { LinearGauge } from '~/components/atoms/linear-gauge.tsx';
 
 const meta = {
@@ -32,7 +33,13 @@ export const WavyLinear: Story = {
 
 export const LinearStack: Story = {
   render: () => (
-    <Box className="gauge_story_col">
+    <VStack
+      className={css({
+        alignItems: 'stretch',
+        gap: '4',
+        minInlineSize: 'sm',
+      })}
+    >
       <LinearGauge
         value={42}
         label="CPU Package"
@@ -55,6 +62,6 @@ export const LinearStack: Story = {
         tone="error"
         testId="linear-alert"
       />
-    </Box>
+    </VStack>
   ),
 };

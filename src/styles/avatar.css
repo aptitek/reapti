@@ -642,13 +642,6 @@
   max-inline-size: 540px;
 }
 
-.avatar_story_stage {
-  position: relative;
-  min-block-size: 300px;
-  min-inline-size: 280px;
-  padding-block: var(--spacing-xl);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .avatar,
   .avatar_stack_slot,

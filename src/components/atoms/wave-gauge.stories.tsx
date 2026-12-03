@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Box, HStack } from 'styled-system/jsx';
+import { css } from 'styled-system/css';
+import { HStack } from 'styled-system/jsx';
 import { WaveGauge } from '~/components/atoms/wave-gauge.tsx';
 import { AVATAR_SHAPES } from '~/theme/avatar-state.ts';
 import type { WaveGaugeProps } from '~/theme/gauge-math.ts';
@@ -89,7 +90,13 @@ export const CaelestiaLockStrip: Story = {
 
 export const ExpressiveShapes: Story = {
   render: () => (
-    <Box className="gauge_story_row">
+    <HStack
+      className={css({
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        gap: '4',
+      })}
+    >
       <WaveGauge value={35} shape="4-sided-cookie" tone="info" label="Idle" />
       <WaveGauge
         value={58}
@@ -99,6 +106,6 @@ export const ExpressiveShapes: Story = {
       />
       <WaveGauge value={74} shape="flower" tone="tertiary" label="Shader" />
       <WaveGauge value={89} shape="soft-burst" tone="error" label="Peak" />
-    </Box>
+    </HStack>
   ),
 };

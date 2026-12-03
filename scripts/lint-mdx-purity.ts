@@ -166,7 +166,7 @@ export function parseA11yStringsFromSource(
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
-      node.name.text === 'A11Y_STRINGS' &&
+      /_STRINGS$/.test(node.name.text) &&
       node.initializer
     ) {
       populateFromA11yInitializer(node.initializer, result);
@@ -175,6 +175,24 @@ export function parseA11yStringsFromSource(
   }
   visit(sf);
   return result;
+}
+
+export function validateI18nDirectoryEntropy(i18nDir: string): string[] {
+  if (!existsSync(i18nDir)) return [];
+  const errors: string[] = [];
+  const files = readdirSync(i18nDir)
+    .filter((f) => /strings\.ts$/.test(f))
+    .sort();
+  for (const file of files) {
+    const parsed = parseA11yStringsFromSource(
+      readFileSync(join(i18nDir, file), 'utf-8')
+    );
+    if (Object.keys(parsed).length === 0) continue;
+    for (const err of validateI18nDictionaryEntropy(parsed)) {
+      errors.push(`${err} [${file}]`);
+    }
+  }
+  return errors;
 }
 
 function runCli(): void {
@@ -196,15 +214,10 @@ function runCli(): void {
   }
 
   if (cliArgs.length === 0) {
-    const stringsPath = resolve(process.cwd(), 'src/i18n/strings.ts');
-    if (existsSync(stringsPath)) {
-      const parsed = parseA11yStringsFromSource(
-        readFileSync(stringsPath, 'utf-8')
-      );
-      for (const err of validateI18nDictionaryEntropy(parsed)) {
-        console.error(err);
-        violationCount++;
-      }
+    const i18nDir = resolve(process.cwd(), 'src/i18n');
+    for (const err of validateI18nDirectoryEntropy(i18nDir)) {
+      console.error(err);
+      violationCount++;
     }
   }
 

@@ -120,6 +120,7 @@ export default defineConfig([
       },
       'boundaries/elements': [
         { type: 'tokens', pattern: 'src/tokens' },
+        { type: 'shared-lib', pattern: 'src/lib' },
         { type: 'theme', pattern: 'src/theme' },
         { type: 'i18n', pattern: 'src/i18n' },
         { type: 'types', pattern: 'src/types' },
@@ -162,6 +163,7 @@ export default defineConfig([
         {
           levels: [
             'tokens',
+            '=lib',
             '=theme',
             '=i18n',
             'atoms',
@@ -171,7 +173,7 @@ export default defineConfig([
           ],
           pathPatterns: [
             'src/components/(atoms|molecules|organisms|templates)/',
-            'src/(tokens|theme|i18n)/',
+            'src/(tokens|lib|theme|i18n)/',
           ],
           module: 'strict',
         },
@@ -187,19 +189,29 @@ export default defineConfig([
               allow: { to: { element: { type: 'tokens' } } },
             },
             {
+              from: { element: { type: 'shared-lib' } },
+              allow: {
+                to: { element: { type: ['tokens', 'types', 'shared-lib'] } },
+              },
+            },
+            {
               from: { element: { type: 'theme' } },
-              allow: { to: { element: { type: ['tokens', 'theme'] } } },
+              allow: {
+                to: { element: { type: ['tokens', 'theme', 'shared-lib'] } },
+              },
             },
             {
               from: { element: { type: 'i18n' } },
-              allow: { to: { element: { type: ['tokens', 'i18n'] } } },
+              allow: {
+                to: { element: { type: ['tokens', 'i18n', 'shared-lib'] } },
+              },
             },
             {
               from: { element: { type: 'atoms' } },
               allow: {
                 to: {
                   element: {
-                    type: ['tokens', 'theme', 'i18n', 'types'],
+                    type: ['tokens', 'theme', 'i18n', 'types', 'shared-lib'],
                   },
                 },
               },
@@ -209,7 +221,14 @@ export default defineConfig([
               allow: {
                 to: {
                   element: {
-                    type: ['tokens', 'theme', 'i18n', 'types', 'atoms'],
+                    type: [
+                      'tokens',
+                      'theme',
+                      'i18n',
+                      'types',
+                      'shared-lib',
+                      'atoms',
+                    ],
                   },
                 },
               },
@@ -224,6 +243,7 @@ export default defineConfig([
                       'theme',
                       'i18n',
                       'types',
+                      'shared-lib',
                       'atoms',
                       'molecules',
                       'organisms',
@@ -241,6 +261,7 @@ export default defineConfig([
                       'tokens',
                       'theme',
                       'types',
+                      'shared-lib',
                       'atoms',
                       'molecules',
                       'organisms',
@@ -256,6 +277,7 @@ export default defineConfig([
                   element: {
                     type: [
                       'tokens',
+                      'shared-lib',
                       'theme',
                       'i18n',
                       'types',

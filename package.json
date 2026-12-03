@@ -55,6 +55,7 @@
     "lint:storybook": "wireit",
     "lint:boundaries": "wireit",
     "lint:exports": "wireit",
+    "lint:panda": "wireit",
     "lint:size": "wireit",
     "lint:fix": "wireit",
     "test": "wireit",
@@ -138,6 +139,7 @@
         "lint:storybook",
         "lint:boundaries",
         "lint:exports",
+        "lint:panda",
         "lint:size"
       ]
     },
@@ -274,7 +276,7 @@
       "command": "node scripts/lint-mdx-purity.ts",
       "files": [
         "**/*.mdx",
-        "src/i18n/strings.ts",
+        "src/i18n/**/*",
         "scripts/lint-mdx-purity.ts"
       ],
       "output": []
@@ -324,6 +326,16 @@
       ],
       "output": []
     },
+    "lint:panda": {
+      "command": "node scripts/lint-panda-purity.ts",
+      "files": [
+        "src/styles/**/*.css",
+        "src/tokens/**/*.css",
+        "src/components/**/*.{ts,tsx}",
+        "scripts/lint-panda-purity.ts"
+      ],
+      "output": []
+    },
     "lint:size": {
       "command": "size-limit",
       "dependencies": [
@@ -350,6 +362,7 @@
         "lint:typecheck",
         "lint:boundaries",
         "lint:exports",
+        "lint:panda",
         "lint:storybook",
         "lint:tdd",
         "lint:mdx",
@@ -365,6 +378,7 @@
         "lint:secrets",
         "lint:boundaries",
         "lint:exports",
+        "lint:panda",
         "lint:storybook",
         "lint:tdd",
         "lint:mdx",
