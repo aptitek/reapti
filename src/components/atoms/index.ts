@@ -7,6 +7,7 @@ export type {
 export { PaperFold } from './paper-fold';
 export { AnalogClock } from './analog-clock';
 export { AnimationDecorator } from './animation-decorator';
+export { type ConfettiProps, Confetti } from './confetti';
 export { type GalaxyMode, Galaxy } from './galaxy';
 export type {
   HoldButtonBase,

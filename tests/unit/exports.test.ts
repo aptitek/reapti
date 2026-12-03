@@ -38,6 +38,14 @@ import {
   animationDecorator,
   applyTheme,
   COMMUTE_ANIMATION_PRESETS,
+  CONFETTI_STRINGS,
+  CONFETTI_THEME_VARS,
+  Confetti,
+  ConfettiButton,
+  confettiPhysics,
+  confettiRuntime,
+  DEFAULT_CONFETTI_COLORS,
+  resolveConfettiString,
   computeMeshMatrices,
   createHoldBindings,
   createPaperFoldMeshRenderer,
@@ -384,5 +392,13 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof cardGridState.toggleFullscreen).toBe('function');
     expect(typeof CARD_TABLETOP_STRINGS.en.cardHandLabel).toBe('string');
     expect(typeof resolveCardTabletopString).toBe('function');
+    expect(typeof Confetti).toBe('function');
+    expect(typeof ConfettiButton).toBe('function');
+    expect(typeof confettiPhysics.resolveThemeColors).toBe('function');
+    expect(typeof confettiRuntime.fireOverlay).toBe('function');
+    expect(CONFETTI_THEME_VARS).toContain('--theme-primary');
+    expect(DEFAULT_CONFETTI_COLORS.length).toBe(6);
+    expect(typeof CONFETTI_STRINGS.en.confettiLabel).toBe('string');
+    expect(typeof resolveConfettiString).toBe('function');
   });
 });

@@ -1,0 +1,44 @@
+.confetti_root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: var(--size-paper-fold-min);
+  padding: var(--spacing-md);
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--colors-outline-variant);
+  border-radius: var(--radius-lg);
+  background-color: var(--colors-surface-container-low);
+  color: var(--colors-on-surface);
+}
+
+.confetti_canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.confetti_content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  gap: var(--spacing-md);
+}
+
+.confetti_overlay_canvas {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vi;
+  block-size: 100vb;
+  pointer-events: none;
+}
+
+.confetti_button {
+  position: relative;
+}

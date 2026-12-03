@@ -29,4 +29,5 @@
 @import './styles/card-deck.css';
 @import './styles/card-drop-zone.css';
 @import './styles/card-grid.css';
+@import './styles/confetti.css';
 @layer reset, base, tokens, recipes, utilities;

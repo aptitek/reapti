@@ -182,3 +182,24 @@ export { getThemePaletteHexes, toThemeCssVariables } from './theme-engine';
 export { getThemeDefinition, resolveThemeMode, THEMES } from './theme-engine';
 export { resolveThemeName, solarizedTheme, defineTheme } from './theme-engine';
 export { applyTheme, debugTheme } from './theme-engine';
+export {
+  CONFETTI_THEME_VARS,
+  confettiPhysics,
+  DEFAULT_CONFETTI_COLORS,
+  type ConfettiCanvasHost,
+  type ConfettiContext2D,
+  type ConfettiGlobalOptions,
+  type ConfettiOptions,
+  type ConfettiOrigin,
+  type ConfettiParticle,
+  type ConfettiRef,
+  type ConfettiRefProp,
+  type ConfettiResolvedOptions,
+  type ConfettiShape,
+  type ConfettiSize,
+} from './confetti-physics';
+export {
+  confettiRuntime,
+  type ConfettiButtonClickEvent,
+  type ConfettiInstance,
+} from './confetti-runtime';

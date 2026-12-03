@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as atoms from '../../src/components/atoms/index.ts';
 import * as molecules from '../../src/components/molecules/index.ts';
 import * as organisms from '../../src/components/organisms/index.ts';
+import * as i18nBarrel from '../../src/i18n/index.ts';
 import * as theme from '../../src/theme/index.ts';
+import * as ui from '../../src/ui/index.ts';
 
 describe('src/theme and component barrel indices', () => {
   it('re-exports shared theme utilities, runtimes, and atomic components', () => {
@@ -38,8 +40,10 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof theme.cardDropZoneState.handleDrop).toBe('function');
     expect(typeof theme.cardGridState.toggleFullscreen).toBe('function');
     expect(typeof atoms.PaperFold).toBe('function');
+    expect(typeof atoms.Confetti).toBe('function');
     expect(typeof atoms.HoldButton).toBe('function');
     expect(typeof molecules.Accordion).toBe('function');
+    expect(typeof molecules.ConfettiButton).toBe('function');
     expect(typeof molecules.AccordionItem).toBe('function');
     expect(typeof molecules.EditableImage).toBe('function');
     expect(typeof organisms.CardHand).toBe('function');
@@ -47,5 +51,10 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof organisms.CardDropZone).toBe('function');
     expect(typeof organisms.CardGrid).toBe('function');
     expect(typeof organisms.ScheduleCalendar).toBe('function');
+    expect(typeof ui.Confetti).toBe('function');
+    expect(typeof ui.ConfettiButton).toBe('function');
+    expect(typeof i18nBarrel.resolveConfettiString).toBe('function');
+    expect(typeof theme.confettiPhysics.spawnBurst).toBe('function');
+    expect(typeof theme.confettiRuntime.fireOverlay).toBe('function');
   });
 });
