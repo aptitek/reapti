@@ -43,20 +43,11 @@ function buildDurationInput(totalMinutes: number): DurationInput {
   return { hours, minutes };
 }
 
-function isRecordObject(value: unknown): boolean {
-  return typeof value === 'object' && value !== null;
-}
-
-function invokeFormatMethod(
-  inst: unknown,
+const buildDurationOpts = (
+  style: DurationDisplayStyle,
   input: DurationInput
-): string | null {
-  if (!isRecordObject(inst)) return null;
-  const fn: unknown = Reflect.get(Object(inst), 'format');
-  return typeof fn === 'function'
-    ? String(Reflect.apply(fn, inst, [input]))
-    : null;
-}
+) =>
+  input.hours === undefined ? { style, minutesDisplay: 'always' } : { style };
 
 function formatWithIntlDuration(
   tag: SupportedLocaleTag,
@@ -65,9 +56,13 @@ function formatWithIntlDuration(
 ): string | null {
   const ctor: unknown = Reflect.get(Intl, 'DurationFormat');
   if (typeof ctor !== 'function') return null;
-  const opts =
-    input.hours === undefined ? { style, minutesDisplay: 'always' } : { style };
-  return invokeFormatMethod(Reflect.construct(ctor, [tag, opts]), input);
+  const inst = Object(
+    Reflect.construct(ctor, [tag, buildDurationOpts(style, input)])
+  );
+  const fn: unknown = Reflect.get(inst, 'format');
+  return typeof fn === 'function'
+    ? String(Reflect.apply(fn, inst, [input]))
+    : null;
 }
 
 function formatFallbackDuration(input: DurationInput): string {

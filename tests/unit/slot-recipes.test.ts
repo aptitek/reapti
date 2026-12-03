@@ -15,6 +15,7 @@ describe('MD3 Panda Slot Recipes', () => {
     expect(md3SlotRecipes.gridTrackLayout).toBe(gridTrackLayoutRecipe);
     expect(pillNavRailRecipe.defaultVariants?.side).toBe('left');
     expect(cardPlaceholderRecipe.defaultVariants?.status).toBe('idle');
+    expect(cardPlaceholderRecipe.base?.root?.color).toBe('onSurface');
     expect(gridTrackLayoutRecipe.defaultVariants?.flow).toBe('auto');
   });
 });

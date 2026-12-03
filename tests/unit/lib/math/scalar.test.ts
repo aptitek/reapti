@@ -12,6 +12,7 @@ describe('scalarMath', () => {
     expect(scalarMath.clamp01(1.5)).toBe(1);
 
     expect(scalarMath.clampRatio(50, 0, 100)).toBe(0.5);
+    expect(scalarMath.clampRatio(25, 10, 40)).toBe(0.5);
     expect(scalarMath.clampRatio(-10, 0, 100)).toBe(0);
     expect(scalarMath.clampRatio(150, 0, 100)).toBe(1);
     expect(scalarMath.clampRatio(50, 100, 100)).toBe(0);
@@ -44,6 +45,7 @@ describe('scalarMath', () => {
 
     expect(scalarMath.shortestAngleDeg(350, 10)).toBe(20);
     expect(scalarMath.shortestAngleDeg(10, 350)).toBe(-20);
+    expect(scalarMath.shortestAngleDeg(0, 90)).toBe(90);
     expect(scalarMath.shortestAngleDeg(0, 180)).toBe(-180);
 
     expect(scalarMath.round2(scalarMath.degToRad(180))).toBe(3.14);

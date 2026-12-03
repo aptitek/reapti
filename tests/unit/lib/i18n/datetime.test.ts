@@ -5,6 +5,7 @@ describe('dateTimeFormat', () => {
   it('resolves supported locale tags', () => {
     expect(dateTimeFormat.resolveLocaleTag('fr-FR')).toBe('fr');
     expect(dateTimeFormat.resolveLocaleTag('FR')).toBe('fr');
+    expect(dateTimeFormat.resolveLocaleTag('en-FR')).toBe('en');
     expect(dateTimeFormat.resolveLocaleTag('en-US')).toBe('en');
     expect(dateTimeFormat.resolveLocaleTag(undefined)).toBe('en');
   });

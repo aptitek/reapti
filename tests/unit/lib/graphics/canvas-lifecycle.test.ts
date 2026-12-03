@@ -73,8 +73,32 @@ describe('canvasGraphics', () => {
 
     const prog = {} as WebGLProgram;
     expect(
+      canvasGraphics.bindFloatAttrib(fakeGl, prog, {
+        name: 'a_pos',
+        size: 2,
+        stride: 16,
+        offset: 8,
+      })
+    ).toBe(true);
+    expect(fakeGl.vertexAttribPointer).toHaveBeenCalledWith(
+      0,
+      2,
+      5126,
+      false,
+      16,
+      8
+    );
+    expect(
       canvasGraphics.bindFloatAttrib(fakeGl, prog, { name: 'a_pos', size: 2 })
     ).toBe(true);
+    expect(fakeGl.vertexAttribPointer).toHaveBeenLastCalledWith(
+      0,
+      2,
+      5126,
+      false,
+      0,
+      0
+    );
     expect(
       canvasGraphics.bindFloatAttrib(fakeGl, prog, { name: 'missing', size: 2 })
     ).toBe(false);

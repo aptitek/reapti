@@ -95,12 +95,11 @@ export const cardPlaceholderRecipe = defineSlotRecipe({
       borderStyle: 'dashed',
       borderColor: 'outlineVariant',
       bg: 'surfaceContainerLow',
-      color: 'onSurfaceVariant',
+      color: 'onSurface',
       textAlign: 'center',
     },
     label: {
       fontSize: 'md',
-      opacity: 0.85,
     },
   },
   variants: {

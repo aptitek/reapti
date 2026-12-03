@@ -15,6 +15,9 @@ const isStryker =
 
 export default defineConfig({
   cacheDir: 'node_modules/.cache/vite',
+  optimizeDeps: {
+    include: ['@m3e/react/skeleton'],
+  },
   plugins: [mdx()],
   resolve: {
     tsconfigPaths: true,

@@ -102,7 +102,10 @@ describe('runtimeDom', () => {
     expect(onEnter).not.toHaveBeenCalled();
 
     cbBox.fn?.(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
+      [
+        { isIntersecting: false } as IntersectionObserverEntry,
+        { isIntersecting: true } as IntersectionObserverEntry,
+      ],
       {} as IntersectionObserver
     );
     expect(onEnter).toHaveBeenCalledTimes(1);

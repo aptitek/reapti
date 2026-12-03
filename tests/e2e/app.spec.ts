@@ -191,28 +191,10 @@ async function readViewportHeight(page: Page): Promise<number> {
     .evaluate((el) => el.getBoundingClientRect().height);
 }
 
-async function readHoverChipOpacity(page: Page): Promise<string> {
+async function readHoverPillOpacity(page: Page): Promise<string> {
   return page
-    .locator('[data-testid="vertical-app-bar-chip-space"]')
+    .locator('[data-testid="pill-nav-rail-pill-courses"]')
     .evaluate((el) => getComputedStyle(el).opacity);
-}
-
-async function readLeftHoverSeamPx(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const entry = document.querySelector(
-      '[data-testid="vertical-app-bar-item-space"]'
-    );
-    const chipEl = document.querySelector(
-      '[data-testid="vertical-app-bar-chip-space"]'
-    );
-    const ind = entry
-      ?.querySelector('m3e-nav-item')
-      ?.shadowRoot?.querySelector('.indicator');
-    if (!chipEl || !ind) return 99;
-    return Math.abs(
-      chipEl.getBoundingClientRect().left - ind.getBoundingClientRect().right
-    );
-  });
 }
 
 async function analyzeAccessibility(page: Page) {
@@ -365,7 +347,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
     }
   });
 
-  test('verifies VerticalAppBar compact hover flyout pill chip fuses seamlessly on left and right rails', async ({
+  test('verifies PillNavRail compact hover pills reveal on left and right rails', async ({
     page,
   }) => {
     const staticDir = resolve(process.cwd(), 'storybook-static');
@@ -373,21 +355,20 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
 
     try {
       await page.goto(
-        `${baseUrl}/iframe.html?id=molecules-verticalappbar--default-compact&viewMode=story&theme=solarized&mode=light`
+        `${baseUrl}/iframe.html?id=molecules-pillnavrail--compact-hover-pills&viewMode=story&theme=solarized&mode=light`
       );
-      const chip = page.locator('[data-testid="vertical-app-bar-chip-space"]');
-      await expect(chip).toHaveAttribute('role', 'tooltip');
-      expect(await readHoverChipOpacity(page)).toBe('0');
+      const pill = page.locator('[data-testid="pill-nav-rail-pill-courses"]');
+      await expect(pill).toHaveAttribute('role', 'tooltip');
+      expect(await readHoverPillOpacity(page)).toBe('0');
 
-      await page.locator('[data-testid="vertical-app-bar-item-space"]').hover();
-      await expect.poll(() => readHoverChipOpacity(page)).toBe('1');
-      expect(await readLeftHoverSeamPx(page)).toBeLessThanOrEqual(0.5);
+      await page.locator('[data-testid="pill-nav-rail-item-courses"]').hover();
+      await expect.poll(() => readHoverPillOpacity(page)).toBe('1');
 
       await page.goto(
-        `${baseUrl}/iframe.html?id=molecules-verticalappbar--right-docked&viewMode=story&theme=solarized&mode=dark`
+        `${baseUrl}/iframe.html?id=molecules-pillnavrail--right-side-rail&viewMode=story&theme=solarized&mode=dark`
       );
-      await page.locator('[data-testid="vertical-app-bar-item-space"]').hover();
-      await expect.poll(() => readHoverChipOpacity(page)).toBe('1');
+      await page.locator('[data-testid="pill-nav-rail-item-courses"]').hover();
+      await expect.poll(() => readHoverPillOpacity(page)).toBe('1');
     } finally {
       server.close();
     }
