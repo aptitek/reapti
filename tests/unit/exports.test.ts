@@ -142,6 +142,15 @@ import {
   VerticalAppBar,
   verticalAppBarShadow,
   verticalAppBarState,
+  ArcGauge,
+  GAUGE_STRINGS,
+  gaugeMath,
+  histogramMath,
+  LinearGauge,
+  resolveGaugeString,
+  ScrollingHistogram,
+  TankGauge,
+  WaveGauge,
 } from '../../src/index.ts';
 
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
@@ -208,6 +217,15 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof scheduleMath.layoutDayEvents).toBe('function');
     expect(typeof Timeline).toBe('function');
     expect(typeof ItemGrid).toBe('function');
+    expect(typeof WaveGauge).toBe('function');
+    expect(typeof ArcGauge).toBe('function');
+    expect(typeof TankGauge).toBe('function');
+    expect(typeof LinearGauge).toBe('function');
+    expect(typeof ScrollingHistogram).toBe('function');
+    expect(typeof gaugeMath.buildWavePath).toBe('function');
+    expect(typeof histogramMath.buildSeriesPaths).toBe('function');
+    expect(typeof resolveGaugeString).toBe('function');
+    expect(GAUGE_STRINGS.en.waveGaugeLabel).toBe('Resource wave gauge');
     expect(typeof ItemGridHeader).toBe('function');
     expect(typeof LoadingSkeleton).toBe('function');
     expect(typeof LazySentinel).toBe('function');

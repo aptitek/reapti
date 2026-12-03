@@ -203,3 +203,35 @@ export {
   type ConfettiButtonClickEvent,
   type ConfettiInstance,
 } from './confetti-runtime';
+export {
+  AVATAR_CARD_DEFAULTS,
+  AVATAR_SHAPES,
+  AVATAR_STACK_DEFAULTS,
+  avatarState,
+} from './avatar-state';
+export type {
+  AvatarCardAlign,
+  AvatarCardLayout,
+  AvatarDisplayMode,
+  AvatarItem,
+  AvatarOverflowCardProps,
+  AvatarOverlap,
+  AvatarProps,
+  AvatarShape,
+  AvatarSize,
+  AvatarStackPartition,
+  AvatarStackProps,
+  AvatarTone,
+} from './avatar-state';
+export { gaugeMath } from './gauge-math';
+export type {
+  ArcGaugeProps,
+  LinearGaugeProps,
+  TankGaugeProps,
+  WaveGaugeProps,
+} from './gauge-math';
+export { histogramMath } from './histogram-math';
+export type {
+  HistogramSeries,
+  ScrollingHistogramProps,
+} from './histogram-math';

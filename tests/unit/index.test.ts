@@ -56,5 +56,15 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof i18nBarrel.resolveConfettiString).toBe('function');
     expect(typeof theme.confettiPhysics.spawnBurst).toBe('function');
     expect(typeof theme.confettiRuntime.fireOverlay).toBe('function');
+    expect(typeof atoms.WaveGauge).toBe('function');
+    expect(typeof atoms.ArcGauge).toBe('function');
+    expect(typeof atoms.TankGauge).toBe('function');
+    expect(typeof atoms.LinearGauge).toBe('function');
+    expect(typeof atoms.ScrollingHistogram).toBe('function');
+    expect(typeof ui.WaveGauge).toBe('function');
+    expect(typeof ui.ScrollingHistogram).toBe('function');
+    expect(typeof i18nBarrel.resolveGaugeString).toBe('function');
+    expect(typeof theme.gaugeMath.buildWavePath).toBe('function');
+    expect(typeof theme.histogramMath.buildSeriesPaths).toBe('function');
   });
 });

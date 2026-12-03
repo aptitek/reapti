@@ -39,6 +39,13 @@ export type {
 export { MapPin } from './map-pin';
 export { ScheduleCard } from './schedule-card';
 export { type SplitFlapProps, SplitFlap } from './split-flap';
+export { Badge, type BadgeProps, type BadgeTone } from './badge';
+export { Avatar } from './avatar';
+export { WaveGauge } from './wave-gauge';
+export { ArcGauge } from './arc-gauge';
+export { TankGauge } from './tank-gauge';
+export { LinearGauge } from './linear-gauge';
+export { ScrollingHistogram } from './scrolling-histogram';
 export type {
   SwitchIconsMode,
   SwitchInteraction,

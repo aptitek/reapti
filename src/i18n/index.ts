@@ -30,3 +30,14 @@ export {
   type ConfettiDictionary,
   type ConfettiStringKey,
 } from './confetti-strings';
+export {
+  AVATAR_STRINGS,
+  resolveAvatarString,
+  type AvatarDictionary,
+  type AvatarStringKey,
+} from './avatar-strings';
+export {
+  GAUGE_STRINGS,
+  resolveGaugeString,
+  type GaugeStringKey,
+} from './gauge-strings';

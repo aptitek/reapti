@@ -30,4 +30,6 @@
 @import './styles/card-drop-zone.css';
 @import './styles/card-grid.css';
 @import './styles/confetti.css';
+@import './styles/avatar.css';
+@import './styles/gauges.css';
 @layer reset, base, tokens, recipes, utilities;
