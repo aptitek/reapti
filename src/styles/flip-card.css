@@ -132,6 +132,10 @@
 
 .flip_card_root[data-transparent='false'] .flip_card_face.is-facing-away {
   pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 400ms var(--motion-ease),
+    visibility 0ms linear 300ms;
 }
 
 .flip_card_root[data-transparent='true'] .flip_card_face.is-facing-away {

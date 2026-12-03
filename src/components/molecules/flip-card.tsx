@@ -30,6 +30,7 @@ const resolveRootCls = (x?: string) =>
   x ? `flip-card flip_card_root ${x}` : 'flip-card flip_card_root';
 const resolveFaceCls = (s: 'front' | 'back', away: boolean) =>
   `flip_card_face flip_card_${s}${away ? ' is-facing-away' : ''}`;
+const faceHidden = (away: boolean) => (away ? 'true' : undefined);
 const resolveTestId = (p: FlipCardProps) => p.dataTestId ?? 'flip-card';
 const leave = (
   p: FlipCardProps,
@@ -58,14 +59,15 @@ const backSpec = (p: FlipCardProps, flipped: boolean) => ({
   testId: resolveTestId(p),
 });
 
-function renderCardFace(
-  s: ReturnType<typeof frontSpec> | ReturnType<typeof backSpec>
-): ReactNode {
+type FaceSpec = ReturnType<typeof frontSpec> | ReturnType<typeof backSpec>;
+
+function renderCardFace(s: FaceSpec): ReactNode {
   return (
     <Box
       className={resolveFaceCls(s.side, s.facingAway)}
       data-elevation={s.elevation}
       data-testid={`${s.testId}-${s.side}`}
+      aria-hidden={faceHidden(s.facingAway)}
     >
       {s.content}
       {s.showHolo ? (
