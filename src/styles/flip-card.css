@@ -52,9 +52,6 @@
   block-size: 100%;
   aspect-ratio: var(--flip-card-ratio, auto);
   perspective: var(--flip-card-perspective, var(--perspective-default));
-  transform-style: flat;
-  transform: translateZ(0);
-  isolation: isolate;
   z-index: 1;
   -webkit-user-select: none;
 }
@@ -78,13 +75,14 @@
   inline-size: 100%;
   block-size: 100%;
   transform-style: preserve-3d;
-  will-change: transform;
-  transform: rotateX(var(--flip-card-rotate-x, 0deg))
+  transform: translateZ(120px) scale(0.9)
+    rotateX(var(--flip-card-rotate-x, 0deg))
     rotateY(var(--flip-card-rotate-y, 0deg));
   transition: transform var(--motion-normal) var(--motion-ease);
 }
 
 .flip_card_root[data-hovering='true'] .flip_card_tilt {
+  will-change: transform;
   transition: transform 60ms linear;
 }
 
@@ -93,7 +91,6 @@
   inline-size: 100%;
   block-size: 100%;
   transform-style: preserve-3d;
-  will-change: transform;
   transform: rotateY(var(--flip-card-flip-angle, 0deg));
   transition: transform 600ms var(--motion-ease);
 }
@@ -102,6 +99,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  isolation: isolate;
   border-radius: var(--radius-lg);
   background-color: var(--colors-surface);
   color: var(--colors-on-surface);
