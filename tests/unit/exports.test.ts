@@ -137,6 +137,10 @@ import {
   timelineState,
   toThemeCssVariables,
   PillNavRail,
+  Card,
+  CardPlaceholder,
+  CollectionHeader,
+  GridTrackLayout,
   ArcGauge,
   GAUGE_STRINGS,
   gaugeMath,
@@ -202,6 +206,10 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof MapPin).toBe('function');
     expect(typeof Switch).toBe('function');
     expect(typeof PillNavRail).toBe('function');
+    expect(typeof Card).toBe('function');
+    expect(typeof CardPlaceholder).toBe('function');
+    expect(typeof CollectionHeader).toBe('function');
+    expect(typeof GridTrackLayout).toBe('function');
     expect(typeof ScheduleCalendar).toBe('function');
     expect(typeof ScheduleCard).toBe('function');
     expect(typeof ScheduleViews).toBe('function');

@@ -39,6 +39,10 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof theme.cardDropZoneState.handleDrop).toBe('function');
     expect(typeof theme.cardGridState.toggleFullscreen).toBe('function');
     expect(typeof atoms.PaperFold).toBe('function');
+    expect(typeof atoms.Card).toBe('function');
+    expect(typeof atoms.CardPlaceholder).toBe('function');
+    expect(typeof atoms.CollectionHeader).toBe('function');
+    expect(typeof atoms.GridTrackLayout).toBe('function');
     expect(typeof atoms.Confetti).toBe('function');
     expect(typeof atoms.HoldButton).toBe('function');
     expect(typeof molecules.ConfettiButton).toBe('function');

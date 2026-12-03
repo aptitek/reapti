@@ -17,7 +17,17 @@ export { ScheduleViews, DigitalClock, LazySentinel, TimelineItem } from './ui';
 export { CardDropZone, AvatarStack, LinearGauge, HoldButton } from './ui';
 export { LazyPanel, SplitChip, WaveGauge, TankGauge, Confetti } from './ui';
 export { Calendar, FlipCard, ItemGrid, Map3D, Timeline, CardDeck } from './ui';
-export { CardGrid, CardHand, ArcGauge, Switch } from './ui';
+export { CardGrid, CardHand, ArcGauge, Switch, Card } from './ui';
+export { CardPlaceholder, CollectionHeader, GridTrackLayout } from './ui';
+export type {
+  CardProps,
+  CardSize,
+  CardPlaceholderProps,
+  CardPlaceholderStatus,
+  CollectionHeaderProps,
+  GridTrackFlow,
+  GridTrackLayoutProps,
+} from './ui';
 export type { StrategicSectionBoundaryProps, LoadingSkeletonProps } from './ui';
 export type { EditableImageControlsProps, EditableImageMediaProps } from './ui';
 export type { EditableFieldActionsProps, EditableFieldValueProps } from './ui';
@@ -63,7 +73,13 @@ export { STANDARD_SEMANTIC_TOKENS, DEFAULT_THEME_MODE } from './tokens/md3';
 export { md3SemanticTokens, debugNeonPalette, THEME_MODES } from './tokens/md3';
 export { solarizedPalette, md3Breakpoints, DEFAULT_THEME } from './tokens/md3';
 export { THEME_NAMES, md3Recipes, md3Tokens } from './tokens/md3';
-export { md3SlotRecipes, pillNavRailRecipe } from './tokens/slot-recipes';
+export {
+  cardPlaceholderRecipe,
+  collectionHeaderRecipe,
+  gridTrackLayoutRecipe,
+  md3SlotRecipes,
+  pillNavRailRecipe,
+} from './tokens/slot-recipes';
 export type { ThemeSemanticPalette, SemanticColorToken } from './tokens/md3';
 export type { ThemeTargetElement, DebugNeonColorHex } from './tokens/md3';
 export type { SolarizedColorHex, ThemeInput, ThemeName } from './tokens/md3';
