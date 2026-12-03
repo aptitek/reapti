@@ -62,10 +62,12 @@ describe('AvatarStack Organism', () => {
       <AvatarStack
         items={MEMBERS.slice(0, 2)}
         maxVisible={4}
+        defaultOverflowOpen={true}
         locale="fr"
         ariaLabel="Équipe projet"
       />
     );
+    expect(html).toContain('class="avatar_stack"');
     expect(html).toContain('aria-label="Équipe projet"');
     expect(html).not.toContain('avatar_stack_overflow_slot');
     expect(html).not.toContain('avatar_overflow_card');
@@ -106,6 +108,8 @@ describe('AvatarStack Organism', () => {
       closed.tree,
       (p) => p.testId === 'avatar-stack-overflow'
     );
+    expect(badge?.ariaLabel).toBe('Show remaining members (+1)');
+    expect(badge?.tone).toBe('inverse');
     (badge?.onSelect as () => void)();
     expect(closed.setOpen).toHaveBeenCalledWith(true);
     expect(onOverflowToggle).toHaveBeenCalledWith(true);
@@ -123,11 +127,24 @@ describe('AvatarStack Organism', () => {
       key: 'Escape',
     });
     expect(closed.setOpen).toHaveBeenCalledTimes(1);
+  });
 
+  it('closes open overflow card on Escape or close button and handles omitted onOverflowToggle', () => {
+    const onOverflowToggle = vi.fn();
+    const items: readonly AvatarItem[] = [
+      { id: '1', name: 'Ada Lovelace' },
+      { id: '2', name: 'Alan Turing' },
+      { id: '3', name: 'Grace Hopper' },
+    ];
     const opened = renderStackWithState(
       { items, maxVisible: 2, onOverflowToggle },
       true
     );
+    const openBadge = findTreeNode(
+      opened.tree,
+      (p) => p.testId === 'avatar-stack-overflow'
+    );
+    expect(openBadge?.tone).toBe('primary');
     const openCard = findTreeNode(
       opened.tree,
       (p) => p.testId === 'avatar-stack-card'
@@ -147,6 +164,16 @@ describe('AvatarStack Organism', () => {
     // Card onClose closes
     (openCard?.onClose as () => void)();
     expect(opened.setOpen).toHaveBeenCalledTimes(2);
+    expect(opened.setOpen).toHaveBeenLastCalledWith(false);
+
+    // Toggling without onOverflowToggle callback does not throw
+    const noToggleCb = renderStackWithState({ items, maxVisible: 2 }, false);
+    const noToggleBadge = findTreeNode(
+      noToggleCb.tree,
+      (p) => p.testId === 'avatar-stack-overflow'
+    );
+    (noToggleBadge?.onSelect as () => void)();
+    expect(noToggleCb.setOpen).toHaveBeenCalledWith(true);
   });
 
   it('supports single-source callbacks and per-item shape/tone overrides', () => {

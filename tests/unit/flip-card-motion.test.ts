@@ -423,4 +423,32 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     });
     flipCardMotion.handlePointerLeave(props, {});
   });
+
+  it('handles faces without classList and invalidates cached rect on pointer leave', () => {
+    const vars = new Map<string, string>();
+    const getRect = vi.fn(() => ({ left: 0, top: 0, width: 200, height: 200 }));
+    const host: FlipCardHost = {
+      getBoundingClientRect: getRect,
+      querySelector: () => ({}),
+      style: { setProperty: (k, v) => void vars.set(k, v) },
+    };
+    const props: FlipCardProps = { frontContent: 'F', backContent: 'B' };
+
+    expect(() => flipCardMotion.syncCardHost(host, props, true)).not.toThrow();
+
+    flipCardMotion.handlePointerMove(props, {
+      clientX: 100,
+      clientY: 100,
+      currentTarget: host,
+    });
+    expect(getRect).toHaveBeenCalledTimes(1);
+
+    flipCardMotion.handlePointerLeave(props, host);
+    flipCardMotion.handlePointerMove(props, {
+      clientX: 100,
+      clientY: 100,
+      currentTarget: host,
+    });
+    expect(getRect).toHaveBeenCalledTimes(2);
+  });
 });

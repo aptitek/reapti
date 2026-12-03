@@ -125,7 +125,7 @@ function createDriver(
 }
 
 const dropKey = (key: object | null): void => {
-  if (key) INSTANCES.delete(key);
+  INSTANCES.delete(Object(key));
 };
 
 function registerInstance(

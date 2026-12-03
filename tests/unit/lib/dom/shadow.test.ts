@@ -67,6 +67,22 @@ describe('shadowDom', () => {
     ).toBe(true);
     expect(b.replaceChildren).toHaveBeenCalledTimes(1);
     expect(b.insertAdjacentHTML).toHaveBeenCalledWith('afterbegin', '<div/>');
+
+    const insertNoReplace = vi.fn();
+    const setAttrNoReplace = vi.fn();
+    const targetWithoutReplace: ShadowPatchTarget = {
+      hasAttribute: () => false,
+      setAttribute: setAttrNoReplace,
+      insertAdjacentHTML: insertNoReplace,
+    };
+    expect(
+      shadowDom.upgradeShadowOnce(targetWithoutReplace, {
+        flagAttr: 'data-upgraded',
+        html: '<p/>',
+        mode: 'replace',
+      })
+    ).toBe(true);
+    expect(insertNoReplace).toHaveBeenCalledWith('afterbegin', '<p/>');
   });
 
   it('runs sync task immediately and again after Lit updateComplete resolves', async () => {

@@ -1,6 +1,8 @@
+import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { CardHand } from '../../src/components/organisms/card-hand';
+import { cardFlightRuntime } from '../../src/theme/card-flight-runtime';
 import type {
   cardHandState,
   CardHandProps,
@@ -47,6 +49,8 @@ describe('CardHand', () => {
     expect(html).toContain('data-testid="card-hand"');
     expect(html).toContain('data-layout="fan"');
     expect(html).toContain('data-testid="card-hand-card-ace"');
+    expect(html).toContain('data-testid="card-hand-flip-ace"');
+    expect(html).toContain('aria-multiselectable="false"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('tabindex="-1"');
     expect(html).toContain('data-selected="true"');
@@ -57,6 +61,7 @@ describe('CardHand', () => {
     expect(emptyHtml).toContain('role="region"');
     expect(emptyHtml).toContain('Aucune carte en main');
     expect(emptyHtml).toContain('data-testid="card-hand-empty"');
+    expect(emptyHtml).not.toContain('aria-multiselectable');
 
     const multiHtml = renderToStaticMarkup(
       <CardHand
@@ -87,16 +92,33 @@ describe('CardHand', () => {
       tree,
       (p) => p['data-testid'] === 'card-hand-card-ace'
     )!;
+    const king = findTreeNode(
+      tree,
+      (p) => p['data-testid'] === 'card-hand-card-king'
+    )!;
+    expect(ace.tabIndex).toBe(0);
+    expect(king.tabIndex).toBe(-1);
+
+    const trackSpy = vi
+      .spyOn(cardFlightRuntime, 'trackCard')
+      .mockImplementation(() => undefined);
+    const snapSpy = vi
+      .spyOn(cardFlightRuntime, 'snapshotCard')
+      .mockImplementation(() => undefined);
     const vars = new Map<string, string>();
     const host: CardHandHost = {
       style: { setProperty: (k, v) => void vars.set(k, v) },
     };
     (ace.ref as (el: CardHandHost) => void)(host);
     expect(vars.get('--ch-tx')).toBe('-22px');
+    expect(trackSpy).toHaveBeenCalledWith('ace', host);
 
     (ace.onClick as (ev: { currentTarget: object }) => void)({
       currentTarget: host,
     });
+    expect(snapSpy).toHaveBeenCalledWith('ace', host);
+    trackSpy.mockRestore();
+    snapSpy.mockRestore();
     expect(setSelected).toHaveBeenCalledWith(['ace']);
     expect(onSelectionChange).toHaveBeenCalledWith(['ace']);
     expect(onCardActivate).toHaveBeenCalledWith('ace');
@@ -149,5 +171,45 @@ describe('CardHand', () => {
       currentTarget: dragHost,
     });
     expect(onCardActivate).toHaveBeenCalledTimes(1);
+  });
+
+  it('initializes empty selection/unhovered state and computes activeIndex from hover or focus', () => {
+    const initialStates: unknown[] = [];
+    const spy = vi
+      .spyOn(React, 'useState')
+      .mockImplementation((...args: unknown[]) => {
+        const init = args[0];
+        const val =
+          typeof init === 'function' ? (init as () => unknown)() : init;
+        initialStates.push(val);
+        return [val, vi.fn()];
+      });
+    try {
+      CardHand({ cards: SAMPLE_CARDS });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(initialStates[0]).toEqual([]);
+    expect(initialStates[3]).toBe(-1);
+
+    const measureTx = (hovered: number) => {
+      const { tree } = runHandWithState({ cards: SAMPLE_CARDS }, [
+        [],
+        [],
+        2,
+        hovered,
+      ]);
+      const ace = findTreeNode(
+        tree,
+        (p) => p['data-testid'] === 'card-hand-card-ace'
+      )!;
+      const vars = new Map<string, string>();
+      (ace.ref as (el: CardHandHost) => void)({
+        style: { setProperty: (k, v) => void vars.set(k, v) },
+      });
+      return vars.get('--ch-tx');
+    };
+    expect(measureTx(-1)).toBe('-22px');
+    expect(measureTx(0)).toBe('0px');
   });
 });

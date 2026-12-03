@@ -46,6 +46,8 @@ describe('cardHandState', () => {
       cardHandState.resolveSpread({ cards: CARDS, fanSpreadDeg: 44 })
     ).toBe(44);
     expect(cardHandState.resolveFocusIdx(0, 0)).toBe(-1);
+    expect(cardHandState.resolveFocusIdx(0, -2)).toBe(-1);
+    expect(cardHandState.resolveFocusIdx(Number.NaN, 0)).toBe(-1);
     expect(cardHandState.resolveFocusIdx(5, 3)).toBe(2);
     expect(cardHandState.resolveFocusIdx(-2, 3)).toBe(0);
     expect(cardHandState.isDraggable({ cards: CARDS }, CARDS[0])).toBe(false);
@@ -217,11 +219,13 @@ describe('cardHandState', () => {
     });
     expect(emptyRt.setSelected).not.toHaveBeenCalled();
 
-    cardHandState.handleCardKeyDown({ cards: [] }, makeRuntime(), {
+    const emptyNavRt = makeRuntime();
+    cardHandState.handleCardKeyDown({ cards: [] }, emptyNavRt, {
       card: CARDS[0],
       index: 0,
       ev: { key: 'ArrowRight', currentTarget },
     });
+    expect(emptyNavRt.setFocused).not.toHaveBeenCalled();
 
     const dragMap = new Map<string, string>();
     cardHandState.handleCardDragStart(CARDS[0], {
@@ -235,5 +239,46 @@ describe('cardHandState', () => {
       dataTransfer: { setData: (k, v) => disabledMap.set(k, v) },
     });
     expect(disabledMap.size).toBe(0);
+  });
+
+  it('handles missing optional callbacks, focus methods, and preventDefault safely', () => {
+    const rt = makeRuntime({ selectedIds: ['c1'] });
+    expect(() =>
+      cardHandState.selectCard(
+        { cards: CARDS, flipOnClick: true },
+        rt,
+        CARDS[0]
+      )
+    ).not.toThrow();
+    expect(rt.setSelected).toHaveBeenCalledWith([]);
+    expect(rt.setFlipped).toHaveBeenCalledWith(['c1']);
+
+    const noFocusHost: CardHandHost = {
+      closest: () => ({ querySelector: () => ({}) }),
+    };
+    expect(() =>
+      cardHandState.handleCardKeyDown({ cards: CARDS }, rt, {
+        card: CARDS[0],
+        index: 0,
+        ev: { key: 'ArrowRight', currentTarget: noFocusHost },
+      })
+    ).not.toThrow();
+    expect(rt.setFocused).toHaveBeenCalledWith(1);
+
+    expect(() =>
+      cardHandState.handleCardKeyDown({ cards: CARDS }, rt, {
+        card: CARDS[0],
+        index: 0,
+        ev: { key: 'Escape' },
+      })
+    ).not.toThrow();
+
+    expect(() =>
+      cardHandState.handleCardKeyDown({ cards: CARDS }, rt, {
+        card: CARDS[0],
+        index: 0,
+        ev: { key: 'Enter' },
+      })
+    ).not.toThrow();
   });
 });

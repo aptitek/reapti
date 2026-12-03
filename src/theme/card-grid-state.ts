@@ -34,10 +34,11 @@ const resolveSelectedIds = (p: CardGridProps): readonly string[] =>
   p.selectedIds ?? [];
 const hasHeader = (p: CardGridProps): boolean =>
   Boolean(p.title) || resolveAllowFullscreen(p);
-const hasFixedCols = (p: CardGridProps): boolean =>
-  Boolean(p.columns && p.columns > 0);
-const formatColumnCount = (columns?: number): string | null =>
-  columns !== undefined && columns > 0 ? String(Math.floor(columns)) : null;
+const hasFixedCols = (p: CardGridProps): boolean => (p.columns ?? 0) > 0;
+const formatColumnCount = (columns?: number): string | null => {
+  const n = columns ?? 0;
+  return n > 0 ? String(Math.floor(n)) : null;
+};
 
 function applyColumnVar(
   st: NonNullable<CardGridHost['style']>,
@@ -96,8 +97,10 @@ const notifyGridFlip = (
   card: CardItem,
   ctx?: GridFlipCtx
 ): void => {
-  const cur = ctx ? ctx.flippedIds : [];
-  p.onCardFlip?.(card.id, !cardZoneMath.resolveCardFlipped(card, cur));
+  p.onCardFlip?.(
+    card.id,
+    !cardZoneMath.resolveCardFlipped(card, ctx?.flippedIds)
+  );
 };
 
 function flipGridCard(

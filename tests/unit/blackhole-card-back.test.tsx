@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Box } from 'styled-system/jsx';
-import { describe, expect, it } from 'vitest';
+import { blackholeCardBack } from 'styled-system/recipes';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BlackholeCardBack } from '../../src/components/atoms/blackhole-card-back.tsx';
+import { blackholeRuntime } from '../../src/lib/graphics/blackhole-runtime.ts';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('BlackholeCardBack Atom', () => {
   it('renders default full card back with canvas, filigree, holo, and accessible label', () => {
@@ -55,8 +61,15 @@ describe('BlackholeCardBack Atom', () => {
     );
     expect(html).toContain('aria-label="Custom cosmic back"');
     expect(html).toContain('data-size="nano"');
+    expect(html).toContain(blackholeCardBack({ size: 'nano' }).root);
     expect(html).not.toContain('data-testid="blackhole-card-back-brand"');
+    const syncSpy = vi.spyOn(blackholeRuntime, 'syncRoot');
     const el = BlackholeCardBack({ size: 'nano', disableAnimation: true });
     el.props.ref?.(null);
+    expect(syncSpy).toHaveBeenCalledWith(null, {
+      size: 'nano',
+      disableAnimation: true,
+      seed: 421337,
+    });
   });
 });

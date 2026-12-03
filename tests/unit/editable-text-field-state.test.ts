@@ -143,14 +143,57 @@ describe('editableTextFieldState', () => {
     );
     expect(okCommit.editing).toBe(false);
     expect(okCommit.committed).toBe('bob.s');
+    expect(onEditingChange).toHaveBeenLastCalledWith(false);
     expect(onChange).toHaveBeenCalledWith('bob.s@aptispace.fr', {
       editableValue: 'bob.s',
       fullValue: 'bob.s@aptispace.fr',
       tampered: true,
     });
 
+    onEditingChange.mockClear();
     const canceled = editableTextFieldState.applyCancel(props, 'alice');
     expect(canceled.editing).toBe(false);
     expect(canceled.committed).toBe('alice');
+    expect(onEditingChange).toHaveBeenCalledWith(false);
+  });
+
+  it('handles optional callbacks and preserves clean tampered=false on valid input', () => {
+    const init: EditableTextFieldState = {
+      editing: false,
+      committed: 'alice',
+      seedDraft: 'alice',
+      liveDraft: 'alice',
+      error: null,
+      tampered: false,
+    };
+    const entered = editableTextFieldState.applyEnterEdit({}, init, 'alice');
+    expect(entered.editing).toBe(true);
+
+    const cleanInput = editableTextFieldState.applyInput(
+      { separator: '@', suffix: 'aptispace.fr' },
+      entered,
+      'alice.ok'
+    );
+    expect(cleanInput.tampered).toBe(false);
+    expect(cleanInput.error).toBeNull();
+
+    const tamperedNoCb = editableTextFieldState.applyInput(
+      { separator: '@', suffix: 'aptispace.fr' },
+      entered,
+      'bad@evil.com'
+    );
+    expect(tamperedNoCb.tampered).toBe(true);
+
+    const committedNoCb = editableTextFieldState.applyCommit(
+      {},
+      entered,
+      'bob'
+    );
+    expect(committedNoCb.editing).toBe(false);
+    expect(committedNoCb.committed).toBe('bob');
+
+    const canceledNoCb = editableTextFieldState.applyCancel({}, 'alice');
+    expect(canceledNoCb.editing).toBe(false);
+    expect(canceledNoCb.committed).toBe('alice');
   });
 });

@@ -1,34 +1,21 @@
 type HistogramTone =
   'primary' | 'secondary' | 'tertiary' | 'error' | 'warning' | 'info';
-
 export interface HistogramSeries {
   readonly id: string;
   readonly label: string;
   readonly values: readonly number[];
   readonly tone?: HistogramTone;
 }
-
-export interface ScrollingHistogramProps {
-  readonly series: readonly HistogramSeries[];
-  readonly mode?: 'area' | 'bars';
-  readonly historyLength?: number;
-  readonly maxValue?: number;
-  readonly showGrid?: boolean;
-  readonly showLegend?: boolean;
-  readonly showLiveDot?: boolean;
-  readonly animated?: boolean;
-  readonly unit?: string;
-  readonly ariaLabel?: string;
-  readonly locale?: string;
-  readonly className?: string;
-  readonly testId?: string;
-}
-
-interface HistogramPoint {
-  readonly x: number;
-  readonly y: number;
-}
-
+type StrK = 'unit' | 'ariaLabel' | 'locale' | 'className' | 'testId';
+type BoolK = 'showGrid' | 'showLegend' | 'showLiveDot' | 'animated';
+export type ScrollingHistogramProps = Partial<Readonly<Record<StrK, string>>> &
+  Partial<Readonly<Record<BoolK, boolean>>> & {
+    readonly series: readonly HistogramSeries[];
+    readonly mode?: 'area' | 'bars';
+    readonly historyLength?: number;
+    readonly maxValue?: number;
+  };
+type HistogramPoint = Readonly<Record<'x' | 'y', number>>;
 interface HistogramSeriesPath {
   readonly id: string;
   readonly label: string;
@@ -38,7 +25,6 @@ interface HistogramSeriesPath {
   readonly lastPoint: HistogramPoint;
   readonly latestValue: number;
 }
-
 interface HistogramBarRect {
   readonly id: string;
   readonly x: number;
@@ -47,7 +33,6 @@ interface HistogramBarRect {
   readonly height: number;
   readonly tone: HistogramTone;
 }
-
 const DEFAULT_TONES: readonly HistogramTone[] = [
   'tertiary',
   'secondary',
@@ -58,21 +43,15 @@ const VIEW_H = 88;
 const PAD_X = 6;
 const PAD_Y = 6;
 const round2 = (n: number): number => Math.round(n * 100) / 100;
-
 function sanitizeSample(v: number): number {
   return Number.isFinite(v) && v > 0 ? v : 0;
 }
-
 function resolveTone(series: HistogramSeries, index: number): HistogramTone {
   return series.tone ?? DEFAULT_TONES[index % DEFAULT_TONES.length];
 }
-
 function resolveExplicitCeiling(explicitMax?: number): number {
-  return typeof explicitMax === 'number' && Number.isFinite(explicitMax)
-    ? Math.max(0, explicitMax)
-    : 0;
+  return Number.isFinite(explicitMax) ? Math.max(0, explicitMax ?? 0) : 0;
 }
-
 function resolveCeiling(
   series: readonly HistogramSeries[],
   explicitMax?: number
@@ -88,7 +67,6 @@ function resolveCeiling(
   }, 0);
   return peak > 0 ? peak * 1.12 : 1;
 }
-
 function mapSeriesPoints(
   values: readonly number[],
   historyLength: number,
@@ -108,7 +86,6 @@ function mapSeriesPoints(
     };
   });
 }
-
 function buildPathsFromPoints(pts: readonly HistogramPoint[]): {
   readonly linePath: string;
   readonly areaPath: string;
@@ -121,7 +98,6 @@ function buildPathsFromPoints(pts: readonly HistogramPoint[]): {
   const areaPath = `${linePath} L ${last.x} ${VIEW_H} L ${first.x} ${VIEW_H} Z`;
   return { linePath, areaPath };
 }
-
 function buildSeriesPaths(
   series: readonly HistogramSeries[],
   historyLength: number,
@@ -144,14 +120,13 @@ function buildSeriesPaths(
     ];
   });
 }
-
 function buildBarRects(
   series: readonly HistogramSeries[],
   historyLength: number,
   ceiling: number
 ): readonly HistogramBarRect[] {
   const primary = series[0];
-  if (!primary || primary.values.length === 0) return [];
+  if (!primary) return [];
   const slots = Math.max(2, historyLength);
   const sliced = primary.values.slice(-slots);
   const slotW = VIEW_W / slots;
@@ -172,20 +147,16 @@ function buildBarRects(
     };
   });
 }
-
 function formatLatestValue(value: number, unit?: string): string {
   const num = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return unit ? `${num} ${unit}` : num;
 }
-
 interface SvgSpec {
   readonly tag: 'line' | 'path' | 'circle' | 'rect';
   readonly key: string;
   readonly attrs: Readonly<Record<string, string | number>>;
 }
-
 const GRID_Y = [22, 44, 66] as const;
-
 function buildGridSpecs(showGrid: boolean): readonly SvgSpec[] {
   if (!showGrid) return [];
   return GRID_Y.map((y) => ({
@@ -200,7 +171,6 @@ function buildGridSpecs(showGrid: boolean): readonly SvgSpec[] {
     },
   }));
 }
-
 function buildDotSpec(s: HistogramSeriesPath): SvgSpec {
   return {
     tag: 'circle',
@@ -214,7 +184,6 @@ function buildDotSpec(s: HistogramSeriesPath): SvgSpec {
     },
   };
 }
-
 function buildSingleSeriesSpecs(
   s: HistogramSeriesPath,
   showLiveDot: boolean
@@ -242,13 +211,11 @@ function buildSingleSeriesSpecs(
   };
   return showLiveDot ? [area, line, buildDotSpec(s)] : [area, line];
 }
-
 const buildAreaSpecs = (
   paths: readonly HistogramSeriesPath[],
   showLiveDot: boolean
 ): readonly SvgSpec[] =>
   paths.flatMap((s) => buildSingleSeriesSpecs(s, showLiveDot));
-
 const buildBarSpecs = (bars: readonly HistogramBarRect[]): readonly SvgSpec[] =>
   bars.map((b) => ({
     tag: 'rect',
@@ -263,7 +230,6 @@ const buildBarSpecs = (bars: readonly HistogramBarRect[]): readonly SvgSpec[] =>
       'data-tone': b.tone,
     },
   }));
-
 export const histogramMath = {
   VIEW_W,
   VIEW_H,

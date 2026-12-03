@@ -137,7 +137,7 @@ const makeDriver = (
     size,
     colors: sampleColors(canvas),
     defaults: init.options ?? {},
-    globalOptions: init.globalOptions ?? { resize: true, useWorker: false },
+    globalOptions: init.globalOptions ?? {},
   };
   const state = new Set<Slot>([slot]);
   return {

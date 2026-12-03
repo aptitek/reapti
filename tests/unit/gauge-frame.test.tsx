@@ -55,5 +55,20 @@ describe('GaugeFrame Atom', () => {
     refFn?.(null);
     expect(spy).toHaveBeenCalledWith(null, 0.5);
     spy.mockRestore();
+
+    const noRatioTree = GaugeFrame({
+      rootClass: 'arc_gauge',
+      ariaLabel: 'CPU',
+      min: 0,
+      max: 100,
+      value: 42,
+      valueText: '42%',
+      tone: 'primary',
+      size: 'md',
+      animated: true,
+      testId: 'cpu-no-ratio',
+      children: '42%',
+    });
+    expect((noRatioTree.props as { ref?: unknown }).ref).toBeUndefined();
   });
 });

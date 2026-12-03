@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { geometryMath } from '../../src/lib/math/geometry.ts';
 import {
   CONFETTI_THEME_VARS,
   confettiPhysics,
@@ -10,6 +11,8 @@ interface RecordedDraw {
   readonly calls: string[];
   readonly fillStyles: string[];
   readonly alphas: number[];
+  readonly movePoints: Array<readonly [number, number]>;
+  readonly linePoints: Array<readonly [number, number]>;
   readonly ctx: ConfettiContext2D;
 }
 
@@ -17,6 +20,8 @@ function createMockCtx(): RecordedDraw {
   const calls: string[] = [];
   const fillStyles: string[] = [];
   const alphas: number[] = [];
+  const movePoints: Array<readonly [number, number]> = [];
+  const linePoints: Array<readonly [number, number]> = [];
   const raw = {
     clearRect: (...a: number[]) => calls.push(`clearRect:${a.join(',')}`),
     save: () => calls.push('save'),
@@ -28,10 +33,14 @@ function createMockCtx(): RecordedDraw {
       calls.push(`scale:${x},${Number(y.toFixed(2))}`),
     beginPath: () => calls.push('beginPath'),
     closePath: () => calls.push('closePath'),
-    moveTo: (x: number, y: number) =>
-      calls.push(`moveTo:${x.toFixed(2)},${y.toFixed(2)}`),
-    lineTo: (x: number, y: number) =>
-      calls.push(`lineTo:${x.toFixed(2)},${y.toFixed(2)}`),
+    moveTo: (x: number, y: number) => {
+      movePoints.push([x, y]);
+      calls.push(`moveTo:${x.toFixed(2)},${y.toFixed(2)}`);
+    },
+    lineTo: (x: number, y: number) => {
+      linePoints.push([x, y]);
+      calls.push(`lineTo:${x.toFixed(2)},${y.toFixed(2)}`);
+    },
     arc: (x: number, y: number, r: number) =>
       calls.push(`arc:${x},${y},${r.toFixed(2)}`),
     fillRect: (...a: number[]) =>
@@ -54,6 +63,8 @@ function createMockCtx(): RecordedDraw {
     calls,
     fillStyles,
     alphas,
+    movePoints,
+    linePoints,
     ctx: raw as unknown as ConfettiContext2D,
   };
 }
@@ -181,6 +192,7 @@ describe('confettiPhysics', () => {
     expect(burst[0].vx).toBeCloseTo(0, 6);
     expect(burst[0].vy).toBeCloseTo(-16.5, 6);
     expect(burst[0].tick).toBe(0);
+    expect(burst[0].wobbleSpeed).toBeCloseTo(0.1, 6);
     expect(burst[0].color).toBe('#ff0000');
 
     const step1 = confettiPhysics.stepParticles(burst);
@@ -249,6 +261,9 @@ describe('confettiPhysics', () => {
     );
     expect(stepped.wobble).toBeCloseTo(angled.wobble + 0.11, 6);
     expect(stepped.tiltAngle).toBeCloseTo(angled.tiltAngle + 0.05, 6);
+
+    const cosNonZero = confettiPhysics.stepParticle({ ...angled, wobble: 0 });
+    expect(cosNonZero.x).toBeCloseTo(angled.x + angled.vx + 0.5 + 1.2, 6);
   });
 
   it('draws square, circle, and star particles with flat and 3D wobble scaling', () => {
@@ -293,16 +308,26 @@ describe('confettiPhysics', () => {
     expect(rec.calls).toContain('setTransform:0.866,0.5,-0.5,0.866,50,50');
     expect(rec.calls).toContain('fillRect:-12,-6.60,24,13.20');
     expect(rec.calls).toContain('arc:0,0,7.80');
-    expect(rec.calls).toContain('beginPath');
+    expect(rec.calls.filter((c) => c === 'beginPath')).toHaveLength(2);
     expect(rec.calls).toContain('closePath');
-    expect(rec.calls.some((c) => c.startsWith('moveTo:0.00,-12.00'))).toBe(
-      true
-    );
+    expect(rec.movePoints[0]).toEqual([
+      geometryMath.STAR_VERTICES[0].x * 12,
+      geometryMath.STAR_VERTICES[0].y * 12,
+    ]);
+    expect(rec.linePoints[0]).toEqual([
+      geometryMath.STAR_VERTICES[1].x * 12,
+      geometryMath.STAR_VERTICES[1].y * 12,
+    ]);
     expect(rec.calls.filter((c) => c.startsWith('lineTo:'))).toHaveLength(9);
     expect(rec.calls.filter((c) => c === 'fill')).toHaveLength(2);
     expect(rec.calls.filter((c) => c.startsWith('setTransform:'))).toHaveLength(
       5
     );
     expect(rec.calls[rec.calls.length - 1]).toBe('setTransform:1,0,0,1,0,0');
+
+    const squareOnly = createMockCtx();
+    confettiPhysics.drawParticle(squareOnly.ctx, square);
+    expect(squareOnly.calls).toContain('fillRect:-12,-6.60,24,13.20');
+    expect(squareOnly.calls).not.toContain('closePath');
   });
 });

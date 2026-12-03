@@ -46,14 +46,26 @@ describe('blackholeObservers', () => {
     const origEl = globalThis.Element;
     const origCs = globalThis.getComputedStyle;
     class FakeEl {}
-    Reflect.set(globalThis, 'Element', FakeEl);
-    Reflect.set(globalThis, 'getComputedStyle', () => ({
+    const csSpy = vi.fn(() => ({
       getPropertyValue: (k: string) => (k === '--theme-scrim' ? '#112233' : ''),
     }));
+    Reflect.set(globalThis, 'Element', FakeEl);
+    Reflect.set(globalThis, 'getComputedStyle', csSpy);
     try {
+      expect(blackholeObservers.readElementPalette(host)).toEqual(
+        DEFAULT_BLACKHOLE_PALETTE
+      );
+      expect(csSpy).not.toHaveBeenCalled();
+
       const domHost = Object.assign(new FakeEl(), host);
       const pal = blackholeObservers.readElementPalette(domHost);
       expect(pal.voidSurface).toBe('#112233');
+      expect(csSpy).toHaveBeenCalledTimes(1);
+
+      Reflect.set(globalThis, 'getComputedStyle', undefined);
+      expect(blackholeObservers.readElementPalette(domHost)).toEqual(
+        DEFAULT_BLACKHOLE_PALETTE
+      );
     } finally {
       Reflect.set(globalThis, 'Element', origEl);
       Reflect.set(globalThis, 'getComputedStyle', origCs);
@@ -67,6 +79,7 @@ describe('blackholeObservers', () => {
       ro?: () => void;
       io?: (entries: Array<{ isIntersecting: boolean }>) => void;
     } = {};
+    const roObserve = vi.fn();
     const roDisconnect = vi.fn();
     const ioDisconnect = vi.fn();
     Reflect.set(
@@ -76,7 +89,9 @@ describe('blackholeObservers', () => {
         constructor(cb: () => void) {
           cbs.ro = cb;
         }
-        observe() {}
+        observe(target: Element) {
+          roObserve(target);
+        }
         disconnect() {
           roDisconnect();
         }
@@ -96,16 +111,18 @@ describe('blackholeObservers', () => {
       }
     );
     try {
+      const parentEl = { id: 'parent' } as unknown as Element;
       const onResize = vi.fn();
       const onVisibility = vi.fn();
       const stop = blackholeObservers.bindBlackholeObservers(
         {
-          parentElement: {} as Element,
+          parentElement: parentEl,
           getBoundingClientRect: () => ({ width: 120, height: 180 }) as DOMRect,
           setAttribute: () => {},
         },
         { onResize, onVisibility }
       );
+      expect(roObserve).toHaveBeenCalledWith(parentEl);
       cbs.ro?.();
       cbs.io?.([{ isIntersecting: false }]);
       expect(onResize).toHaveBeenCalledTimes(1);

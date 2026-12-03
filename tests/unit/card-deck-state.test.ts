@@ -31,6 +31,9 @@ describe('cardDeckState', () => {
     expect(
       cardDeckState.isInteractive({ count: 5, flipOnClick: true, topCard: 'T' })
     ).toBe(true);
+    expect(cardDeckState.isInteractive({ count: 5, flipOnClick: true })).toBe(
+      false
+    );
     expect(
       cardDeckState.isInteractive({ count: 5, onDraw, disabled: true })
     ).toBe(false);
@@ -137,5 +140,44 @@ describe('cardDeckState', () => {
       { key: ' ', preventDefault }
     );
     expect(onEmptyClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('guards deck flips when empty or flipOnClick is disabled and defaults faceUp to false', () => {
+    const onFaceUpChange = vi.fn();
+    const setFaceUp = vi.fn();
+
+    cardDeckState.triggerDeckAction(
+      { count: 0, flipOnClick: true, topCard: 'T', onFaceUpChange },
+      false,
+      setFaceUp
+    );
+    cardDeckState.triggerDeckAction(
+      { count: -1, flipOnClick: true, topCard: 'T', onFaceUpChange },
+      false,
+      setFaceUp
+    );
+    cardDeckState.triggerDeckAction(
+      { count: 3, flipOnClick: false, topCard: 'T', onFaceUpChange },
+      false,
+      setFaceUp
+    );
+    expect(setFaceUp).not.toHaveBeenCalled();
+    expect(onFaceUpChange).not.toHaveBeenCalled();
+
+    cardDeckState.triggerDeckAction({
+      count: 3,
+      flipOnClick: true,
+      topCard: 'T',
+      onFaceUpChange,
+    });
+    expect(onFaceUpChange).toHaveBeenCalledWith(true);
+
+    const customDeck = cardDeckState.buildTopFlipProps(
+      { count: 2, ratio: '4/3', elevation: 5, topCard: 'A', backContent: 'B' },
+      true,
+      'custom-top'
+    );
+    expect(customDeck.ratio).toBe('4/3');
+    expect(customDeck.elevation).toBe(5);
   });
 });

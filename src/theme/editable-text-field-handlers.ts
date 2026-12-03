@@ -67,10 +67,11 @@ const createCoreActions = (
   }
 ) => ({
   onEnterEdit: (e?: EditableTextFieldEvent) => {
+    const target = e?.currentTarget;
     tools.setState(
       editableTextFieldState.applyEnterEdit(p, st, tools.committed)
     );
-    queueMicrotask(() => call(findValueHost(e?.currentTarget), 'focus'));
+    queueMicrotask(() => call(findValueHost(target), 'focus'));
   },
   onConfirm: (e?: EditableTextFieldEvent) => {
     const raw = readHostText(findValueHost(e?.currentTarget), st.liveDraft);

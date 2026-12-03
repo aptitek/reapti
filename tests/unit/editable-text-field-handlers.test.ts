@@ -100,24 +100,43 @@ describe('editableTextFieldHandlers', () => {
     )?.[0] as EditableTextFieldState;
     expect(cleanState.error).toBeNull();
 
+    const beforePrevent = prevent.mock.calls.length;
+    const beforeSetState = setState.mock.calls.length;
+    handlers.onEditKeyDown({
+      key: 'a',
+      preventDefault: prevent,
+      currentTarget: origin,
+    });
+    expect(prevent).toHaveBeenCalledTimes(beforePrevent);
+    expect(setState).toHaveBeenCalledTimes(beforeSetState);
+
     handlers.onEditKeyDown({
       key: 'Enter',
       preventDefault: prevent,
       currentTarget: origin,
     });
+    expect(prevent).toHaveBeenCalledTimes(beforePrevent + 1);
     expect(onChange).toHaveBeenCalledWith('bob.smith@aptispace.fr', {
       editableValue: 'bob.smith',
       fullValue: 'bob.smith@aptispace.fr',
       tampered: false,
     });
 
+    const beforeCancelState = setState.mock.calls.length;
     handlers.onEditKeyDown({
       key: 'Escape',
       preventDefault: prevent,
       currentTarget: origin,
     });
+    expect(prevent).toHaveBeenCalledTimes(beforePrevent + 2);
     expect(valueHost.textContent).toBe('alice');
     expect(onEditingChange).toHaveBeenCalledWith(false);
+    expect(setState).toHaveBeenCalledTimes(beforeCancelState + 1);
+    const cancelState = setState.mock.calls.at(
+      -1
+    )?.[0] as EditableTextFieldState;
+    expect(cancelState.editing).toBe(false);
+    expect(cancelState.committed).toBe('alice');
 
     const beforeCalls = onChange.mock.calls.length;
     handlers.onBlur({ currentTarget: origin, relatedTarget: 'inside-btn' });
@@ -134,5 +153,44 @@ describe('editableTextFieldHandlers', () => {
     );
     noBlur.onBlur({ currentTarget: origin, relatedTarget: 'outside' });
     expect(onChange).toHaveBeenCalledTimes(beforeCalls + 1);
+  });
+
+  it('handles missing event objects and null currentTarget safely', async () => {
+    const setState = vi.fn();
+    const seedState: EditableTextFieldState = {
+      committed: 'alice',
+      seedDraft: 'alice',
+      liveDraft: 'alice-draft',
+      editing: false,
+      tampered: false,
+      error: null,
+    };
+    const handlers = editableTextFieldHandlers.createFieldHandlers(
+      {},
+      seedState,
+      { committed: 'alice', setState }
+    );
+
+    handlers.onEnterEdit();
+    await Promise.resolve();
+    expect(setState).toHaveBeenCalledTimes(1);
+
+    handlers.onConfirm();
+    const confirmState = setState.mock.calls.at(
+      -1
+    )?.[0] as EditableTextFieldState;
+    expect(confirmState.committed).toBe('alice-draft');
+
+    handlers.onCancel();
+    const cancelState = setState.mock.calls.at(
+      -1
+    )?.[0] as EditableTextFieldState;
+    expect(cancelState.committed).toBe('alice');
+
+    handlers.onInput({ currentTarget: null });
+    const inputState = setState.mock.calls.at(
+      -1
+    )?.[0] as EditableTextFieldState;
+    expect(inputState.liveDraft).toBe('');
   });
 });

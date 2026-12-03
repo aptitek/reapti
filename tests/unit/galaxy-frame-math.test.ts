@@ -10,6 +10,7 @@ describe('galaxyFrameMath pure GPU uniform precomputation', () => {
     expect(galaxyFrameMath.isLightBg([0, 0.169, 0.212])).toBe(0);
     expect(galaxyFrameMath.isLightBg([0.992, 0.965, 0.89])).toBe(1);
     expect(galaxyFrameMath.isLightBg([0.5, 0.5, 0.501])).toBe(1);
+    expect(galaxyFrameMath.isLightBg([0.5 / 0.299, 0, 0])).toBe(1);
     expect(galaxyFrameMath.isLightBg([0.4, 0.5, 0.5])).toBe(0);
     expect(galaxyFrameMath.isLightBg([0.5, 0.5, 0.49])).toBe(0);
 
@@ -72,6 +73,15 @@ describe('galaxyFrameMath pure GPU uniform precomputation', () => {
     expect(shifted[0]).toBeCloseTo(0.8 * a + 0.3 * b + 0.1 * d, 6);
     expect(shifted[1]).toBeCloseTo(0.8 * d + 0.3 * a + 0.1 * b, 6);
     expect(shifted[2]).toBeCloseTo(0.8 * b + 0.3 * d + 0.1 * a, 6);
+
+    const shiftedMid = galaxyFrameMath.bakeStarColor(
+      [0.2, 0.5, 0.6],
+      lightPal,
+      hueCfg
+    );
+    expect(shiftedMid[0]).toBeCloseTo(0.2 * a + 0.5 * b + 0.6 * d, 6);
+    expect(shiftedMid[1]).toBeCloseTo(0.2 * d + 0.5 * a + 0.6 * b, 6);
+    expect(shiftedMid[2]).toBeCloseTo(0.2 * b + 0.5 * d + 0.6 * a, 6);
   });
 
   it('resolves autoCenter, mouse repulsion, and pan offsets deterministically', () => {
@@ -145,6 +155,15 @@ describe('galaxyFrameMath pure GPU uniform precomputation', () => {
 
     const rotZero = galaxyFrameMath.computeRotMatrix(cfg, 0);
     expect(rotZero).toEqual({ m00: 1, m01: 0, m10: -0, m11: 1 });
+
+    const rotBoundary = galaxyFrameMath.computeRotMatrix(
+      galaxyShaders.resolveGalaxyConfig({
+        rotation: [0, 1e-5],
+        rotationSpeed: 0,
+      }),
+      0
+    );
+    expect(rotBoundary).toEqual({ m00: 1, m01: 0, m10: -0, m11: 1 });
 
     const rotCustom = galaxyFrameMath.computeRotMatrix(
       galaxyShaders.resolveGalaxyConfig({

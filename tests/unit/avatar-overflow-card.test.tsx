@@ -52,6 +52,12 @@ describe('AvatarOverflowCard Molecule', () => {
     expect(html).toContain('href="#claire"');
     expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain('data-testid="team-card-extra"');
+    expect(html).toContain('data-testid="team-card-item-a"');
+    expect(html).toContain('data-testid="team-card-avatar-a"');
+    expect(html).toContain('data-shape="flower"');
+    expect(html).toContain('data-tone="tertiary"');
+    expect(html).toContain('data-shape="circle"');
+    expect(html).toContain('data-tone="primary"');
     expect(html).toContain('+12 autres membres');
     expect(html).toContain('aria-label="Fermer la liste des membres"');
   });
@@ -114,7 +120,22 @@ describe('AvatarOverflowCard Molecule', () => {
     );
     expect(htmlZero).not.toContain('avatar-overflow-card-extra');
     expect(htmlZero).toContain('avatar_overflow_action');
+    expect(htmlZero).toContain('type="button"');
+    expect(htmlZero).toContain('avatar_overflow_static');
     expect(htmlZero).toContain('avatar_overflow_row');
+
+    const soloItemTree = AvatarOverflowCard({
+      items: [{ id: 's1', name: 'Solo Item', onSelect: soloItemCb }],
+      open: true,
+      cardId: 'card-s1',
+      onClose: () => undefined,
+    });
+    const soloItemBtn = findTreeNode(
+      soloItemTree,
+      (p) => p.className === 'avatar_overflow_action'
+    );
+    (soloItemBtn?.onClick as () => void)();
+    expect(soloItemCb).toHaveBeenCalledTimes(1);
 
     const soloTree = AvatarOverflowCard({
       items: [{ id: 's3', name: 'Stack Only' }],

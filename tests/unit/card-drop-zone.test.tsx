@@ -5,8 +5,10 @@ import type {
   cardDropZoneState,
   CardDropZoneProps,
 } from '../../src/theme/card-drop-zone-state';
+import { cardDragRuntime } from '../../src/theme/card-drag-runtime';
+import { cardFlightRuntime } from '../../src/theme/card-flight-runtime';
 import { CARD_DRAG_MIME } from '../../src/theme/card-hand-state';
-import { runWithMockStates } from './react-tree-helper';
+import { findTreeNode, runWithMockStates } from './react-tree-helper';
 
 type DropDragState = Parameters<typeof cardDropZoneState.resolveStatus>[1];
 
@@ -121,6 +123,7 @@ describe('CardDropZone', () => {
     zoneEl.dispatchEvent(
       new CustomEvent('reapti-card-drop', { detail: { cardId: 'king' } })
     );
+    expect(setDragState).toHaveBeenLastCalledWith('none');
     expect(onCardDrop).toHaveBeenLastCalledWith('king', 'arena');
 
     const blockedRun = runZoneWithState(
@@ -149,5 +152,47 @@ describe('CardDropZone', () => {
     (staticRoot.onDragLeave as () => void)();
     (staticRoot.onDrop as (ev: typeof dragEv) => void)(dragEv);
     expect(onCardDrop).toHaveBeenCalledWith('ace', 'static');
+  });
+
+  it('tracks card host refs and handles drops with missing zoneId or onCardDrop', () => {
+    const trackSpy = vi
+      .spyOn(cardFlightRuntime, 'trackCard')
+      .mockImplementation(() => undefined);
+    const { tree } = runZoneWithState(
+      { cards: [{ id: 'c1', label: 'Solaris', content: 'SOLARIS' }] },
+      'none'
+    );
+    const cardNode = findTreeNode(
+      tree,
+      (p) => p['data-testid'] === 'card-drop-zone-card-c1'
+    )!;
+    const fakeEl = {};
+    (cardNode.ref as (el: unknown) => void)(fakeEl);
+    expect(trackSpy).toHaveBeenCalledWith('c1', fakeEl);
+    trackSpy.mockRestore();
+
+    const onCardDrop = vi.fn();
+    const noZoneIdRun = runZoneWithState({ onCardDrop }, 'none');
+    const noZoneEl = new EventTarget();
+    ((noZoneIdRun.tree.props as AnyProps).ref as (el: EventTarget) => void)(
+      noZoneEl
+    );
+    noZoneEl.dispatchEvent(
+      new CustomEvent('reapti-card-drop', { detail: { cardId: 'queen' } })
+    );
+    expect(onCardDrop).toHaveBeenCalledWith('queen', '');
+
+    const noCbRun = runZoneWithState({}, 'none');
+    let capturedOnDrop: ((id: string) => void) | undefined;
+    const bindSpy = vi
+      .spyOn(cardDragRuntime, 'bindDropZone')
+      .mockImplementation((_el, cbs) => {
+        capturedOnDrop = cbs.onDrop;
+      });
+    ((noCbRun.tree.props as AnyProps).ref as (el: EventTarget) => void)(
+      new EventTarget()
+    );
+    bindSpy.mockRestore();
+    expect(() => capturedOnDrop?.('jack')).not.toThrow();
   });
 });

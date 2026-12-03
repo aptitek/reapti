@@ -29,8 +29,10 @@ describe('WaveGauge', () => {
     expect(html).toContain('data-testid="wave-gauge-fill"');
     expect(html).toContain('data-testid="wave-gauge-wave-front"');
     expect(html).toContain('data-testid="wave-gauge-wave-back"');
+    expect(html).toContain('class="wave_gauge_svg wave_gauge_svg_back"');
+    expect(html).toContain('class="wave_gauge_svg wave_gauge_svg_front"');
     expect(html).toContain('viewBox="0 0 200 120"');
-    expect(html).toContain('preserveAspectRatio="none"');
+    expect(html).toContain('preserveAspectRatio="none" aria-hidden="true"');
     expect(html).toContain('class="wave_gauge_path"');
     expect(html).toContain('data-testid="wave-gauge-icon"');
     expect(html).toContain('data-testid="wave-gauge-value"');

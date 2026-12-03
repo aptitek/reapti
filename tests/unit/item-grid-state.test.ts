@@ -197,11 +197,32 @@ describe('itemGridState', () => {
       ioCapture.cb?.([{ isIntersecting: false }]);
       expect(onReach).not.toHaveBeenCalled();
 
-      ioCapture.cb?.([{ isIntersecting: true }]);
+      ioCapture.cb?.([{ isIntersecting: false }, { isIntersecting: true }]);
       expect(onReach).toHaveBeenCalledTimes(1);
 
+      const setCol = vi.fn();
+      const setOri = vi.fn();
+      const onLoadMore = vi.fn();
+      const handlers = itemGridState.createHandlers(
+        { items: SAMPLE_ITEMS, hasMore: true, onLoadMore },
+        { collapsed: false, orientation: 'vertical', threshold: 60 },
+        { setCol, setOri }
+      );
+      handlers.onToggleCollapse();
+      expect(setCol).toHaveBeenCalledWith(true);
+      handlers.onToggleOrientation();
+      expect(setOri).toHaveBeenCalledWith('horizontal');
+      const sentinelCleanup = handlers.sentinelRef(
+        fakeNode as unknown as HTMLDivElement
+      );
+      expect(typeof sentinelCleanup).toBe('function');
+      expect(ioCapture.opts).toEqual({ root: fakeNode, rootMargin: '60px' });
+      ioCapture.cb?.([{ isIntersecting: true }]);
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
+      sentinelCleanup?.();
+
       cleanup?.();
-      expect(disconnect).toHaveBeenCalledTimes(1);
+      expect(disconnect).toHaveBeenCalledTimes(2);
     } finally {
       Object.defineProperty(globalThis, 'Element', {
         value: origEl,
@@ -284,5 +305,20 @@ describe('itemGridState', () => {
     expect(itemGridState.resolveViewportId({ items: [] })).toBe(
       'item-grid-viewport'
     );
+
+    let reads = 0;
+    const volatileHandlers = itemGridState.createHandlers(
+      {
+        items: SAMPLE_ITEMS,
+        hasMore: true,
+        get onLoadMore() {
+          reads += 1;
+          return reads === 1 ? () => undefined : undefined;
+        },
+      },
+      { collapsed: false, orientation: 'vertical', threshold: 40 },
+      { setCol: vi.fn(), setOri: vi.fn() }
+    );
+    expect(volatileHandlers.triggerMore()).toBeUndefined();
   });
 });

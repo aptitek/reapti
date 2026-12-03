@@ -99,6 +99,7 @@ describe('Timeline Molecule', () => {
     expect(stepHtml).toContain('data-orientation="horizontal"');
     expect(stepHtml).toContain('data-mode="step"');
     expect(stepHtml).toContain('data-labels="between"');
+    expect(stepHtml).toContain('aria-busy="false"');
     expect(stepHtml).toContain('class="tl_ctrl"');
     expect(stepHtml).toContain('m3e-icon-button');
     expect(stepHtml).toContain('1 / 2');
@@ -387,5 +388,17 @@ describe('Timeline Molecule', () => {
     };
     findLoadMore(captured)?.();
     expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    let reads = 0;
+    const volatileProps: TimelineProps = {
+      entries: ENTRIES,
+      hasMore: true,
+      get onLoadMore() {
+        reads += 1;
+        return reads === 1 ? () => undefined : undefined;
+      },
+    };
+    renderToStaticMarkup(<CaptureMore {...volatileProps} />);
+    expect(() => findLoadMore(captured)?.()).not.toThrow();
   });
 });

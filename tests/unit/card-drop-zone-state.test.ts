@@ -171,4 +171,61 @@ describe('cardDropZoneState', () => {
     expect(ctrlSet).not.toHaveBeenCalled();
     expect(onCardFlip).toHaveBeenLastCalledWith('ace', false);
   });
+
+  it('handles missing callbacks, missing preventDefault, disabled flipOnClick, and empty zones safely', () => {
+    const setDragState = vi.fn();
+    expect(() =>
+      cardDropZoneState.handleDragOver({ zoneId: 'z' }, {}, setDragState)
+    ).not.toThrow();
+    expect(setDragState).toHaveBeenCalledWith('valid');
+
+    expect(() =>
+      cardDropZoneState.handleDrop(
+        { zoneId: 'z' },
+        { dataTransfer: { getData: () => 'ace' } },
+        setDragState
+      )
+    ).not.toThrow();
+    expect(setDragState).toHaveBeenLastCalledWith('none');
+
+    const onCardFlip = vi.fn();
+    const setFlipped = vi.fn();
+    expect(() =>
+      cardDropZoneState.handleZoneActivate({
+        cards: [],
+        flipOnClick: true,
+        onCardFlip,
+      })
+    ).not.toThrow();
+    expect(onCardFlip).not.toHaveBeenCalled();
+
+    cardDropZoneState.handleZoneActivate(
+      {
+        cards: [{ id: 'ace', label: 'Ace', content: 'A', backContent: 'B' }],
+        flipOnClick: false,
+        onCardFlip,
+      },
+      { flippedIds: [], setFlipped }
+    );
+    expect(setFlipped).not.toHaveBeenCalled();
+    expect(onCardFlip).not.toHaveBeenCalled();
+
+    expect(() =>
+      cardDropZoneState.handleZoneActivate(
+        {
+          cards: [{ id: 'ace', label: 'Ace', content: 'A', backContent: 'B' }],
+          flipOnClick: true,
+        },
+        { flippedIds: [], setFlipped }
+      )
+    ).not.toThrow();
+    expect(setFlipped).toHaveBeenCalledWith(['ace']);
+
+    cardDropZoneState.handleZoneActivate({
+      cards: [{ id: 'ace', label: 'Ace', content: 'A', backContent: 'B' }],
+      flipOnClick: true,
+      onCardFlip,
+    });
+    expect(onCardFlip).toHaveBeenCalledWith('ace', true);
+  });
 });

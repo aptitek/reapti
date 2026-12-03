@@ -77,12 +77,15 @@ describe('Galaxy WebGL Renderer', () => {
       getContext: getCtx,
     };
 
+    const useProgramSpy = vi.spyOn(harness.gl, 'useProgram');
+    const clearColorSpy = vi.spyOn(harness.gl, 'clearColor');
     const renderer = galaxyWebgl.createGalaxyRenderer({
       canvas,
       config: BASE_CFG,
     });
     expect(renderer).not.toBeNull();
     if (!renderer) return;
+    expect(useProgramSpy).toHaveBeenCalledTimes(1);
 
     expect(getCtx).toHaveBeenCalledWith('webgl', {
       alpha: true,
@@ -106,9 +109,8 @@ describe('Galaxy WebGL Renderer', () => {
     renderer.setPointer({ x: 0.25, y: 0.75, active: 0.9 });
     expect(renderer.getPointer()).toEqual({ x: 0.25, y: 0.75, active: 0.9 });
 
-    const useProgramSpy = vi.spyOn(harness.gl, 'useProgram');
     renderer.render(10);
-    expect(useProgramSpy).toHaveBeenCalledTimes(0);
+    expect(useProgramSpy).toHaveBeenCalledTimes(1);
 
     const stats = harness.getStats();
     expect(stats.viewportRect).toEqual([0, 0, 480, 240]);
@@ -170,6 +172,7 @@ describe('Galaxy WebGL Renderer', () => {
     renderer.setConfig(nextCfg);
     renderer.setPalette(nextPal);
     renderer.render(2);
+    expect(clearColorSpy).toHaveBeenCalledWith(0, 0, 0, 0);
     expect(harness.getStats().clearMask).toBe(0x4000);
     expect(harness.uniforms.get('uFocalScale')).toEqual([3, 1]);
     expect((harness.uniforms.get('uFrameA') as readonly number[])[0]).toBe(4);

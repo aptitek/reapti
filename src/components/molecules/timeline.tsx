@@ -69,19 +69,19 @@ const renderControls = (p: TimelineProps, ctx: ShellCtx) => {
   );
 };
 
-const renderTail = (p: TimelineProps, skels: readonly string[]) => (
-  <>
-    {skels.map((id) => (
-      <LoadingSkeleton key={id} variant="timeline" />
-    ))}
-    {timelineState.canLoadMore(p) ? (
-      <LazySentinel
-        onLoadMore={() => p.onLoadMore?.()}
-        locale={p.locale}
-        dataTestId="timeline-load-more"
-      />
-    ) : null}
-  </>
+const renderSentinel = (p: TimelineProps) => {
+  const onMore = timelineState.canLoadMore(p) ? p.onLoadMore : undefined;
+  return onMore ? (
+    <LazySentinel
+      onLoadMore={onMore}
+      locale={p.locale}
+      dataTestId="timeline-load-more"
+    />
+  ) : null;
+};
+
+const renderSkel = (id: string) => (
+  <LoadingSkeleton key={id} variant="timeline" />
 );
 
 const renderTrack = (p: TimelineProps, ctx: ShellCtx) => {
@@ -106,7 +106,8 @@ const renderTrack = (p: TimelineProps, ctx: ShellCtx) => {
           onSelect={ctx.select}
         />
       ))}
-      {renderTail(p, skels)}
+      {skels.map(renderSkel)}
+      {renderSentinel(p)}
     </Box>
   );
 };

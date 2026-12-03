@@ -47,6 +47,7 @@ describe('PaperFold WebGL Renderer', () => {
   it('renders 3D mesh frames, binds buffers/attributes/textures/matrices, and releases context', () => {
     const attrs = new Map<string, string>();
     const harness = createMockWebGlHarness();
+    const bindBufferSpy = vi.spyOn(harness.gl, 'bindBuffer');
     const getContextSpy = vi.fn(() => harness.gl);
     const canvas: MeshCanvasHost = {
       clientWidth: 500,
@@ -76,6 +77,14 @@ describe('PaperFold WebGL Renderer', () => {
       [0x8892, 9 * 3 * 3, 0x88e4, { id: 'buf-1' }],
       [0x8892, 9 * 3 * 2, 0x88e4, { id: 'buf-2' }],
       [0x8893, 8 * 2 * 6, 0x88e4, { id: 'buf-2' }],
+    ]);
+    expect(bindBufferSpy.mock.calls).toEqual([
+      [0x8892, { id: 'buf-1' }],
+      [0x8892, { id: 'buf-2' }],
+      [0x8893, { id: 'buf-3' }],
+      [0x8892, { id: 'buf-1' }],
+      [0x8892, { id: 'buf-2' }],
+      [0x8893, { id: 'buf-3' }],
     ]);
 
     expect(getContextSpy).toHaveBeenCalledWith('webgl', {

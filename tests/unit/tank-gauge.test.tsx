@@ -26,9 +26,11 @@ describe('TankGauge', () => {
     expect(html).toContain('data-testid="tank-gauge-fill"');
     expect(html).toContain('tank_gauge_base');
     expect(html).toContain('tank_gauge_inverted');
-    expect(html).toContain('class="tank_gauge_wave"');
+    expect(html).toContain('class="tank_gauge_waves"');
+    expect(html).toContain('tank_gauge_wave_back');
+    expect(html).toContain('tank_gauge_wave_front');
     expect(html).toContain('viewBox="0 0 200 120"');
-    expect(html).toContain('preserveAspectRatio="none"');
+    expect(html).toContain('preserveAspectRatio="none" aria-hidden="true"');
     expect(html).toContain('class="tank_gauge_wave_path"');
     expect(html).toContain('tank_gauge_active_icon');
     expect(html).toContain('>Battery<');
@@ -61,13 +63,14 @@ describe('TankGauge', () => {
     expect(horizHtml).toContain('data-orientation="horizontal"');
     expect(horizHtml).toContain('data-tone="primary"');
     expect(horizHtml).toContain('data-size="lg"');
-    expect(horizHtml).not.toContain('class="tank_gauge_wave"');
+    expect(horizHtml).not.toContain('tank_gauge_waves');
+    expect(horizHtml).not.toContain('tank_gauge_wave');
     expect(horizHtml).not.toContain('tank_gauge_active_icon');
 
     const flatVertHtml = renderToStaticMarkup(
       <TankGauge value={45} wavy={false} active={false} activeIcon="bolt" />
     );
-    expect(flatVertHtml).not.toContain('class="tank_gauge_wave"');
+    expect(flatVertHtml).not.toContain('tank_gauge_waves');
     expect(flatVertHtml).not.toContain('tank_gauge_active_icon');
   });
 });

@@ -62,7 +62,7 @@ function createMockCtx() {
 
 describe('blackholeHorizon', () => {
   it('draws lensing arches, event horizon, and accretion ribbons with exact geometry', () => {
-    const { ctx, raw, stops, snapshots } = createMockCtx();
+    const { ctx, raw, grad, stops, snapshots } = createMockCtx();
     const pal = DEFAULT_BLACKHOLE_PALETTE;
     const r = BLACKHOLE_HORIZON_RADIUS;
 
@@ -123,8 +123,11 @@ describe('blackholeHorizon', () => {
       -0.08,
       Math.PI + 0.08
     );
-    expect(raw.arc).toHaveBeenCalledWith(0, 0, r + 1.2, 0, Math.PI * 2);
-    expect(raw.arc).toHaveBeenCalledWith(0, 0, r, 0, Math.PI * 2);
+    expect(raw.beginPath).toHaveBeenCalledTimes(7);
+    expect(raw.arc).toHaveBeenCalledTimes(3);
+    expect(raw.arc).toHaveBeenNthCalledWith(1, 0, 0, r + 1.2, 0, Math.PI * 2);
+    expect(raw.arc).toHaveBeenNthCalledWith(2, 0, 0, r, 0, Math.PI * 2);
+    expect(raw.arc).toHaveBeenNthCalledWith(3, 0, 0, r, 0, Math.PI * 2);
     expect(raw.setLineDash).toHaveBeenCalledWith([10, 5]);
     expect(raw.setLineDash).toHaveBeenCalledWith([]);
     expect(snapshots[0]).toEqual({
@@ -150,6 +153,11 @@ describe('blackholeHorizon', () => {
     });
     expect(snapshots[3]).toEqual({
       fillStyle: pal.voidCore,
+      shadowBlur: 16,
+      shadowColor: pal.coreShadow,
+    });
+    expect(snapshots[4]).toEqual({
+      fillStyle: grad,
       shadowBlur: 16,
       shadowColor: pal.coreShadow,
     });

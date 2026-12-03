@@ -112,6 +112,13 @@ describe('editableTextFieldSecurity', () => {
         separator: '@',
       })
     ).toBe(true);
+    expect(
+      editableTextFieldSecurity.verifyComposedIntegrity('x', 'x@a@b', {
+        prefix: '',
+        suffix: 'a@b',
+        separator: '@',
+      })
+    ).toBe(true);
     expect(editableTextFieldSecurity.isValidEmail('alice@ok.bad_lbl.fr')).toBe(
       false
     );
@@ -166,6 +173,7 @@ describe('editableTextFieldSecurity', () => {
     ).toBe(true);
     expect(editableTextFieldSecurity.isValidEmail('bad')).toBe(false);
     expect(editableTextFieldSecurity.isValidEmail('a@b@c.fr')).toBe(false);
+    expect(editableTextFieldSecurity.isValidEmail('a@b.fr@c.fr')).toBe(false);
     expect(editableTextFieldSecurity.isValidEmail('.alice@aptispace.fr')).toBe(
       false
     );
@@ -320,6 +328,13 @@ describe('editableTextFieldSecurity', () => {
         ...BASE_CFG,
         pattern: /^[A-Z]+$/,
         validate: () => null,
+      })
+    ).toStrictEqual({ valid: true, errorKey: null, customError: null });
+
+    expect(
+      editableTextFieldSecurity.validateEditableValue('', PLAIN, {
+        ...BASE_CFG,
+        validate: () => 'Should not run on empty',
       })
     ).toStrictEqual({ valid: true, errorKey: null, customError: null });
   });

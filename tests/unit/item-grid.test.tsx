@@ -82,7 +82,10 @@ describe('ItemGrid Molecule', () => {
     expect(html).toContain('data-elevation="2"');
     expect(html).toContain('data-spacing="lg"');
     expect(html).toContain('data-loading="false"');
+    expect(html).toContain('aria-busy="false"');
+    expect(html).not.toContain('data-testid="item-grid-status"');
     expect(html).toContain('data-testid="item-grid"');
+    expect(html).toContain('data-testid="item-grid-cell-one"');
     expect(html).toContain('aria-label="Scrollable item grid"');
     expect(html).toContain('Courses');
     expect(html).toContain('Item One');
@@ -112,7 +115,7 @@ describe('ItemGrid Molecule', () => {
     expect(horizFrHtml).toContain('data-testid="custom-ig"');
     expect(horizFrHtml).toContain('Déplier la grille d’éléments');
     expect(horizFrHtml).toContain('Passer au défilement vertical');
-    expect(horizFrHtml).toContain('aria-hidden="true"');
+    expect(horizFrHtml).toContain('aria-hidden="true" class="ig_collapse"');
     expect(horizFrHtml).toContain('tabindex="-1"');
     expect(horizFrHtml).not.toContain('data-testid="item-grid-load-more"');
 

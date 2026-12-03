@@ -146,8 +146,10 @@ const notifyZoneFlip = (
   top: CardItem,
   ctx?: ZoneFlipCtx
 ): void => {
-  const cur = ctx ? ctx.flippedIds : [];
-  p.onCardFlip?.(top.id, !cardZoneMath.resolveCardFlipped(top, cur));
+  p.onCardFlip?.(
+    top.id,
+    !cardZoneMath.resolveCardFlipped(top, ctx?.flippedIds)
+  );
 };
 
 function flipTopZoneCard(p: CardDropZoneProps, ctx?: ZoneFlipCtx): void {

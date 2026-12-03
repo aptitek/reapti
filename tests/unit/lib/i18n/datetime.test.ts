@@ -52,7 +52,9 @@ describe('dateTimeFormat', () => {
       'yesterday'
     );
     expect(dateTimeFormat.formatRelativeTime(-1, 'day', 'fr')).toBe('hier');
-    const date = new Date(Date.UTC(2026, 4, 15));
+    const date = new Date(Date.UTC(2026, 4, 15, 12));
+    expect(dateTimeFormat.formatCalendarDate(date, 'en')).toContain('May');
+    expect(dateTimeFormat.formatCalendarDate(date, 'en')).toContain('2026');
     expect(
       dateTimeFormat.formatCalendarDate(date, 'en', {
         year: 'numeric',

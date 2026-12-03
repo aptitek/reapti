@@ -4,16 +4,21 @@ import { Badge } from '../../src/components/atoms/badge.tsx';
 import { findTreeNode } from './react-tree-helper.ts';
 
 describe('Badge Atom (M3E Badge + MD3 Shapes)', () => {
-  it('renders native M3eBadge without shape wrapper when shape is omitted', () => {
-    const html = renderToStaticMarkup(<Badge size="xs">3</Badge>);
+  it('renders native M3eBadge with native Material M3 sizes when shape is omitted', () => {
+    const html = renderToStaticMarkup(<Badge size="small" />);
     expect(html).toContain('data-shape="pill"');
-    expect(html).toContain('data-size="xs"');
+    expect(html).toContain('data-size="small"');
     expect(html).toContain('data-tone="error"');
     expect(html).toContain('data-ring="false"');
     expect(html).toContain('data-interactive="false"');
     expect(html).toContain('data-testid="badge-native"');
     expect(html).not.toContain('data-testid="badge-shape"');
-    expect(html).toContain('>3<');
+    const medHtml = renderToStaticMarkup(<Badge>3</Badge>);
+    expect(medHtml).toContain('data-size="medium"');
+    expect(medHtml).toContain('>3<');
+    const xsHtml = renderToStaticMarkup(<Badge size="xs">5</Badge>);
+    expect(xsHtml).toContain('data-size="xs"');
+    expect(xsHtml).toContain('>5<');
   });
 
   it('renders M3eBadge masked in any MD3 shape with ring, custom className, and explicit badgeSize', () => {
@@ -39,6 +44,20 @@ describe('Badge Atom (M3E Badge + MD3 Shapes)', () => {
     expect(html).toContain('data-active="true"');
     expect(html).toContain('data-testid="overflow-shape"');
     expect(html).toContain('>+99<');
+
+    const explicitTree = Badge({ size: 'sm', badgeSize: 'large', children: 1 });
+    const explicitNative = findTreeNode(
+      explicitTree,
+      (p) => p['data-testid'] === 'badge-native'
+    );
+    expect(explicitNative?.size).toBe('large');
+
+    const mappedTree = Badge({ size: 'sm', children: 1 });
+    const mappedNative = findTreeNode(
+      mappedTree,
+      (p) => p['data-testid'] === 'badge-native'
+    );
+    expect(mappedNative?.size).toBe('medium');
   });
 
   it('renders interactive trigger button with ARIA attributes and invokes onSelect/onKeyDown', () => {
@@ -56,6 +75,8 @@ describe('Badge Atom (M3E Badge + MD3 Shapes)', () => {
       onKeyDown,
     });
     const btn = findTreeNode(tree, (p) => p['data-testid'] === 'trig-trigger');
+    expect(btn?.type).toBe('button');
+    expect(btn?.className).toBe('badge_btn');
     expect(btn?.['aria-expanded']).toBe(true);
     expect(btn?.['aria-controls']).toBe('card-1');
     expect(btn?.['aria-label']).toBe('Show remaining members (+5)');

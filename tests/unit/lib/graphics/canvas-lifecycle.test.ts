@@ -47,12 +47,16 @@ describe('canvasGraphics', () => {
       getExtension: vi.fn(() => ({ loseContext: vi.fn() })),
     } as unknown as WebGLRenderingContext;
 
+    const getCtxFake = vi.fn(() => fakeGl);
     expect(
       canvasGraphics.openWebGlContext({
-        getContext: (() =>
-          fakeGl) as unknown as HTMLCanvasElement['getContext'],
+        getContext: getCtxFake as unknown as HTMLCanvasElement['getContext'],
       })
     ).toBe(fakeGl);
+    expect(getCtxFake).toHaveBeenCalledWith('webgl', {
+      alpha: true,
+      antialias: true,
+    });
     expect(
       canvasGraphics.openWebGlContext({
         getContext: (() => null) as unknown as HTMLCanvasElement['getContext'],
@@ -63,13 +67,20 @@ describe('canvasGraphics', () => {
     expect(canvasGraphics.uploadStaticFloatBuffer(fakeGl, data)).toEqual({
       id: 'buf',
     });
+    expect(fakeGl.bindBuffer).toHaveBeenCalledWith(34962, { id: 'buf' });
     expect(fakeGl.bufferData).toHaveBeenCalledWith(34962, data, 35044);
 
+    const nullBindBuffer = vi.fn();
+    const nullBufferData = vi.fn();
     const nullGl = {
       ...fakeGl,
       createBuffer: vi.fn(() => null),
+      bindBuffer: nullBindBuffer,
+      bufferData: nullBufferData,
     } as unknown as WebGLRenderingContext;
     expect(canvasGraphics.uploadStaticFloatBuffer(nullGl, data)).toBeNull();
+    expect(nullBindBuffer).not.toHaveBeenCalled();
+    expect(nullBufferData).not.toHaveBeenCalled();
 
     const prog = {} as WebGLProgram;
     expect(
@@ -80,6 +91,7 @@ describe('canvasGraphics', () => {
         offset: 8,
       })
     ).toBe(true);
+    expect(fakeGl.enableVertexAttribArray).toHaveBeenCalledWith(0);
     expect(fakeGl.vertexAttribPointer).toHaveBeenCalledWith(
       0,
       2,
@@ -104,7 +116,29 @@ describe('canvasGraphics', () => {
     ).toBe(false);
 
     canvasGraphics.loseWebGlContext(null);
-    canvasGraphics.loseWebGlContext(fakeGl);
-    expect(fakeGl.getExtension).toHaveBeenCalledWith('WEBGL_lose_context');
+    const loseContextSpy = vi.fn();
+    const loseGl = {
+      ...fakeGl,
+      getExtension: vi.fn(() => ({ loseContext: loseContextSpy })),
+    } as unknown as WebGLRenderingContext;
+    canvasGraphics.loseWebGlContext(loseGl);
+    expect(loseGl.getExtension).toHaveBeenCalledWith('WEBGL_lose_context');
+    expect(loseContextSpy).toHaveBeenCalledTimes(1);
+
+    const noExtGl = {
+      ...fakeGl,
+      getExtension: vi.fn(() => null),
+    } as unknown as WebGLRenderingContext;
+    expect(() => canvasGraphics.loseWebGlContext(noExtGl)).not.toThrow();
+
+    const fillSpy = vi.fn();
+    canvasGraphics.fillPath({
+      fill: fillSpy,
+    } as unknown as CanvasRenderingContext2D);
+    expect(fillSpy).toHaveBeenCalledTimes(1);
+    expect(fillSpy).toHaveBeenCalledWith();
+    expect(() =>
+      canvasGraphics.fillPath({} as unknown as CanvasRenderingContext2D)
+    ).not.toThrow();
   });
 });

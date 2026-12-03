@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { blackholeRenderer } from '../../../../src/lib/graphics/blackhole-renderer.ts';
 import {
   BLACKHOLE_DISK_ASPECT,
+  BLACKHOLE_HORIZON_RADIUS,
+  BLACKHOLE_TILT_RAD,
   DEFAULT_BLACKHOLE_PALETTE,
   blackholeSimulation,
 } from '../../../../src/lib/graphics/blackhole-simulation.ts';
@@ -163,6 +165,23 @@ describe('blackholeRenderer', () => {
     expect(raw.setLineDash).toHaveBeenCalledWith([]);
     expect(raw.ellipse).toHaveBeenCalledTimes(4);
     expect(raw.quadraticCurveTo).toHaveBeenCalledTimes(8);
+    expect(raw.fillRect).toHaveBeenCalledTimes(3);
+    expect(raw.fillRect).toHaveBeenNthCalledWith(1, 0, 0, 150, 210);
+    expect(raw.fillRect).toHaveBeenNthCalledWith(2, 0, 0, 150, 210);
+    expect(raw.fillRect).toHaveBeenNthCalledWith(3, 0, 0, 150, 210);
+    expect(raw.save).toHaveBeenCalledTimes(7);
+    expect(raw.restore).toHaveBeenCalledTimes(7);
+    expect(raw.rotate).toHaveBeenCalledTimes(4);
+    expect(raw.rotate).toHaveBeenCalledWith(BLACKHOLE_TILT_RAD);
+    expect(raw.arc).toHaveBeenCalledWith(0, 0, 90, 0, Math.PI * 2);
+    expect(raw.arc).toHaveBeenCalledWith(
+      0,
+      0,
+      BLACKHOLE_HORIZON_RADIUS,
+      0,
+      Math.PI * 2
+    );
+    expect(raw.beginPath).toHaveBeenCalledTimes(13);
 
     const field = blackholeSimulation.createBlackholeField(
       'nano',

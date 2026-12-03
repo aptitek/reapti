@@ -10,12 +10,14 @@ describe('gaugeMath', () => {
     expect(gaugeMath.clampRatio(Number.NaN, 0, 100)).toBe(0);
     expect(gaugeMath.clampRatio(Number.POSITIVE_INFINITY, 0, 100)).toBe(0);
     expect(gaugeMath.clampRatio(50, 100, 100)).toBe(0);
+    expect(gaugeMath.clampRatio(150, 100, 100)).toBe(0);
     expect(gaugeMath.clampRatio(50, 100, 50)).toBe(0);
   });
 
   it('formats percentages with integer and decimal precision', () => {
     expect(gaugeMath.formatPercent(0.642)).toBe('64%');
     expect(gaugeMath.formatPercent(0.642, 0)).toBe('64%');
+    expect(gaugeMath.formatPercent(0.642, -1)).toBe('64%');
     expect(gaugeMath.formatPercent(0.642, 1)).toBe('64.2%');
     expect(gaugeMath.formatPercent(-0.5)).toBe('0%');
     expect(gaugeMath.formatPercent(1.5, 1)).toBe('100.0%');
@@ -90,8 +92,20 @@ describe('gaugeMath', () => {
     expect(pts).toHaveLength(55);
     expect(pts[1]).toBe('53.43 10.81');
     expect(fullWavy.hasTrack).toBe(true);
+    expect(fullWavy.trackPath).toBe('M 13.88 38.2 A 38 38 0 0 1 38.2 13.88');
     expect(fullWavy.dotX).toBe(38.2);
     expect(fullWavy.dotY).toBe(13.88);
+
+    const exactOneDegTrack = gaugeMath.resolveArcGeometry({
+      ratio: 0.875,
+      startAngle: 0,
+      sweepAngle: 200,
+      strokeWidth: 20,
+      wavy: false,
+      waveFrequency: 4,
+    });
+    expect(exactOneDegTrack.hasTrack).toBe(false);
+    expect(exactOneDegTrack.trackPath).toBe('');
 
     const saturated = gaugeMath.resolveArcGeometry({
       ratio: 1,

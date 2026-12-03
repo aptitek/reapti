@@ -80,7 +80,7 @@ function clampRatio(value: number, min: number, max: number): number {
 }
 function formatPercent(ratio: number, decimals = 0): string {
   const pct = clampRatio(ratio, 0, 1) * 100;
-  return `${decimals > 0 ? pct.toFixed(decimals) : Math.round(pct)}%`;
+  return `${pct.toFixed(Math.max(0, Math.floor(decimals)))}%`;
 }
 function resolveLoadShape(ratio: number): GaugeShape {
   if (ratio >= 0.8) return 'soft-burst';

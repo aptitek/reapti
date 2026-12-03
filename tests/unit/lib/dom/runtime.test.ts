@@ -36,8 +36,16 @@ describe('runtimeDom', () => {
     expect(raf.isActive()).toBe(false);
 
     raf.schedule(onFrame);
+    raf.schedule(onFrame);
+    expect(cancelSpy).toHaveBeenCalledTimes(2);
+    expect(cancelSpy).toHaveBeenLastCalledWith(7);
     captured.fn?.(16);
     expect(onFrame).toHaveBeenCalledWith(16);
+    expect(raf.isActive()).toBe(false);
+
+    raf.schedule(onFrame);
+    Reflect.set(globalThis, 'cancelAnimationFrame', undefined);
+    raf.cancel();
     expect(raf.isActive()).toBe(false);
 
     Reflect.set(globalThis, 'requestAnimationFrame', undefined);
@@ -98,6 +106,11 @@ describe('runtimeDom', () => {
       disconnect = disconnectSpy;
     }
     Reflect.set(globalThis, 'IntersectionObserver', MockIO);
+
+    expect(
+      runtimeDom.observeIntersection(null, () => undefined)()
+    ).toBeUndefined();
+    expect(observeSpy).not.toHaveBeenCalled();
 
     const rootEl = { tag: 'root' } as unknown as Element;
     const el = {

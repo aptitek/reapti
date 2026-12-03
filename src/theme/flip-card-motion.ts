@@ -158,7 +158,7 @@ const syncPositive = (
   prop: string,
   val: readonly [number | undefined, string]
 ) =>
-  val[0] !== undefined && val[0] > 0
+  (val[0] ?? 0) > 0
     ? st.setProperty(prop, `${val[0]}${val[1]}`)
     : clearVar(st, prop);
 const syncRatio = (st: CardStyle, r?: string | number) => {

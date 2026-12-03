@@ -16,6 +16,8 @@ describe('scalarMath', () => {
     expect(scalarMath.clampRatio(-10, 0, 100)).toBe(0);
     expect(scalarMath.clampRatio(150, 0, 100)).toBe(1);
     expect(scalarMath.clampRatio(50, 100, 100)).toBe(0);
+    expect(scalarMath.clampRatio(150, 100, 100)).toBe(0);
+    expect(scalarMath.clampRatio(100, 100, 100)).toBe(0);
     expect(scalarMath.clampRatio(50, 100, 50)).toBe(0);
   });
 
@@ -53,5 +55,9 @@ describe('scalarMath', () => {
 
     expect(scalarMath.pad2(3)).toBe('03');
     expect(scalarMath.pad2(12.9)).toBe('12');
+
+    expect(scalarMath.appendCapped([1, 2], [3, 4], 3)).toEqual([2, 3, 4]);
+    expect(scalarMath.appendCapped([1, 2], [3], 5)).toEqual([1, 2, 3]);
+    expect(scalarMath.appendCapped([1, 2], [3], 0)).toEqual([]);
   });
 });

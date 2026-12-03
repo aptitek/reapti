@@ -5,6 +5,7 @@ describe('histogramMath', () => {
   it('sanitizes negative and non-finite sample values to zero', () => {
     expect(histogramMath.sanitizeSample(42)).toBe(42);
     expect(histogramMath.sanitizeSample(0)).toBe(0);
+    expect(histogramMath.sanitizeSample(-0)).toBe(0);
     expect(histogramMath.sanitizeSample(-12)).toBe(0);
     expect(histogramMath.sanitizeSample(Number.NaN)).toBe(0);
     expect(histogramMath.sanitizeSample(Number.POSITIVE_INFINITY)).toBe(0);
@@ -22,6 +23,9 @@ describe('histogramMath', () => {
       112,
       2
     );
+    expect(
+      histogramMath.resolveCeiling(series, Number.POSITIVE_INFINITY)
+    ).toBeCloseTo(112, 2);
     expect(histogramMath.resolveCeiling(series)).toBeCloseTo(112, 2);
     expect(
       histogramMath.resolveCeiling([{ id: 'z', label: 'Zero', values: [0, 0] }])
@@ -104,15 +108,15 @@ describe('histogramMath', () => {
     expect(gridSpecs.map((g) => g.key)).toStrictEqual(['g-22', 'g-44', 'g-66']);
     expect(histogramMath.buildGridSpecs(false)).toStrictEqual([]);
 
-    const areaSpecs = histogramMath.buildAreaSpecs(
-      histogramMath.buildSeriesPaths(
-        [{ id: 's', label: 'S', values: [0, 100] }],
-        2,
-        100
-      ),
-      true
+    const areaPaths = histogramMath.buildSeriesPaths(
+      [{ id: 's', label: 'S', values: [0, 100] }],
+      2,
+      100
     );
+    const areaSpecs = histogramMath.buildAreaSpecs(areaPaths, true);
     expect(areaSpecs.map((s) => s.key)).toStrictEqual(['s-a', 's-l', 's-d']);
+    const areaSpecsNoDot = histogramMath.buildAreaSpecs(areaPaths, false);
+    expect(areaSpecsNoDot.map((s) => s.key)).toStrictEqual(['s-a', 's-l']);
     expect(areaSpecs[1].attrs).toStrictEqual({
       d: 'M 0 82 L 234 6',
       className: 'scrolling_histogram_line',

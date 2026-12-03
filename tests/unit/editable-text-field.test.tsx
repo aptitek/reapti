@@ -58,7 +58,10 @@ describe('EditableTextField Molecule', () => {
     expect(html).toContain('data-variant="headlineMedium"');
     expect(html).toContain('data-editing="false"');
     expect(html).toContain('data-invalid="false"');
-    expect(html).toContain('Academic Email');
+    expect(html).toContain('data-testid="editable-text-field-frame"');
+    expect(html).toContain(
+      'data-testid="editable-text-field-label" class="etf_label">Academic Email<'
+    );
     expect(html).toContain('mailto:');
     expect(html).toContain('alice');
     expect(html).toContain('@');
@@ -72,7 +75,13 @@ describe('EditableTextField Molecule', () => {
     const emptyFr = renderToStaticMarkup(
       <EditableTextField locale="fr" dataTestId="fr-empty" />
     );
-    expect(emptyFr).toContain('Champ texte modifiable');
+    expect(emptyFr).toContain('data-variant="bodyLarge"');
+    expect(emptyFr).toContain(
+      'data-testid="fr-empty-label" class="etf_label">Champ texte modifiable<'
+    );
+    expect(emptyFr).toContain(
+      'aria-label="Champ texte modifiable: Cliquer pour modifier"'
+    );
     expect(emptyFr).toContain('Cliquer pour modifier');
     expect(emptyFr).toContain('aria-label="Modifier le champ"');
     expect(emptyFr).toContain('data-empty="true"');
@@ -112,21 +121,20 @@ describe('EditableTextField Molecule', () => {
     );
 
     const root = findNode(tree, (p) => p['data-testid'] === 'ce');
-    const errNode = findNode(tree, (p) => p.dataTestId === 'ce-error');
     const valSlot = findNode(
       tree,
       (p) => p.testId === 'ce' && p.editing === true
     );
     expect(root).not.toBeNull();
-    expect(errNode).not.toBeNull();
     expect(valSlot).not.toBeNull();
-    if (!root || !errNode || !valSlot) return;
+    if (!root || !valSlot) return;
 
     expect(root['data-editing']).toBe('true');
     expect(root['data-invalid']).toBe('true');
+    expect(typeof valSlot.onBlur).toBe('function');
     expect(valSlot.hasError).toBe(true);
     expect(valSlot.errorId).toBe('course-email-error');
-    expect(errNode.id).toBe('course-email-error');
+    expect(typeof valSlot.errorText).toBe('string');
   });
 
   it('renders custom error text and ignores empty error objects', () => {
@@ -146,9 +154,8 @@ describe('EditableTextField Molecule', () => {
         tampered: false,
       }
     );
-    const errNode = findNode(tree, (p) => p.dataTestId === 'custom-error');
     const valSlot = findNode(tree, (p) => p.ariaName === 'Custom Aria');
-    expect(errNode?.message).toBe('Reserved code');
+    expect(valSlot?.errorText).toBe('Reserved code');
     expect(valSlot?.placeholderText).toBe('Type code');
 
     const { tree: noErrTree } = runWithState(
@@ -162,8 +169,41 @@ describe('EditableTextField Molecule', () => {
         tampered: false,
       }
     );
-    expect(
-      findNode(noErrTree, (p) => p['data-testid'] === 'ok-error')
-    ).toBeNull();
+    const noErrVal = findNode(noErrTree, (p) => p.testId === 'ok');
+    expect(noErrVal?.errorText).toBeNull();
+  });
+
+  it('derives controlled displayText from props.value and wires setState/committed to handlers', () => {
+    const { tree, setState } = runWithState(
+      {
+        value: 'bob@aptispace.fr',
+        separator: '@',
+        suffix: 'aptispace.fr',
+        dataTestId: 'ctrl',
+      },
+      {
+        editing: false,
+        committed: 'alice',
+        seedDraft: 'alice',
+        liveDraft: 'alice',
+        error: null,
+        tampered: false,
+      }
+    );
+    const valSlot = findNode(
+      tree,
+      (p) => p.testId === 'ctrl' && p.displayText === 'bob'
+    );
+    expect(valSlot).not.toBeNull();
+    expect(valSlot?.displayText).toBe('bob');
+    (valSlot?.onEnterEdit as () => void)();
+    expect(setState).toHaveBeenCalledWith({
+      editing: true,
+      committed: 'bob',
+      seedDraft: 'bob',
+      liveDraft: 'bob',
+      error: null,
+      tampered: false,
+    });
   });
 });

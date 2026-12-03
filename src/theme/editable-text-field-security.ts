@@ -72,7 +72,7 @@ const stripUnsafeChars = (raw: string): string =>
 const countOccurrences = (haystack: string, needle: string): number =>
   needle.length === 0 ? 0 : haystack.split(needle).length - 1;
 const stripSeparator = (raw: string, separator: string): string =>
-  separator.length === 0 ? raw : raw.split(separator).join('');
+  raw.split(separator).join('');
 const sanitizeEditableInput = (
   raw: string,
   affix: EditableAffixConfig
@@ -107,7 +107,7 @@ const verifyComposedIntegrity = (
   return countOccurrences(fullValue, affix.separator) === sepExpected;
 };
 const stripFixedPrefix = (raw: string, prefix: string): string =>
-  prefix.length > 0 && raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
+  raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
 const stripFixedTail = (raw: string, tail: string): string =>
   tail.length > 0 && raw.endsWith(tail) ? raw.slice(0, -tail.length) : raw;
 const extractEditableSegment = (

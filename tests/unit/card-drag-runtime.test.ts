@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cardDragRuntime } from '../../src/theme/card-drag-runtime';
+import { cardFlightRuntime } from '../../src/theme/card-flight-runtime';
 
 function makeHost() {
   const vars = new Map<string, string>();
@@ -75,12 +76,23 @@ describe('cardDragRuntime', () => {
     cardDragRuntime.moveDrag({ clientX: 11, clientY: 10, currentTarget: host });
     expect(vars.get('--ch-drag-x')).toBe('1px');
 
+    const snapSpy = vi
+      .spyOn(cardFlightRuntime, 'snapshotCard')
+      .mockImplementation(() => undefined);
     cardDragRuntime.endDrag({ clientX: 40, clientY: 25, currentTarget: host });
+    expect(snapSpy).toHaveBeenCalledWith('c1', host);
+    snapSpy.mockRestore();
     expect(attrs.get('data-dragging')).toBe('false');
     expect(vars.has('--ch-drag-x')).toBe(false);
+    expect(vars.has('--ch-drag-y')).toBe(false);
+    expect(captured).toEqual([2]);
+    expect(released).toEqual([2]);
     expect(cardDragRuntime.consumeDragged(host)).toBe(true);
     expect(cardDragRuntime.consumeDragged(host)).toBe(false);
     expect(cardDragRuntime.consumeDragged(null)).toBe(false);
+
+    cardDragRuntime.moveDrag({ clientX: 80, clientY: 80, currentTarget: host });
+    expect(attrs.get('data-dragging')).toBe('false');
   });
 
   it('tracks drop zones via document.elementsFromPoint and dispatches hover, leave, and drop', () => {
@@ -119,6 +131,13 @@ describe('cardDragRuntime', () => {
       });
       expect(onHover).toHaveBeenCalledWith('ace');
 
+      cardDragRuntime.moveDrag({
+        clientX: 35,
+        clientY: 0,
+        currentTarget: host,
+      });
+      expect(onLeave).not.toHaveBeenCalled();
+
       hits = [other];
       cardDragRuntime.moveDrag({
         clientX: 40,
@@ -128,7 +147,14 @@ describe('cardDragRuntime', () => {
       expect(onLeave).toHaveBeenCalledTimes(1);
 
       hits = [zone];
+      cardDragRuntime.moveDrag({
+        clientX: 30,
+        clientY: 0,
+        currentTarget: host,
+      });
+      hits = [];
       cardDragRuntime.endDrag({ clientX: 30, clientY: 0, currentTarget: host });
+      expect(onLeave).toHaveBeenCalledTimes(2);
       expect(onDrop).toHaveBeenCalledWith('ace');
     } finally {
       Object.defineProperty(globalThis, 'document', {
@@ -139,7 +165,95 @@ describe('cardDragRuntime', () => {
 
     zone.dispatchEvent(new CustomEvent('reapti-card-drop', { detail: {} }));
     zone.dispatchEvent(new Event('reapti-card-drop'));
+    zone.dispatchEvent(
+      new CustomEvent('reapti-card-drop', { detail: 'not-an-object' })
+    );
     expect(onDrop).toHaveBeenNthCalledWith(2, '');
     expect(onDrop).toHaveBeenNthCalledWith(3, '');
+    expect(onDrop).toHaveBeenNthCalledWith(4, '');
+  });
+
+  it('handles minimal drag hosts and missing CustomEvent safely', () => {
+    const bareHost = {};
+    expect(() => {
+      cardDragRuntime.startDrag(
+        { clientX: 0, clientY: 0, pointerId: 7, currentTarget: bareHost },
+        'c2',
+        true
+      );
+      cardDragRuntime.moveDrag({
+        clientX: 20,
+        clientY: 0,
+        currentTarget: bareHost,
+      });
+      cardDragRuntime.endDrag({
+        clientX: 20,
+        clientY: 0,
+        pointerId: 7,
+        currentTarget: bareHost,
+      });
+    }).not.toThrow();
+
+    const noRemoveHost = { style: { setProperty: vi.fn() } };
+    expect(() => {
+      cardDragRuntime.startDrag(
+        { clientX: 0, clientY: 0, currentTarget: noRemoveHost },
+        'c3',
+        true
+      );
+      cardDragRuntime.moveDrag({
+        clientX: 20,
+        clientY: 0,
+        currentTarget: noRemoveHost,
+      });
+      cardDragRuntime.endDrag({
+        clientX: 20,
+        clientY: 0,
+        currentTarget: noRemoveHost,
+      });
+    }).not.toThrow();
+
+    const zone = Object.assign(new EventTarget(), {
+      hasAttribute: (name: string) => name === 'data-card-drop-zone',
+    });
+    const prevDoc = globalThis.document;
+    const prevCE = globalThis.CustomEvent;
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: { elementsFromPoint: () => [zone] },
+    });
+    Object.defineProperty(globalThis, 'CustomEvent', {
+      configurable: true,
+      value: undefined,
+    });
+    try {
+      const { host } = makeHost();
+      expect(() => {
+        cardDragRuntime.startDrag(
+          { clientX: 0, clientY: 0, currentTarget: host },
+          'c4',
+          true
+        );
+        cardDragRuntime.moveDrag({
+          clientX: 20,
+          clientY: 0,
+          currentTarget: host,
+        });
+        cardDragRuntime.endDrag({
+          clientX: 20,
+          clientY: 0,
+          currentTarget: host,
+        });
+      }).not.toThrow();
+    } finally {
+      Object.defineProperty(globalThis, 'document', {
+        configurable: true,
+        value: prevDoc,
+      });
+      Object.defineProperty(globalThis, 'CustomEvent', {
+        configurable: true,
+        value: prevCE,
+      });
+    }
   });
 });

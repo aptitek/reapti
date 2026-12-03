@@ -381,4 +381,46 @@ describe('map-runtime camera and fold orchestration', () => {
     cleanup2?.();
     cleanupMesh?.();
   });
+
+  it('clamps browser window.devicePixelRatio to 1.5 and falls back to 1 when zero', () => {
+    const capturedRatios: unknown[] = [];
+    class FakeMap {
+      constructor(opts: Record<string, unknown>) {
+        capturedRatios.push(opts.pixelRatio);
+      }
+      easeTo() {}
+      flyTo() {}
+      zoomIn() {}
+      zoomOut() {}
+      resize() {}
+      remove() {}
+    }
+    class FakeMarker {
+      setLngLat() {
+        return { addTo: () => undefined };
+      }
+    }
+    const factory = mapRuntime.createDefaultFactory({
+      Map: FakeMap,
+      Marker: FakeMarker,
+    });
+    const st = mapState.resolveState({ foldable: false, showPin: false });
+    const mountOnce = () => {
+      const root = makeFakeElement('map_root');
+      const host = makeFakeElement('map_canvas_host');
+      host.closest = (sel: string) => (sel === '.map_root' ? root : null);
+      mapRuntime.mountHost(host as unknown as HTMLElement, st, { factory });
+    };
+    try {
+      vi.stubGlobal('window', { devicePixelRatio: 2 });
+      mountOnce();
+      vi.stubGlobal('window', { devicePixelRatio: 1.25 });
+      mountOnce();
+      vi.stubGlobal('window', { devicePixelRatio: 0 });
+      mountOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(capturedRatios).toEqual([1.5, 1.25, 1]);
+  });
 });

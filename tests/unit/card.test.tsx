@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { surfaceCard } from 'styled-system/recipes';
 import { describe, expect, it } from 'vitest';
 import { Card } from '../../src/components/atoms/card.tsx';
 
@@ -34,6 +35,11 @@ describe('Card Atom', () => {
     );
     expect(html).toContain('data-variant="outlined"');
     expect(html).toContain('data-size="lg"');
+    expect(html).toContain(surfaceCard({ size: 'lg' }));
+    expect(html).not.toContain(surfaceCard({ size: 'md' }));
+    const smHtml = renderToStaticMarkup(<Card size="sm">Small</Card>);
+    expect(smHtml).toContain(surfaceCard({ size: 'sm' }));
+    expect(smHtml).not.toContain(surfaceCard({}));
     expect(html).toContain('aria-label="Course summary"');
     expect(html).toContain('custom_card');
     expect(html).toContain('data-testid="course-card-header"');

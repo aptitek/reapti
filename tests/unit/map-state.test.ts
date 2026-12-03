@@ -111,8 +111,10 @@ describe('map-state pure state and style resolution', () => {
     expect(mapState.resolveState({}).disableWebGL).toBe(false);
     expect(loseSpy).toHaveBeenCalledTimes(1);
 
-    // Non-object / null / missing loseContext extensions do not throw
-    for (const badExt of [null, 'none', { loseContext: 42 }]) {
+    // Non-object / null / function / missing loseContext extensions do not throw or invoke loseContext
+    const fnLoseSpy = vi.fn();
+    const fnExt = Object.assign(() => undefined, { loseContext: fnLoseSpy });
+    for (const badExt of [null, 'none', fnExt, { loseContext: 42 }]) {
       vi.stubGlobal('document', {
         documentElement: { getAttribute: () => null },
         createElement: () => ({
@@ -121,6 +123,16 @@ describe('map-state pure state and style resolution', () => {
       });
       expect(mapState.resolveState({}).disableWebGL).toBe(false);
     }
+    expect(fnLoseSpy).not.toHaveBeenCalled();
+
+    // Context without getExtension function does not throw
+    vi.stubGlobal('document', {
+      documentElement: { getAttribute: () => null },
+      createElement: () => ({
+        getContext: () => ({}),
+      }),
+    });
+    expect(mapState.resolveState({}).disableWebGL).toBe(false);
     expect(bgColorOf(mapState.resolveStyleSpec(lightGl))).toBe(
       solarizedTheme.modes.light.surface
     );

@@ -17,7 +17,7 @@ export interface IntersectionOptions {
 }
 
 function createStateSlot<T>(initial: T): StateSlot<T> {
-  const store = new Map<'value', T>([['value', initial]]);
+  const store = new Map<'value', T>();
   return {
     get: () => {
       const val = store.get('value');

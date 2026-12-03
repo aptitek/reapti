@@ -122,9 +122,8 @@ const resolvePinInter = (p: MapProps) => ({
 });
 const WEBGL2_CACHE = new WeakMap<object, boolean>();
 
-const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null;
 const loseExt = (ext: unknown): void => {
-  if (!isObj(ext)) return;
+  if (typeof ext !== 'object') return;
   const lose = Reflect.get(Object(ext), 'loseContext');
   if (typeof lose === 'function') Reflect.apply(lose, ext, []);
 };

@@ -275,12 +275,15 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     });
     galaxyRuntime.handlePointerMove(rootEl, true, { clientX: 10, clientY: 10 });
 
+    const drawsBeforeResize = harness.getStats().drawCalls;
     resizeCb?.([{ contentRect: { width: 900, height: 450 } }]);
     expect(harness.getStats().viewportRect).toEqual([0, 0, 540, 270]);
+    expect(harness.getStats().drawCalls).toBe(drawsBeforeResize + 1);
 
     cssVars.set('--theme-background', '#002b36');
     mutationCb?.();
     expect(harness.uniforms.get('uBgColor')).toEqual([0, 0.169, 0.212]);
+    expect(harness.getStats().drawCalls).toBe(drawsBeforeResize + 2);
 
     const frozenCfg = galaxyShaders.resolveGalaxyConfig({
       disableAnimation: true,

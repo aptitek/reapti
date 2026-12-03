@@ -13,6 +13,7 @@ function createMockContext2D() {
       stops.push([offset, color]);
     }),
   };
+  const fillRectStyles: Array<string | CanvasGradient> = [];
   const ctx = {
     fillStyle: '' as string | CanvasGradient,
     strokeStyle: '' as string | CanvasGradient,
@@ -32,20 +33,29 @@ function createMockContext2D() {
     ellipse: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
-    fillRect: vi.fn(),
+    fillRect: vi.fn(() => {
+      fillRectStyles.push(ctx.fillStyle);
+    }),
     createRadialGradient: vi.fn(() => gradient),
     createLinearGradient: vi.fn(() => gradient),
   };
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, raw: ctx, stops };
+  return {
+    ctx: ctx as unknown as CanvasRenderingContext2D,
+    raw: ctx,
+    gradient,
+    fillRectStyles,
+    stops,
+  };
 }
 
 describe('blackholeBackdrop', () => {
   it('draws cosmic backdrop with radial gradient and 45-degree diagonal lines', () => {
-    const { ctx, raw, stops } = createMockContext2D();
+    const { ctx, raw, gradient, fillRectStyles, stops } = createMockContext2D();
     const pal = DEFAULT_BLACKHOLE_PALETTE;
     blackholeBackdrop.drawCosmicBackdrop(ctx, { width: 240, height: 336 }, pal);
     expect(raw.fillRect).toHaveBeenCalledWith(0, 0, 240, 336);
     expect(raw.fillRect).toHaveBeenCalledTimes(2);
+    expect(fillRectStyles).toEqual([pal.voidCore, gradient]);
     expect(raw.createRadialGradient).toHaveBeenCalledWith(
       120,
       168,
@@ -73,7 +83,7 @@ describe('blackholeBackdrop', () => {
   });
 
   it('draws inner vignette, ambient halo, and 4-point star with exact geometry', () => {
-    const { ctx, raw, stops } = createMockContext2D();
+    const { ctx, raw, gradient, fillRectStyles, stops } = createMockContext2D();
     const pal = DEFAULT_BLACKHOLE_PALETTE;
     blackholeBackdrop.drawInnerVignette(ctx, { width: 300, height: 420 }, pal);
     const outer = 420 * 0.7;
@@ -94,8 +104,12 @@ describe('blackholeBackdrop', () => {
       blackholeSimulation.hexWithAlpha(solarizedPalette.base03, 0.58, 0),
     ]);
     expect(raw.fillRect).toHaveBeenCalledWith(0, 0, 300, 420);
+    expect(fillRectStyles).toEqual([gradient]);
 
+    raw.fillStyle = '';
     blackholeBackdrop.drawAmbientHalo(ctx, pal);
+    expect(raw.fillStyle).toBe(gradient);
+    expect(raw.beginPath).toHaveBeenCalledTimes(1);
     expect(raw.createRadialGradient).toHaveBeenCalledWith(0, 0, 8, 0, 0, 90);
     expect(raw.arc).toHaveBeenCalledWith(0, 0, 90, 0, Math.PI * 2);
     expect(stops).toContainEqual([
@@ -117,6 +131,7 @@ describe('blackholeBackdrop', () => {
 
     blackholeBackdrop.drawAmbientHalo(ctx, { ...pal, accents: [] });
     expect(raw.fill).toHaveBeenCalledTimes(2);
+    expect(raw.beginPath).toHaveBeenCalledTimes(2);
 
     blackholeBackdrop.drawFourPointStar(ctx, {
       x: 10,
@@ -125,6 +140,7 @@ describe('blackholeBackdrop', () => {
       color: '#2aa198',
       alpha: -0.5,
     });
+    expect(raw.beginPath).toHaveBeenCalledTimes(3);
     expect(raw.globalAlpha).toBe(0);
     expect(raw.fillStyle).toBe('#2aa198');
     expect(raw.moveTo).toHaveBeenCalledWith(10, 16);

@@ -15,6 +15,7 @@ describe('Avatar Atom', () => {
     expect(html).toContain('data-ring="false"');
     expect(html).toContain('data-interactive="false"');
     expect(html).toContain('data-testid="avatar"');
+    expect(html).toContain('data-testid="avatar-shape"');
     expect(html).toContain('data-testid="avatar-initials"');
     expect(html).toContain('>AL<');
   });
@@ -33,6 +34,8 @@ describe('Avatar Atom', () => {
       />
     );
     expect(html).toContain('class="avatar custom_avatar"');
+    expect(html).toContain('class="avatar_img"');
+    expect(html).toContain('draggable="false"');
     expect(html).not.toContain('role="img"');
     expect(html).toContain('data-shape="7-sided-cookie"');
     expect(html).toContain('data-size="xl"');
@@ -53,6 +56,8 @@ describe('Avatar Atom', () => {
     expect(html).toContain('data-shape="flower"');
     expect(html).toContain('data-mode="icon"');
     expect(html).toContain('data-testid="avatar-icon"');
+    expect(html).toContain('class="avatar_icon"');
+    expect(html).toContain('class="avatar_icon_glyph"');
   });
 
   it('renders interactive link mode with safe rel and hidden decorative img alt', () => {
@@ -71,12 +76,25 @@ describe('Avatar Atom', () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain('aria-label="Ada Lovelace"');
+    expect(html).toContain('data-testid="ada-link-link"');
     expect(html).toContain('alt=""');
     expect(html).toContain('aria-hidden="true"');
   });
 
   it('renders interactive button mode and invokes onSelect handler', () => {
     const onSelect = vi.fn();
+    const html = renderToStaticMarkup(
+      <Avatar
+        name="Grace Hopper"
+        shape="sunny"
+        testId="grace"
+        onSelect={onSelect}
+      />
+    );
+    expect(html).toContain('<button');
+    expect(html).toContain('type="button"');
+    expect(html).toContain('class="avatar_btn"');
+
     const tree = Avatar({
       name: 'Grace Hopper',
       shape: 'sunny',

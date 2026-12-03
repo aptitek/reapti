@@ -52,6 +52,9 @@ describe('cardGridState', () => {
     expect(cardGridState.hasFixedCols({ cards: CARDS, columns: 0 })).toBe(
       false
     );
+    expect(cardGridState.hasFixedCols({ cards: CARDS, columns: -2 })).toBe(
+      false
+    );
     expect(cardGridState.hasFixedCols({ cards: CARDS, columns: 3 })).toBe(true);
     cardGridState.syncColumns(null, 4);
     cardGridState.syncColumns(host, 4.7);
@@ -145,5 +148,73 @@ describe('cardGridState', () => {
     );
     expect(ctrlSet).not.toHaveBeenCalled();
     expect(onCardFlip).toHaveBeenLastCalledWith('c1', false);
+  });
+
+  it('handles optional callbacks, cell interactivity, and keyboard flip context defaults', () => {
+    const setInner = vi.fn();
+    expect(() =>
+      cardGridState.toggleFullscreen({ cards: CARDS }, false, setInner)
+    ).not.toThrow();
+    expect(setInner).toHaveBeenCalledWith(true);
+
+    expect(cardGridState.isCellInteractive({ cards: CARDS }, CARDS[0])).toBe(
+      false
+    );
+    expect(
+      cardGridState.isCellInteractive(
+        { cards: CARDS, onCardSelect: vi.fn() },
+        CARDS[0]
+      )
+    ).toBe(true);
+    expect(
+      cardGridState.isCellInteractive(
+        { cards: CARDS, flipOnClick: true },
+        CARDS[0]
+      )
+    ).toBe(true);
+    expect(
+      cardGridState.isCellInteractive(
+        { cards: CARDS, onCardSelect: vi.fn() },
+        CARDS[1]
+      )
+    ).toBe(false);
+
+    const setFlipped = vi.fn();
+    expect(() =>
+      cardGridState.selectGridCard(
+        { cards: CARDS, flipOnClick: true },
+        CARDS[0],
+        { flippedIds: [], setFlipped }
+      )
+    ).not.toThrow();
+    expect(setFlipped).toHaveBeenCalledWith(['c1']);
+
+    const onCardFlip = vi.fn();
+    cardGridState.selectGridCard(
+      { cards: CARDS, flipOnClick: true, onCardFlip },
+      CARDS[0]
+    );
+    expect(onCardFlip).toHaveBeenCalledWith('c1', true);
+
+    const toggleOffSet = vi.fn();
+    cardGridState.handleGridCardKeyDown(
+      { cards: CARDS, flipOnClick: true, onCardFlip },
+      CARDS[0],
+      {
+        ev: { key: 'Enter' },
+        flippedIds: ['c1'],
+        setFlipped: toggleOffSet,
+      }
+    );
+    expect(toggleOffSet).toHaveBeenCalledWith([]);
+    expect(onCardFlip).toHaveBeenLastCalledWith('c1', false);
+
+    const defaultIdsSet = vi.fn();
+    cardGridState.handleGridCardKeyDown(
+      { cards: CARDS, flipOnClick: true },
+      CARDS[0],
+      { ev: { key: 'Enter' }, setFlipped: defaultIdsSet }
+    );
+    expect(defaultIdsSet).toHaveBeenCalledWith(['c1']);
   });
 });

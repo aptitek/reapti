@@ -46,7 +46,8 @@ function wrapMod(value: number, modulus: number): number {
 }
 
 function shortestAngleDeg(fromDeg: number, toDeg: number): number {
-  return wrapMod(toDeg - fromDeg + 180, 360) - 180;
+  const raw = wrapMod(toDeg - fromDeg, 360);
+  return raw >= 180 ? raw - 360 : raw;
 }
 
 function degToRad(deg: number): number {
@@ -59,6 +60,15 @@ function radToDeg(rad: number): number {
 
 function pad2(value: number): string {
   return String(Math.trunc(value)).padStart(2, '0');
+}
+
+function appendCapped<T>(
+  existing: readonly T[],
+  incoming: readonly T[],
+  max: number
+): readonly T[] {
+  const combined = [...existing, ...incoming];
+  return combined.slice(Math.max(0, combined.length - Math.max(0, max)));
 }
 
 export const scalarMath = {
@@ -75,4 +85,5 @@ export const scalarMath = {
   degToRad,
   radToDeg,
   pad2,
+  appendCapped,
 } as const;

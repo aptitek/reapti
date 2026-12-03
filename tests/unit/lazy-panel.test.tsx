@@ -36,6 +36,20 @@ describe('LazyPanel Molecule', () => {
     );
     expect(plainHtml).toContain('MapReady');
     expect(plainHtml).not.toContain('data-testid="item-grid-load-more"');
+
+    const hasMoreOnlyHtml = renderToStaticMarkup(
+      <LazyPanel variant="map" hasMore>
+        <Box>{'HasMoreOnly'}</Box>
+      </LazyPanel>
+    );
+    expect(hasMoreOnlyHtml).not.toContain('data-testid="item-grid-load-more"');
+
+    const cbOnlyHtml = renderToStaticMarkup(
+      <LazyPanel variant="map" onLoadMore={() => undefined}>
+        <Box>{'CbOnly'}</Box>
+      </LazyPanel>
+    );
+    expect(cbOnlyHtml).not.toContain('data-testid="item-grid-load-more"');
   });
 
   it('observes viewport intersection in lazy mode and triggers onLazyLoad', () => {
@@ -71,6 +85,17 @@ describe('LazyPanel Molecule', () => {
       capture.cb?.();
       expect(setLoaded).toHaveBeenCalledWith(true);
       expect(onLazyLoad).toHaveBeenCalledTimes(1);
+
+      const noCbTree = LazyPanel({
+        variant: 'map',
+        lazy: true,
+        children: <Box>{'Map'}</Box>,
+      });
+      const noCbRef = (
+        noCbTree.props as { readonly ref?: (el: HTMLElement | null) => void }
+      ).ref;
+      noCbRef?.(null);
+      expect(() => capture.cb?.()).not.toThrow();
     } finally {
       obsSpy.mockRestore();
       stateSpy.mockRestore();

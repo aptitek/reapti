@@ -25,6 +25,21 @@ describe('EditableFieldValue Atom', () => {
         onBlur={noop}
       />
     );
+    expect(readHtml).toContain('m3e-form-field');
+    expect(readHtml).toContain('slot="prefix-text"');
+    expect(readHtml).toContain('slot="suffix-text"');
+    expect(readHtml).toContain('data-testid="ev-prefix"');
+    expect(readHtml).toContain('class="etf_separator"');
+    expect(readHtml).toContain('data-testid="ev-separator"');
+    expect(readHtml).toContain('class="etf_suffix"');
+    expect(readHtml).toContain('data-testid="ev-suffix"');
+    expect(readHtml).toContain('data-testid="ev-value"');
+    expect(readHtml).toContain('aria-label="Email: alice"');
+    expect(readHtml.match(/contenteditable="false"/gi)).toHaveLength(2);
+    expect(readHtml).toContain('type="text"');
+    expect(readHtml).toContain('tabindex="-1"');
+    expect(readHtml).toContain('aria-hidden="true"');
+    expect(readHtml).toContain('class="etf_validity_proxy"');
     expect(readHtml).toContain('mailto:');
     expect(readHtml).toContain('alice');
     expect(readHtml).toContain('@');
@@ -52,7 +67,9 @@ describe('EditableFieldValue Atom', () => {
     );
     expect(staticHtml).toContain('Empty');
     expect(staticHtml).toContain('data-empty="true"');
+    expect(staticHtml).toContain('data-testid="st-value"');
     expect(staticHtml).not.toContain('role="button"');
+    expect(staticHtml).not.toContain('slot="suffix-text"');
 
     const editHtml = renderToStaticMarkup(
       <EditableFieldValue
@@ -64,6 +81,7 @@ describe('EditableFieldValue Atom', () => {
         placeholderText="Empty"
         ariaName="Title"
         errorId="t-err"
+        errorText="Invalid value"
         testId="ed"
         hasError
         onEnterEdit={noop}
@@ -74,8 +92,12 @@ describe('EditableFieldValue Atom', () => {
       />
     );
     expect(editHtml).toContain('role="textbox"');
+    expect(editHtml).toContain('data-testid="ed-value"');
     expect(editHtml).toContain('aria-invalid="true"');
     expect(editHtml).toContain('aria-describedby="t-err"');
+    expect(editHtml).toContain('role="alert"');
+    expect(editHtml).toContain('data-testid="ed-error"');
+    expect(editHtml).toContain('Invalid value');
 
     const editOkHtml = renderToStaticMarkup(
       <EditableFieldValue
@@ -99,5 +121,51 @@ describe('EditableFieldValue Atom', () => {
     expect(editOkHtml).toContain('role="textbox"');
     expect(editOkHtml).not.toContain('aria-invalid');
     expect(editOkHtml).not.toContain('aria-describedby');
+  });
+
+  it('renders suffix group when only separator or only suffix is provided', () => {
+    const sepOnlyHtml = renderToStaticMarkup(
+      <EditableFieldValue
+        affix={{ prefix: '', separator: '/', suffix: '' }}
+        editing={false}
+        canEdit
+        displayText="slug"
+        seedDraft="slug"
+        placeholderText="Empty"
+        ariaName="Slug"
+        errorId="s-err"
+        testId="sep-only"
+        hasError={false}
+        onEnterEdit={noop}
+        onInput={noop}
+        onReadKeyDown={noop}
+        onEditKeyDown={noop}
+      />
+    );
+    expect(sepOnlyHtml).toContain('slot="suffix-text"');
+    expect(sepOnlyHtml).toContain('data-testid="sep-only-separator"');
+    expect(sepOnlyHtml).not.toContain('data-testid="sep-only-suffix"');
+
+    const sufOnlyHtml = renderToStaticMarkup(
+      <EditableFieldValue
+        affix={{ prefix: '', separator: '', suffix: '.fr' }}
+        editing={false}
+        canEdit
+        displayText="site"
+        seedDraft="site"
+        placeholderText="Empty"
+        ariaName="Domain"
+        errorId="d-err"
+        testId="suf-only"
+        hasError={false}
+        onEnterEdit={noop}
+        onInput={noop}
+        onReadKeyDown={noop}
+        onEditKeyDown={noop}
+      />
+    );
+    expect(sufOnlyHtml).toContain('slot="suffix-text"');
+    expect(sufOnlyHtml).toContain('data-testid="suf-only-suffix"');
+    expect(sufOnlyHtml).not.toContain('data-testid="suf-only-separator"');
   });
 });

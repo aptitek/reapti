@@ -13,6 +13,12 @@ describe('svgMath', () => {
     expect(
       svgMath.buildArcPath(origin, 10, { startDeg: 90, sweepDeg: -90 })
     ).toBe('M 50 60 A 10 10 0 0 0 60 50');
+    expect(
+      svgMath.buildArcPath(origin, 10, { startDeg: 0, sweepDeg: 180 })
+    ).toBe('M 60 50 A 10 10 0 0 1 40 50');
+    expect(svgMath.buildArcPath(origin, 10, { startDeg: 0, sweepDeg: 0 })).toBe(
+      'M 60 50 A 10 10 0 0 1 60 50'
+    );
 
     expect(
       svgMath.buildSectorPath(origin, 10, { startDeg: 0, sweepDeg: 90 })
@@ -27,6 +33,7 @@ describe('svgMath', () => {
 
   it('builds open and closed SVG polyline paths and handles empty arrays', () => {
     expect(svgMath.buildPolylinePath([])).toBe('');
+    expect(svgMath.buildPolylinePath([], true)).toBe('');
     expect(
       svgMath.buildPolylinePath([
         { x: 0, y: 10 },

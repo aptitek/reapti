@@ -83,16 +83,25 @@ function buildTopFlipProps(
   faceUp: boolean,
   testId: string
 ): FlipCardProps {
+  const faces = resolveTopFaces(p, faceUp);
+  const style = resolveDeckStyle(p);
   return {
-    ...resolveTopFaces(p, faceUp),
-    ...resolveDeckStyle(p),
-    showHolo: p.showHolo,
-    showHoloBack: p.showHoloBack,
-    showSheen: p.showSheen,
-    interactive: !p.disabled,
-    flipOnClick: false,
-    locale: p.locale,
-    dataTestId: testId,
+    ...cardZoneMath.buildTabletopFlipProps(
+      {
+        id: testId,
+        frontContent: faces.frontContent,
+        backContent: faces.backContent,
+        ratio: style.ratio,
+        elevation: style.elevation,
+        tiltStrength: style.tiltStrength,
+        showHolo: p.showHolo,
+        showHoloBack: p.showHoloBack,
+        showSheen: p.showSheen,
+        disabled: p.disabled,
+      },
+      { flipped: faces.isFlipped, locale: p.locale, testId }
+    ),
+    ariaLabel: undefined,
   };
 }
 

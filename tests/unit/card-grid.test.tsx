@@ -49,6 +49,8 @@ describe('CardGrid', () => {
     expect(inlineHtml).toContain('tabindex="-1"');
     expect(inlineHtml).toContain('data-selectable="true"');
     expect(inlineHtml).toContain('data-selectable="false"');
+    expect(inlineHtml).toContain('data-testid="card-grid-flip-c1"');
+    expect(inlineHtml).toContain('data-testid="card-grid-flip-c2"');
 
     const fsHtml = renderToStaticMarkup(
       <CardGrid cards={DECK_CARDS} defaultFullscreen={true} />

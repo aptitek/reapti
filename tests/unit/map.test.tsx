@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Map3D } from '../../src/components/molecules/map.tsx';
+import { itemGridState } from '../../src/theme/item-grid-state.ts';
 import { mapRuntime } from '../../src/theme/map-runtime.ts';
 
 describe('Map3D Molecule', () => {
@@ -159,14 +160,30 @@ describe('Map3D Molecule', () => {
     expect(loadingHtml).not.toContain('data-testid="map-controls"');
 
     const onLazyLoad = vi.fn();
-    const lazyEl = Map3D({ lazy: true, onLazyLoad });
-    const [stage] = (
-      lazyEl.props as {
-        readonly children: [{ props: { ref?: (n: unknown) => void } }];
-      }
-    ).children;
-    expect(typeof stage.props.ref).toBe('function');
-    stage.props.ref?.(null);
-    expect(onLazyLoad).not.toHaveBeenCalled();
+    const observeSpy = vi.spyOn(itemGridState, 'observeSentinel');
+    try {
+      const lazyEl = Map3D({ lazy: true, onLazyLoad });
+      const [stage] = (
+        lazyEl.props as {
+          readonly children: [{ props: { ref?: (n: unknown) => void } }];
+        }
+      ).children;
+      expect(typeof stage.props.ref).toBe('function');
+      stage.props.ref?.(null);
+      expect(observeSpy).toHaveBeenCalledWith(null, expect.any(Function), 160);
+      observeSpy.mock.calls[0]?.[1]();
+      expect(onLazyLoad).toHaveBeenCalledTimes(1);
+
+      const noCbLazy = Map3D({ lazy: true });
+      const [noCbStage] = (
+        noCbLazy.props as {
+          readonly children: [{ props: { ref?: (n: unknown) => void } }];
+        }
+      ).children;
+      noCbStage.props.ref?.(null);
+      expect(() => observeSpy.mock.calls[1]?.[1]()).not.toThrow();
+    } finally {
+      observeSpy.mockRestore();
+    }
   });
 });

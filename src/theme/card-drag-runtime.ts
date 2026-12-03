@@ -37,8 +37,7 @@ type DropZoneHost = EventTarget &
 
 const sessions = new WeakMap<object, DragSession>();
 const recentlyDragged = new WeakSet<object>();
-const zoneCallbacks = new WeakMap<EventTarget, DropZoneCallbacks>();
-const boundZones = new WeakSet<EventTarget>();
+const zoneSlots = new WeakMap<EventTarget, Set<DropZoneCallbacks>>();
 
 const readProp = (obj: unknown, key: string): unknown =>
   obj && typeof obj === 'object' ? Reflect.get(obj, key) : undefined;
@@ -46,10 +45,14 @@ const readDetailCardId = (ev: Event): string => {
   const id = readProp(readProp(ev, 'detail'), 'cardId');
   return typeof id === 'string' ? id : '';
 };
-const emitZoneEvent = (target: EventTarget | null, type: string, id: string) =>
-  target && typeof CustomEvent !== 'undefined'
-    ? target.dispatchEvent(new CustomEvent(type, { detail: { cardId: id } }))
-    : false;
+const emitZoneEvent = (
+  target: EventTarget | null,
+  type: string,
+  id: string
+): void => {
+  if (target && typeof CustomEvent !== 'undefined')
+    target.dispatchEvent(new CustomEvent(type, { detail: { cardId: id } }));
+};
 const getElementsAt = (x: number, y: number): Element[] =>
   typeof document !== 'undefined' && document.elementsFromPoint
     ? document.elementsFromPoint(x, y)
@@ -95,7 +98,7 @@ function syncZoneHover(
   cardId: string
 ): void {
   if (prev !== next) emitZoneEvent(prev, LEAVE_EV, cardId);
-  if (next) emitZoneEvent(next, HOVER_EV, cardId);
+  emitZoneEvent(next, HOVER_EV, cardId);
 }
 
 function startDrag(ev: DragPointerEv, cardId: string, enabled: boolean): void {
@@ -152,21 +155,23 @@ function consumeDragged(host: object | null | undefined): boolean {
   return true;
 }
 
-const attachZoneListeners = (host: DropZoneHost): void => {
-  boundZones.add(host);
-  host.addEventListener(HOVER_EV, (ev) =>
-    zoneCallbacks.get(host)?.onHover(readDetailCardId(ev))
-  );
-  host.addEventListener(LEAVE_EV, () => zoneCallbacks.get(host)?.onLeave());
-  host.addEventListener(DROP_EV, (ev) =>
-    zoneCallbacks.get(host)?.onDrop(readDetailCardId(ev))
-  );
+const attachZoneListeners = (
+  host: DropZoneHost,
+  slot: Set<DropZoneCallbacks>
+): void => {
+  const cur = () => [...slot][0];
+  host.addEventListener(HOVER_EV, (ev) => cur().onHover(readDetailCardId(ev)));
+  host.addEventListener(LEAVE_EV, () => cur().onLeave());
+  host.addEventListener(DROP_EV, (ev) => cur().onDrop(readDetailCardId(ev)));
 };
 
 function bindDropZone(host: DropZoneHost | null, cbs: DropZoneCallbacks): void {
   if (!host) return;
-  zoneCallbacks.set(host, cbs);
-  if (!boundZones.has(host)) attachZoneListeners(host);
+  const existing = zoneSlots.get(host);
+  if (existing) return void (existing.clear(), existing.add(cbs));
+  const slot = new Set<DropZoneCallbacks>([cbs]);
+  zoneSlots.set(host, slot);
+  attachZoneListeners(host, slot);
 }
 
 export const cardDragRuntime = {

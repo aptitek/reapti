@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ScrollingHistogram } from '../../src/components/atoms/scrolling-histogram.tsx';
+import { findTreeNode } from './react-tree-helper.ts';
 
 describe('ScrollingHistogram', () => {
   it('renders dual-series area sparkline with exact SVG attributes, gridlines, live dots, and legend', () => {
@@ -26,7 +27,7 @@ describe('ScrollingHistogram', () => {
     expect(html).toContain('data-empty="false"');
     expect(html).toContain('class="scrolling_histogram_svg"');
     expect(html).toContain('viewBox="0 0 240 88"');
-    expect(html).toContain('preserveAspectRatio="none"');
+    expect(html).toContain('preserveAspectRatio="none" aria-hidden="true"');
     expect(html).toContain('class="scrolling_histogram_grid"');
     expect(html).toContain('class="scrolling_histogram_area"');
     expect(html).toContain('class="scrolling_histogram_line"');
@@ -47,6 +48,7 @@ describe('ScrollingHistogram', () => {
         testId="hist-bars"
       />
     );
+    expect(html).toContain('class="scrolling_histogram"');
     expect(html).toContain('aria-label="Network bars"');
     expect(html).toContain('data-mode="bars"');
     expect(html).not.toContain('class="scrolling_histogram_grid"');
@@ -60,9 +62,33 @@ describe('ScrollingHistogram', () => {
     );
     expect(emptyHtml).toContain('data-empty="true"');
     expect(emptyHtml).toContain('data-testid="hist-empty-empty"');
+    expect(emptyHtml).toContain('data-testid="hist-empty-skeleton"');
+    expect(emptyHtml).toContain('m3e-skeleton');
     expect(emptyHtml).toContain('aria-label="Histogramme défilant réseau"');
     expect(emptyHtml).toContain('>Collecte en cours...<');
     expect(emptyHtml).not.toContain('scrolling_histogram_legend');
+
+    const staticTree = ScrollingHistogram({
+      series: [],
+      animated: false,
+      testId: 'hist-static',
+    });
+    const skel = findTreeNode(
+      staticTree,
+      (p) => p['data-testid'] === 'hist-static-skeleton'
+    );
+    expect(skel?.animation).toBe('none');
+
+    const waveTree = ScrollingHistogram({
+      series: [],
+      animated: true,
+      testId: 'hist-wave',
+    });
+    const waveSkel = findTreeNode(
+      waveTree,
+      (p) => p['data-testid'] === 'hist-wave-skeleton'
+    );
+    expect(waveSkel?.animation).toBe('wave');
 
     const noDotHtml = renderToStaticMarkup(
       <ScrollingHistogram
