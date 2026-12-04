@@ -391,4 +391,37 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     expect(harness.getStats().lostContextCount).toBe(1);
     expect(typeof galaxyRuntime.mountCanvas).toBe('function');
   });
+
+  it('preserves WebGL context when cleanup runs while canvas is still connected', () => {
+    setGlobal('document', undefined);
+    setGlobal('Element', FakeEl);
+    const harness = createMockWebGlHarness();
+    const connectedCanvas = Object.assign(new FakeEl(), {
+      isConnected: true,
+      clientWidth: 320,
+      clientHeight: 160,
+      getContext: () => harness.gl,
+    }) as unknown as GalaxyCanvasHost;
+
+    const cleanupConnected = galaxyRuntime.mount(
+      connectedCanvas,
+      galaxyShaders.resolveGalaxyConfig({ disableAnimation: true })
+    );
+    cleanupConnected?.();
+    expect(harness.getStats().lostContextCount).toBe(0);
+
+    const disconnectedHarness = createMockWebGlHarness();
+    const disconnectedCanvas = Object.assign(new FakeEl(), {
+      isConnected: false,
+      clientWidth: 320,
+      clientHeight: 160,
+      getContext: () => disconnectedHarness.gl,
+    }) as unknown as GalaxyCanvasHost;
+    const cleanupDisconnected = galaxyRuntime.mount(
+      disconnectedCanvas,
+      galaxyShaders.resolveGalaxyConfig({ disableAnimation: true })
+    );
+    cleanupDisconnected?.();
+    expect(disconnectedHarness.getStats().lostContextCount).toBe(1);
+  });
 });

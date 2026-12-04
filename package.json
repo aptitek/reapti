@@ -507,5 +507,5 @@
     "vitest": "^5.1.2",
     "wireit": "^0.15.0"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.15.0"
 }

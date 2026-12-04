@@ -9,11 +9,9 @@ import type { GalaxyRenderer } from './galaxy-webgl';
 import { domUtils } from './dom-utils';
 
 export { galaxyShaders, galaxyWebgl, webglProgram };
-
 export type GalaxyRect = Readonly<
   Record<'left' | 'top' | 'width' | 'height', number>
 >;
-
 export interface GalaxyPointerEvent {
   readonly clientX: number;
   readonly clientY: number;
@@ -21,14 +19,12 @@ export interface GalaxyPointerEvent {
     readonly getBoundingClientRect?: () => GalaxyRect;
   } | null;
 }
-
 export interface GalaxyInstance {
   readonly updateConfig: (cfg: GalaxyConfig) => void;
   readonly setTargetPointer: (ptr: GalaxyPointerState) => void;
   readonly renderFrame: (nowMs: number) => void;
   readonly destroy: () => void;
 }
-
 interface RuntimeSlot {
   readonly cfg: GalaxyConfig;
   readonly target: GalaxyPointerState;
@@ -37,20 +33,17 @@ interface RuntimeSlot {
   readonly lastSec: number;
   readonly visible: boolean;
 }
-
 interface DriverCtx {
   readonly renderer: GalaxyRenderer;
   readonly get: () => RuntimeSlot;
   readonly put: (s: RuntimeSlot) => void;
   readonly raf: Map<'id', number>;
 }
-
 const INSTANCES = new WeakMap<object, GalaxyInstance>();
 const CENTER_PTR: GalaxyPointerState = { x: 0.5, y: 0.5, active: 0 };
 const clampUnit = (v: number): number => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const readClockMs = (): number => performance.now();
-
 const stepGalaxyPointer = (
   cur: GalaxyPointerState,
   target: GalaxyPointerState,
@@ -60,22 +53,18 @@ const stepGalaxyPointer = (
   y: lerp(cur.y, target.y, alpha),
   active: lerp(cur.active, target.active, alpha),
 });
-
 const sampleThemePalette = (canvas: GalaxyCanvasHost): GalaxyPalette => {
   const readVar = domUtils.readCssVars(canvas);
   return readVar
     ? galaxyShaders.resolveGalaxyPalette(readVar)
     : galaxyShaders.DEFAULT_GALAXY_PALETTE;
 };
-
 const { requestTick, cancelTick, watchTheme } = domUtils;
-
 function stopRaf(raf: Map<'id', number>): void {
   const curId = raf.get('id');
   if (curId !== undefined) cancelTick(curId);
   raf.delete('id');
 }
-
 const isDocHidden = (): boolean => Boolean(globalThis.document?.hidden);
 
 function drawDriverFrame(ctx: DriverCtx, nowMs: number): void {
@@ -148,6 +137,9 @@ function bindObservers(ctx: DriverCtx, canvas: GalaxyCanvasHost): () => void {
   return () => (unResize(), unTheme(), unVis());
 }
 
+const isCanvasConnected = (canvas: GalaxyCanvasHost): boolean =>
+  Reflect.get(canvas, 'isConnected') === true;
+
 function createLoopDriver(
   renderer: GalaxyRenderer,
   canvas: GalaxyCanvasHost,
@@ -161,7 +153,11 @@ function createLoopDriver(
     updateConfig: (cfg) => updateDriverCfg(ctx, cfg),
     setTargetPointer: (target) => updateDriverPtr(ctx, target),
     renderFrame: (ms) => drawDriverFrame(ctx, ms),
-    destroy: () => (stopRaf(ctx.raf), stopObs(), renderer.destroy()),
+    destroy: () => (
+      stopRaf(ctx.raf),
+      stopObs(),
+      isCanvasConnected(canvas) ? undefined : renderer.destroy()
+    ),
   };
 }
 
