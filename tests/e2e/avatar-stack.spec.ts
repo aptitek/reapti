@@ -4,11 +4,22 @@ import { expect, type Page, test } from '@playwright/test';
 import { startStaticServer } from './static-server.ts';
 
 async function expectZeroAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .include('#storybook-root')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(results.violations).toEqual([]);
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      const results = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+      return;
+    } catch (error) {
+      const isBusy =
+        error instanceof Error &&
+        error.message.includes('Axe is already running');
+      if (attempt === 4 || !isBusy) throw error;
+      await page.waitForTimeout(150);
+    }
+  }
 }
 
 async function readCenterDelta(
