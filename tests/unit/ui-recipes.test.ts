@@ -19,9 +19,10 @@ describe('MD3 UI Slot Recipes', () => {
     expect(mediaSurfaceRecipe.base?.root?.color).toBe('onPrimaryContainer');
   });
 
-  it('registers blackhole slot recipe with paired MD3 tokens', () => {
+  it('registers blackhole slot recipe with transparent background and MD3 ink token', () => {
     expect(md3UiSlotRecipes.blackhole).toBe(blackholeRecipe);
     expect(blackholeRecipe.slots).toEqual(['root', 'canvas', 'content']);
+    expect(Object.hasOwn(blackholeRecipe.base?.root ?? {}, 'bg')).toBe(false);
     expect(blackholeRecipe.base?.root?.color).toBe('onSurface');
   });
 

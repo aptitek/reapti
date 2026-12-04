@@ -67,5 +67,9 @@ describe('FancyBorder Style Synchronization', () => {
     expect(vars.has('--fancy-border-color-1')).toBe(false);
     expect(vars.has('--fancy-border-color-2')).toBe(false);
     expect(vars.has('--fancy-border-color-3')).toBe(false);
+    expect(vars.has('--fancy-border-width')).toBe(false);
+    expect(vars.has('--fancy-border-duration')).toBe(false);
+
+    syncFancyBorderHost({ style: { setProperty: () => {} } }, { colors: [] });
   });
 });

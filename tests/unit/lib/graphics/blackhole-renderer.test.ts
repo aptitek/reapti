@@ -32,6 +32,7 @@ function createMockContext2D() {
     ellipse: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
+    clearRect: vi.fn(),
     fillRect: vi.fn(),
     setLineDash: vi.fn(),
     createRadialGradient: vi.fn(() => gradient),
@@ -164,12 +165,11 @@ describe('blackholeRenderer', () => {
     expect(raw.setLineDash).toHaveBeenCalledWith([]);
     expect(raw.ellipse).toHaveBeenCalledTimes(6);
     expect(raw.quadraticCurveTo).toHaveBeenCalledTimes(8);
-    expect(raw.fillRect).toHaveBeenCalledTimes(3);
-    expect(raw.fillRect).toHaveBeenNthCalledWith(1, 0, 0, 220, 300);
-    expect(raw.fillRect).toHaveBeenNthCalledWith(2, 0, 0, 220, 300);
-    expect(raw.fillRect).toHaveBeenNthCalledWith(3, 0, 0, 220, 300);
-    expect(raw.save).toHaveBeenCalledTimes(9);
-    expect(raw.restore).toHaveBeenCalledTimes(9);
+    expect(raw.clearRect).toHaveBeenCalledTimes(1);
+    expect(raw.clearRect).toHaveBeenCalledWith(0, 0, 220, 300);
+    expect(raw.fillRect).toHaveBeenCalledTimes(0);
+    expect(raw.save).toHaveBeenCalledTimes(8);
+    expect(raw.restore).toHaveBeenCalledTimes(8);
     expect(raw.rotate).toHaveBeenCalledTimes(4);
     expect(raw.rotate).toHaveBeenCalledWith(BLACKHOLE_TILT_RAD);
     expect(raw.arc).toHaveBeenCalledWith(0, 0, 90, 0, Math.PI * 2);
@@ -180,7 +180,7 @@ describe('blackholeRenderer', () => {
       0,
       Math.PI * 2
     );
-    expect(raw.beginPath).toHaveBeenCalledTimes(15);
+    expect(raw.beginPath).toHaveBeenCalledTimes(14);
 
     const field = blackholeSimulation.createBlackholeField(
       DEFAULT_BLACKHOLE_PALETTE,

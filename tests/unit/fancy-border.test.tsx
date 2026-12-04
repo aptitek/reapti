@@ -54,25 +54,41 @@ describe('FancyBorder Atom', () => {
     expect(html).toContain('data-display="block"');
     expect(html).toContain('data-radius="large"');
     expect(html).toContain('data-paused="true"');
+    expect(html).toContain('reapti-fancy-border__root--display_block');
+    expect(html).toContain('reapti-fancy-border__root--radius_large');
+    expect(html).toContain('reapti-fancy-border__ring--paused_true');
     expect(html).toContain('data-testid="fancy-border"');
     expect(html).toContain('data-testid="fancy-border-ring"');
   });
 
   it('renders standalone overlay mode when no children are passed', () => {
     const html = renderToStaticMarkup(
-      <FancyBorder id="face-ring" className="extra" paused={true} />
+      <FancyBorder
+        id="face-ring"
+        className="extra"
+        radius="medium"
+        paused={true}
+      />
     );
 
     expect(html).toContain('id="face-ring"');
     expect(html).toContain('extra');
     expect(html).toContain('reapti-fancy-border__ring');
+    expect(html).toContain('reapti-fancy-border__ring--radius_medium');
+    expect(html).toContain('reapti-fancy-border__ring--paused_true');
     expect(html).toContain('reapti-fancy-border__glow');
     expect(html).not.toContain('reapti-fancy-border__root');
     expect(html).toContain('data-fancy-border="overlay"');
-    expect(html).toContain('data-radius="large"');
+    expect(html).toContain('data-radius="medium"');
     expect(html).toContain('data-paused="true"');
     expect(html).toContain('data-testid="fancy-border"');
     expect(html).toContain('aria-hidden="true"');
+
+    const defaultOverlayHtml = renderToStaticMarkup(<FancyBorder />);
+    expect(defaultOverlayHtml).toContain('data-radius="large"');
+    expect(defaultOverlayHtml).toContain(
+      'reapti-fancy-border__ring--radius_large'
+    );
   });
 
   it('bypasses wrapper or renders null when active is false', () => {
@@ -84,8 +100,7 @@ describe('FancyBorder Atom', () => {
     expect(wrappedHtml).toContain('data-testid="plain-child"');
     expect(wrappedHtml).not.toContain('reapti-fancy-border');
 
-    const overlayHtml = renderToStaticMarkup(<FancyBorder active={false} />);
-    expect(overlayHtml).toBe('');
+    expect(FancyBorder({ active: false })).toBeNull();
   });
 
   it('wires ref callbacks for both wrapper and overlay modes', () => {

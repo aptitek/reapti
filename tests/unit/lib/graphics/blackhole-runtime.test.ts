@@ -28,6 +28,7 @@ function createMockCanvas(hasCtx = true) {
     ellipse: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
+    clearRect: vi.fn(),
     fillRect: vi.fn(),
     setLineDash: vi.fn(),
     createRadialGradient: vi.fn(() => gradient),
@@ -100,8 +101,8 @@ describe('blackholeRuntime', () => {
     const prevCalls = ctx.setTransform.mock.calls.length;
     inst?.renderFrame(2.5);
     expect(ctx.setTransform.mock.calls.length).toBe(prevCalls + 1);
-    expect(ctx.save.mock.calls.length - saveBefore).toBe(10);
-    expect(ctx.restore.mock.calls.length - restoreBefore).toBe(10);
+    expect(ctx.save.mock.calls.length - saveBefore).toBe(9);
+    expect(ctx.restore.mock.calls.length - restoreBefore).toBe(9);
 
     const starsBefore = ctx.quadraticCurveTo.mock.calls.length;
     blackholeRuntime.syncRoot(

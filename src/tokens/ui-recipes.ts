@@ -88,7 +88,6 @@ export const blackholeRecipe = defineSlotRecipe({
       height: 'full',
       overflow: 'clip',
       userSelect: 'none',
-      bg: 'surfaceContainerLowest',
       color: 'onSurface',
     },
     canvas: {

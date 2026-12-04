@@ -123,18 +123,16 @@ function renderBlackholeFrame(
   ctx: CanvasRenderingContext2D,
   frame: BlackholeFrameInput
 ): void {
-  const vp = { width: frame.width, height: frame.height };
   const scale = blackholeSimulation.computeBlackholeScale(
     frame.width,
     frame.height
   );
-  blackholeBackdrop.drawCosmicBackdrop(ctx, vp, frame.palette);
+  ctx.clearRect(0, 0, frame.width, frame.height);
   ctx.save();
   ctx.translate(frame.width / 2, frame.height / 2);
   ctx.scale(scale, scale);
   drawBlackholeCore(ctx, frame, frame.timeSec * 60);
   ctx.restore();
-  blackholeBackdrop.drawInnerVignette(ctx, vp, frame.palette);
 }
 
 export const blackholeRenderer = {

@@ -71,8 +71,7 @@ const syncProp = (
 const formatPositive = (
   value: number | undefined,
   unit: string
-): string | null =>
-  value !== undefined && value > 0 ? `${value}${unit}` : null;
+): string | null => ((value ?? 0) > 0 ? `${value}${unit}` : null);
 
 const syncColors = (
   style: FancyBorderStyle,

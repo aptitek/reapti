@@ -19,47 +19,123 @@
 .galaxy_root[data-mode='fallback'] {
   --galaxy-stars-fallback:
     radial-gradient(
+      ellipse 26px 1.6px at 18% 24%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-blue) 88%, transparent) 24%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 1.6px 26px at 18% 24%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-blue) 88%, transparent) 24%,
+      transparent 100%
+    ),
+    radial-gradient(
       circle at 18% 24%,
-      var(--colors-blue) 0px,
-      color-mix(in srgb, var(--colors-blue) 42%, transparent) 2px,
-      transparent 7px
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-blue) 92%, transparent) 2.5px,
+      color-mix(in srgb, var(--colors-cyan) 42%, transparent) 6px,
+      transparent 13px
+    ),
+    radial-gradient(
+      ellipse 24px 1.5px at 74% 19%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-yellow) 90%, transparent) 24%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 1.5px 24px at 74% 19%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-yellow) 90%, transparent) 24%,
+      transparent 100%
     ),
     radial-gradient(
       circle at 74% 19%,
-      var(--colors-yellow) 0px,
-      color-mix(in srgb, var(--colors-yellow) 40%, transparent) 2px,
-      transparent 6px
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-yellow) 92%, transparent) 2.5px,
+      color-mix(in srgb, var(--colors-yellow) 40%, transparent) 6px,
+      transparent 12px
+    ),
+    radial-gradient(
+      ellipse 22px 1.4px at 62% 68%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-red) 86%, transparent) 24%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 1.4px 22px at 62% 68%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-red) 86%, transparent) 24%,
+      transparent 100%
     ),
     radial-gradient(
       circle at 62% 68%,
-      var(--colors-red) 0px,
-      color-mix(in srgb, var(--colors-red) 42%, transparent) 2px,
-      transparent 7px
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-red) 90%, transparent) 2px,
+      color-mix(in srgb, var(--colors-magenta) 38%, transparent) 5.5px,
+      transparent 11px
+    ),
+    radial-gradient(
+      ellipse 16px 1.2px at 31% 76%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-cyan) 80%, transparent) 28%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 1.2px 16px at 31% 76%,
+      var(--colors-base3) 0%,
+      color-mix(in srgb, var(--colors-cyan) 80%, transparent) 28%,
+      transparent 100%
     ),
     radial-gradient(
       circle at 31% 76%,
-      var(--colors-yellow) 0px,
-      transparent 4px
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-yellow) 85%, transparent) 1.8px,
+      transparent 7px
     ),
-    radial-gradient(circle at 84% 54%, var(--colors-blue) 0px, transparent 5px),
-    radial-gradient(circle at 46% 38%, var(--colors-red) 0px, transparent 4px),
-    radial-gradient(circle at 12% 62%, var(--colors-blue) 0px, transparent 3px),
+    radial-gradient(
+      circle at 84% 54%,
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-blue) 88%, transparent) 1.6px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle at 46% 38%,
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-red) 84%, transparent) 1.5px,
+      transparent 5.5px
+    ),
+    radial-gradient(
+      circle at 12% 62%,
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-cyan) 86%, transparent) 1.4px,
+      transparent 5px
+    ),
     radial-gradient(
       circle at 89% 82%,
-      var(--colors-yellow) 0px,
-      transparent 4px
+      var(--colors-base3) 0px,
+      color-mix(in srgb, var(--colors-yellow) 86%, transparent) 1.6px,
+      transparent 5.5px
     );
   background-image:
     var(--galaxy-stars-fallback),
     radial-gradient(
       ellipse at 50% 50%,
-      color-mix(in srgb, var(--colors-surface) 58%, var(--colors-background)) 0%,
+      color-mix(in srgb, var(--colors-primary) 16%, var(--colors-background)) 0%,
       var(--colors-background) 100%
     );
   background-size:
     220px 180px,
+    220px 180px,
+    220px 180px,
+    260px 210px,
+    260px 210px,
     260px 210px,
     240px 190px,
+    240px 190px,
+    240px 190px,
+    180px 160px,
+    180px 160px,
     180px 160px,
     200px 170px,
     210px 195px,

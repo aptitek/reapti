@@ -86,7 +86,10 @@ describe('Icon Atom (M3E + Tree-Shakeable MDI Brand Icons)', () => {
     expect(decorativeHtml).toContain('aria-hidden="true"');
     expect(decorativeHtml).toContain('data-testid="icon"');
 
-    const emptyHtml = renderToStaticMarkup(<Icon />);
-    expect(emptyHtml).toContain('<m3e-icon');
+    const homeEl = Icon({ name: 'home' });
+    expect((homeEl.props as { name?: string }).name).toBe('home');
+
+    const emptyEl = Icon({});
+    expect((emptyEl.props as { name?: string }).name).toBe('');
   });
 });

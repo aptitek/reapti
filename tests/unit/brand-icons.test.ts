@@ -13,13 +13,13 @@ import {
 function createFakeIconHost() {
   const vars = new Map<string, string>();
   const attrs = new Map<string, string>();
-  const inserted: string[] = [];
+  const inserted: Array<readonly [InsertPosition, string]> = [];
   const replaceChildren = vi.fn();
   const host: IconHost = {
     getAttribute: (name) => attrs.get(name) ?? null,
     setAttribute: (name, value) => void attrs.set(name, value),
     replaceChildren,
-    insertAdjacentHTML: (_pos, html) => void inserted.push(html),
+    insertAdjacentHTML: (pos, html) => void inserted.push([pos, html]),
     style: { setProperty: (name, value) => void vars.set(name, value) },
   };
   return { host, vars, attrs, inserted, replaceChildren };
@@ -52,6 +52,15 @@ describe('Material Design Parameterized Brand Icons (@mdi/js)', () => {
   });
 
   it('builds parameterized outlined and filled SVG markup for variant, weight, and grade', () => {
+    const defaultOutlined = brandIconRuntime.buildBrandSvg(
+      { path: dockerIcon },
+      dockerIcon
+    );
+    expect(defaultOutlined).toContain(`<path d="${dockerIcon}" fill="none"`);
+    expect(defaultOutlined).toContain('stroke-width="1.4"');
+    expect(defaultOutlined).toContain('stroke-linecap="butt"');
+    expect(defaultOutlined).toContain('stroke-linejoin="miter"');
+
     const outlined = brandIconRuntime.buildBrandSvg(
       { path: dockerIcon, variant: 'rounded', weight: 600, grade: 'high' },
       dockerIcon
@@ -73,6 +82,13 @@ describe('Material Design Parameterized Brand Icons (@mdi/js)', () => {
     expect(filledDefault).toContain('stroke-width="0"');
     expect(filledDefault).toContain('stroke-linecap="square"');
 
+    const filledLight = brandIconRuntime.buildBrandSvg(
+      { path: pythonIcon, filled: true, weight: 100, grade: 'low' },
+      pythonIcon
+    );
+    expect(filledLight).toContain('stroke="none"');
+    expect(filledLight).toContain('stroke-width="0"');
+
     const filledBold = brandIconRuntime.buildBrandSvg(
       { path: githubIcon, filled: true, weight: 700, grade: 'high' },
       githubIcon
@@ -86,6 +102,7 @@ describe('Material Design Parameterized Brand Icons (@mdi/js)', () => {
     const { host, vars, inserted, replaceChildren } = createFakeIconHost();
 
     brandIconRuntime.syncBrandIconHost(null, { path: dockerIcon });
+    brandIconRuntime.syncBrandIconHost({}, { path: dockerIcon });
     brandIconRuntime.syncBrandIconHost(host, { name: 'home' });
     expect(inserted).toHaveLength(0);
 
@@ -96,7 +113,8 @@ describe('Material Design Parameterized Brand Icons (@mdi/js)', () => {
     expect(vars.get('--reapti-icon-size')).toBe('36px');
     expect(replaceChildren).toHaveBeenCalledTimes(1);
     expect(inserted).toHaveLength(1);
-    expect(inserted[0]).toContain(dockerIcon);
+    expect(inserted[0]?.[0]).toBe('afterbegin');
+    expect(inserted[0]?.[1]).toContain(dockerIcon);
 
     brandIconRuntime.syncBrandIconHost(host, {
       path: dockerIcon,

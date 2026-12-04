@@ -70,7 +70,7 @@ const computeStrokeWidth = (weight: IconWeight, grade: IconGrade): number => {
 
 const resolveFilledStroke = (weight: IconWeight, grade: IconGrade): number => {
   const delta = (weight - 400) / 600 + GRADE_DELTA[grade];
-  return delta > 0 ? Math.round(delta * 100) / 100 : 0;
+  return Math.max(0, Math.round(delta * 100) / 100);
 };
 
 const resolveVariant = (v?: IconVariant): IconVariant => v ?? 'outlined';
@@ -103,7 +103,7 @@ function buildBrandSvg(props: IconProps, path: string): string {
     resolveWeight(props.weight),
     resolveGrade(props.grade)
   );
-  return `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="${path}" fill="${spec.fill}" stroke="${spec.stroke}" stroke-width="${spec.width}" stroke-linecap="${caps.cap}" stroke-linejoin="${caps.join}" /></svg>`;
+  return `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" aria-hidden="true" focusable="false"><path d="${path}" fill="${spec.fill}" stroke="${spec.stroke}" stroke-width="${spec.width}" stroke-linecap="${caps.cap}" stroke-linejoin="${caps.join}" /></svg>`;
 }
 
 const applyHostSize = (host: IconHost, opticalSize?: number): void => {
