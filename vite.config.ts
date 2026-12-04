@@ -40,6 +40,15 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rolldownOptions: {
+      onwarn(warning, defaultHandler) {
+        if (
+          warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
+          warning.message.includes('"use client"')
+        ) {
+          return;
+        }
+        defaultHandler(warning);
+      },
       output: {
         minify: true,
         comments: false,

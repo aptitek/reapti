@@ -86,6 +86,7 @@ import {
   fancyBorderRecipe,
   githubIcon,
   iconRecipe,
+  pillNavRailRecipe,
   pythonIcon,
   registerBrandIcon,
   resolveFlipCardRadius,
@@ -225,6 +226,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof githubIcon).toBe('string');
     expect(fancyBorderRecipe.className).toBe('reapti-fancy-border');
     expect(iconRecipe.className).toBe('reapti-icon');
+    expect(pillNavRailRecipe.className).toBe('reapti-pill-nav-rail');
     expect(typeof flipCardMotion.calculateOpticalState).toBe('function');
     expect(typeof resolveFlipCardFinish).toBe('function');
     expect(typeof resolveFlipCardRadius).toBe('function');

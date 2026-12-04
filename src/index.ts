@@ -77,11 +77,8 @@ export {
   cardPlaceholderRecipe,
   collectionHeaderRecipe,
 } from './tokens/slot-recipes';
-export {
-  gridTrackLayoutRecipe,
-  md3SlotRecipes,
-  pillNavRailRecipe,
-} from './tokens/slot-recipes';
+export { gridTrackLayoutRecipe, md3SlotRecipes } from './tokens/slot-recipes';
+export { pillNavRailRecipe } from './tokens/pill-nav-rail-recipe';
 export {
   blackholeRecipe,
   fancyBorderRecipe,

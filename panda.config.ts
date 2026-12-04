@@ -5,6 +5,7 @@ import {
   md3SemanticTokens,
   md3Tokens,
 } from './src/tokens/md3.ts';
+import { pillNavRailRecipe } from './src/tokens/pill-nav-rail-recipe.ts';
 import { md3SlotRecipes } from './src/tokens/slot-recipes.ts';
 import { md3UiSlotRecipes } from './src/tokens/ui-recipes.ts';
 
@@ -32,7 +33,11 @@ export default defineConfig({
       },
     },
     recipes: md3Recipes,
-    slotRecipes: { ...md3SlotRecipes, ...md3UiSlotRecipes },
+    slotRecipes: {
+      pillNavRail: pillNavRailRecipe,
+      ...md3SlotRecipes,
+      ...md3UiSlotRecipes,
+    },
   },
   outdir: 'styled-system',
   jsxFramework: 'react',
