@@ -8,6 +8,13 @@ export { PaperFold } from './paper-fold';
 export { AnalogClock } from './analog-clock';
 export { AnimationDecorator } from './animation-decorator';
 export { type ConfettiProps, Confetti } from './confetti';
+export {
+  FancyBorder,
+  type FancyBorderDisplay,
+  type FancyBorderHost,
+  type FancyBorderProps,
+  type FancyBorderRadius,
+} from './fancy-border';
 export { type GalaxyMode, Galaxy } from './galaxy';
 export type {
   HoldButtonBase,
@@ -25,6 +32,14 @@ export type {
   HoloHost,
   HoloRect,
 } from './holo-decorator';
+export {
+  Icon,
+  type IconGrade,
+  type IconHost,
+  type IconProps,
+  type IconVariant,
+  type IconWeight,
+} from './icon';
 export { HoloDecorator } from './holo-decorator';
 export type {
   MapPinAlignment,

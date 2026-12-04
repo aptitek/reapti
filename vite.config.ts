@@ -53,6 +53,7 @@ export default defineConfig({
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         /^@m3e\//,
+        '@mdi/js',
         /^i18next/,
         'react-i18next',
         'maplibre-gl',

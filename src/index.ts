@@ -1,6 +1,13 @@
 import './index.css';
 export { StrategicSectionBoundary, EditableImageControls, Galaxy } from './ui';
-export { Avatar, Badge, BlackHole, CardPlaceholder } from './ui';
+export {
+  Avatar,
+  Badge,
+  BlackHole,
+  CardPlaceholder,
+  FancyBorder,
+  Icon,
+} from './ui';
 export { CollectionHeader, GridTrackLayout, MediaSurface } from './ui';
 export { GaugeFrame } from './ui';
 export { EditableFieldActions, SplitChipSegmentItem, ScheduleCard } from './ui';
@@ -16,6 +23,9 @@ export { LazyPanel, SplitChip, WaveGauge, TankGauge, Confetti } from './ui';
 export { Calendar, FlipCard, ItemGrid, Map3D, Timeline, CardDeck } from './ui';
 export { CardGrid, CardHand, ArcGauge, Switch, Card } from './ui';
 export type { BadgeSizeOption, BlackHoleProps, CardProps } from './ui';
+export type { FancyBorderDisplay, FancyBorderHost, IconGrade } from './ui';
+export type { FancyBorderProps, FancyBorderRadius, IconHost } from './ui';
+export type { IconProps, IconVariant, IconWeight } from './ui';
 export type { CardSize, CardPlaceholderProps, GridTrackFlow } from './ui';
 export type { CardPlaceholderStatus, CollectionHeaderProps } from './ui';
 export type { GridTrackLayoutProps, MediaSurfaceMode } from './ui';
@@ -66,15 +76,18 @@ export { THEME_NAMES, md3Recipes, md3Tokens } from './tokens/md3';
 export {
   cardPlaceholderRecipe,
   collectionHeaderRecipe,
+} from './tokens/slot-recipes';
+export {
   gridTrackLayoutRecipe,
   md3SlotRecipes,
   pillNavRailRecipe,
 } from './tokens/slot-recipes';
 export {
   blackholeRecipe,
-  md3UiSlotRecipes,
-  mediaSurfaceRecipe,
+  fancyBorderRecipe,
+  iconRecipe,
 } from './tokens/ui-recipes';
+export { md3UiSlotRecipes, mediaSurfaceRecipe } from './tokens/ui-recipes';
 export type { ThemeSemanticPalette, SemanticColorToken } from './tokens/md3';
 export type { ThemeTargetElement, DebugNeonColorHex } from './tokens/md3';
 export type { SolarizedColorHex, ThemeInput, ThemeName } from './tokens/md3';
@@ -107,25 +120,41 @@ export { cardDropZoneState, cardFlightRuntime, digitalClockDom } from './theme';
 export { paperFoldSpatial, stepMeshProgress, resolveThemeMode } from './theme';
 export { resolveThemeName, hasMapPinGround, hasMapPinShadow } from './theme';
 export { cardDragRuntime, confettiPhysics, confettiRuntime } from './theme';
-export {
-  flipCardMotion,
-  resolveFlipCardFinish,
-  GALAXY_SHADERS,
-  GALAXY_UNIFORM_KEYS,
-  galaxyFrameMath,
-  MESH_HALF_DIR,
-  MESH_LIGHT_DIR,
-  MESH_UNIFORM_KEYS,
-  createInitialMeshState,
-  nextResizedMeshState,
-  syncMeshCanvasAttrs,
-} from './theme';
-export { hasMapPinRadar, solarizedTheme, splitChipState } from './theme';
-export { CARD_DRAG_MIME, cardHandState, cardDeckState } from './theme';
-export { cardGridState, AVATAR_SHAPES, histogramMath } from './theme';
-export { calendarMath, easeOutCubic, webglProgram, avatarState } from './theme';
-export { switchShadow, scheduleMath, scheduleDrag, mapRuntime } from './theme';
+export { buildFlipCardFaceSpec, flipCardMotion } from './theme';
+export { resolveFlipCardFinish, resolveFlipCardRadius } from './theme';
+export { GALAXY_SHADERS, GALAXY_UNIFORM_KEYS, galaxyFrameMath } from './theme';
+export { MESH_HALF_DIR, MESH_LIGHT_DIR, MESH_UNIFORM_KEYS } from './theme';
+export { createInitialMeshState, nextResizedMeshState } from './theme';
+export { syncMeshCanvasAttrs, hasMapPinRadar, solarizedTheme } from './theme';
+export { splitChipState, CARD_DRAG_MIME, cardHandState } from './theme';
+export { cardDeckState, cardGridState, AVATAR_SHAPES } from './theme';
+export { histogramMath, calendarMath, easeOutCubic } from './theme';
+export { webglProgram, avatarState, switchShadow } from './theme';
+export { scheduleMath, scheduleDrag, mapRuntime } from './theme';
 export { cardZoneMath, applyTheme, debugTheme } from './theme';
+export {
+  syncFancyBorderHost,
+  brandIconRuntime,
+  registerBrandIcon,
+} from './theme';
+export {
+  dockerIcon,
+  gitIcon,
+  githubIcon,
+  gitlabIcon,
+} from './theme/brand-icon-paths';
+export {
+  javascriptIcon,
+  kubernetesIcon,
+  linuxIcon,
+  nodejsIcon,
+} from './theme/brand-icon-paths';
+export {
+  pythonIcon,
+  reactIcon,
+  rustIcon,
+  typescriptIcon,
+} from './theme/brand-icon-paths';
 export type { LanguageAnimationPresetName, AnimationPresetName } from './theme';
 export type { SecurityAnimationPresetName, MeshRendererOptions } from './theme';
 export type { AnimationDecoratorHandlers, AnimationEventDetail } from './theme';
@@ -150,22 +179,12 @@ export type { EditableAffixConfig, EditableTextVariant } from './theme';
 export type { EditableImageSource, CardDropZoneVariant } from './theme';
 export type { AnimationStageHost, MeshHostController, CardItem } from './theme';
 export type { FlipCardClickEvent, GalaxyPointerEvent, RgbVec3 } from './theme';
-export type {
-  GalaxyPointerState,
-  GalaxyPointerLike,
-  WebGlShaderContext,
-  WebGlUniformHost,
-  MeshRenderState,
-  MeshStateInit,
-} from './theme';
+export type { GalaxyPointerState, GalaxyPointerLike } from './theme';
+export type { WebGlShaderContext, WebGlUniformHost } from './theme';
+export type { MeshRenderState, MeshStateInit, GalaxyRect } from './theme';
 export type { AvatarOverflowCardProps, ScrollingHistogramProps } from './theme';
-export type {
-  SwitchAnimatedNode,
-  FlipCardElevation,
-  FlipCardFinish,
-  FlipCardSize,
-  GalaxyRect,
-} from './theme';
+export type { SwitchAnimatedNode, FlipCardElevation } from './theme';
+export type { FlipCardFinish, FlipCardSize } from './theme';
 export type { SplitChipLinkEvent, SplitChipSeparator } from './theme';
 export type { EditableImageProps, EditableImageShape } from './theme';
 export type { EditableImageState, EditableImageEvent } from './theme';
@@ -203,37 +222,20 @@ export type { SupportedLocaleTag, DurationDisplayStyle } from './lib';
 export type { ClockFormatOptions, ItemPosition, StateSlot } from './lib';
 export type { RafDriver, IntersectionOptions, ShadowPatchTarget } from './lib';
 export type { LitUpdateHost, ShadowInsertMode, ShadowUpgradeSpec } from './lib';
+export { BLACKHOLE_DISK_ASPECT, BLACKHOLE_HORIZON_RADIUS } from './lib';
+export { BLACKHOLE_TILT_RAD, DEFAULT_BLACKHOLE_PALETTE } from './lib';
+export { DEFAULT_BLACKHOLE_SEED, blackholeBackdrop } from './lib';
+export { blackholeHorizon, blackholeObservers, blackholePalette } from './lib';
 export {
-  BLACKHOLE_DISK_ASPECT,
-  BLACKHOLE_HORIZON_RADIUS,
-  BLACKHOLE_TILT_RAD,
-  DEFAULT_BLACKHOLE_PALETTE,
-  DEFAULT_BLACKHOLE_SEED,
-  blackholeBackdrop,
-  blackholeHorizon,
-  blackholeObservers,
-  blackholePalette,
   blackholeRenderer,
   blackholeRuntime,
   blackholeSimulation,
-  drawAccretionRibbons,
 } from './lib';
-export type {
-  AccretionRibbonSpec,
-  BlackholeCanvasHost,
-  BlackholeConfig,
-  BlackholeDriverState,
-  BlackholeDust,
-  BlackholeField,
-  BlackholeFrameInput,
-  BlackholeInstance,
-  BlackholeObserverHost,
-  BlackholePalette,
-  BlackholeStar,
-  BlackholeViewport,
-  StarDrawSpec,
-  CanvasMetrics,
-  GlAttribSpec,
-  ActiveIndexOptions,
-  IdentifiableItem,
-} from './lib';
+export { drawAccretionRibbons } from './lib';
+export type { AccretionRibbonSpec, BlackholeCanvasHost } from './lib';
+export type { BlackholeConfig, BlackholeDriverState } from './lib';
+export type { BlackholeDust, BlackholeField, BlackholeFrameInput } from './lib';
+export type { BlackholeInstance, BlackholeObserverHost } from './lib';
+export type { BlackholePalette, BlackholeStar, BlackholeViewport } from './lib';
+export type { StarDrawSpec, CanvasMetrics, GlAttribSpec } from './lib';
+export type { ActiveIndexOptions, IdentifiableItem } from './lib';

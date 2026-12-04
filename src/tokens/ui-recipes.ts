@@ -109,7 +109,117 @@ export const blackholeRecipe = defineSlotRecipe({
   },
 });
 
+export const fancyBorderRecipe = defineSlotRecipe({
+  className: 'reapti-fancy-border',
+  slots: ['root', 'ring', 'glow'],
+  base: {
+    root: {
+      position: 'relative',
+      alignItems: 'center',
+      justifyContent: 'center',
+      isolation: 'isolate',
+      verticalAlign: 'middle',
+    },
+    ring: {
+      position: 'absolute',
+      insetBlock: '0',
+      insetInline: '0',
+      overflow: 'hidden',
+      pointerEvents: 'none',
+      zIndex: 4,
+      padding: 'var(--fancy-border-width, var(--border-focus))',
+      WebkitMask:
+        'linear-gradient(var(--colors-primary) 0 0) content-box, linear-gradient(var(--colors-primary) 0 0)',
+      mask: 'linear-gradient(var(--colors-primary) 0 0) content-box, linear-gradient(var(--colors-primary) 0 0)',
+      WebkitMaskComposite: 'xor',
+      maskComposite: 'exclude',
+    },
+    glow: {
+      position: 'absolute',
+      insetBlock: '-100%',
+      insetInline: '-100%',
+      backgroundImage:
+        'radial-gradient(transparent, transparent, var(--fancy-border-color-1, var(--colors-primary)), var(--fancy-border-color-2, var(--colors-tertiary)), var(--fancy-border-color-3, var(--colors-secondary)), transparent, transparent)',
+      animationName: 'fancyBorderShine',
+      animationDuration:
+        'var(--fancy-border-duration, var(--fancy-border-default-duration))',
+      animationIterationCount: 'infinite',
+      animationTimingFunction: 'linear',
+      willChange: 'transform',
+      '@media (prefers-reduced-motion: reduce)': {
+        animation: 'none',
+        transform: 'none',
+      },
+    },
+  },
+  variants: {
+    display: {
+      inline: { root: { display: 'inline-flex', inlineSize: 'fit-content' } },
+      block: { root: { display: 'flex', inlineSize: 'full' } },
+    },
+    radius: {
+      none: { root: { borderRadius: 'none' }, ring: { borderRadius: 'none' } },
+      extraSmall: {
+        root: { borderRadius: 'extraSmall' },
+        ring: { borderRadius: 'extraSmall' },
+      },
+      small: {
+        root: { borderRadius: 'small' },
+        ring: { borderRadius: 'small' },
+      },
+      medium: {
+        root: { borderRadius: 'medium' },
+        ring: { borderRadius: 'medium' },
+      },
+      large: {
+        root: { borderRadius: 'large' },
+        ring: { borderRadius: 'large' },
+      },
+      extraLarge: {
+        root: { borderRadius: 'extraLarge' },
+        ring: { borderRadius: 'extraLarge' },
+      },
+      full: { root: { borderRadius: 'full' }, ring: { borderRadius: 'full' } },
+    },
+    paused: {
+      true: {
+        ring: { opacity: 0 },
+        glow: { animationPlayState: 'paused' },
+      },
+      false: {
+        ring: { opacity: 1 },
+        glow: { animationPlayState: 'running' },
+      },
+    },
+  },
+  defaultVariants: {
+    display: 'inline',
+    radius: 'full',
+    paused: false,
+  },
+});
+
+export const iconRecipe = defineSlotRecipe({
+  className: 'reapti-icon',
+  slots: ['root'],
+  base: {
+    root: {
+      display: 'inline-grid',
+      placeItems: 'center',
+      inlineSize: '1em',
+      blockSize: '1em',
+      lineHeight: '1',
+      verticalAlign: 'middle',
+      userSelect: 'none',
+      overflow: 'hidden',
+      fontSize: 'var(--m3e-icon-size, var(--reapti-icon-size))',
+    },
+  },
+});
+
 export const md3UiSlotRecipes = {
   mediaSurface: mediaSurfaceRecipe,
   blackhole: blackholeRecipe,
+  fancyBorder: fancyBorderRecipe,
+  icon: iconRecipe,
 };

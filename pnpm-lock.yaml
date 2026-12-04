@@ -176,6 +176,9 @@ importers:
       '@m3e/react':
         specifier: ^2.13.7
         version: 2.13.7(@lit/react@1.0.8(@types/react@19.3.3))(@m3e/web@2.13.7(@floating-ui/utils@0.2.12)(lit@3.3.3)(tslib@2.9.1))(lit@3.3.3)(react@19.3.1)
+      '@mdi/js':
+        specifier: ^7.4.47
+        version: 7.4.47
       i18next:
         specifier: ^26.7.2
         version: 26.7.2(typescript@5.9.3)
@@ -1247,6 +1250,9 @@ packages:
 
   '@material/material-color-utilities@0.4.0':
     resolution: {integrity: sha512-dlq6VExJReb8dhjj3a/yTigr3ncNwoFmL5Iy2ENtbDX03EmNeOEdZ+vsaGrj7RTuO+mB7L58II4LCsl4NpM8uw==}
+
+  '@mdi/js@7.4.47':
+    resolution: {integrity: sha512-KPnNOtm5i2pMabqZxpUz7iQf+mfrYZyKCZ8QNz85czgEt7cuHcGorWfdzUMWYA0SD+a6Hn4FmJ+YhzzzjkTZrQ==}
 
   '@mdx-js/mdx@3.1.1':
     resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
@@ -6348,6 +6354,8 @@ snapshots:
       pbf: 5.2.1
 
   '@material/material-color-utilities@0.4.0': {}
+
+  '@mdi/js@7.4.47': {}
 
   '@mdx-js/mdx@3.1.1(supports-color@9.4.0)':
     dependencies:

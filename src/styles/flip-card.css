@@ -281,66 +281,7 @@
 
 .flip_card_face.is-facing-away .flip_card_holo,
 .flip_card_face.is-facing-away .flip_card_filigree,
-.flip_card_face.is-facing-away .flip_card_sheen,
-.flip_card_face.is-facing-away .flip_card_shine {
+.flip_card_face.is-facing-away .flip_card_sheen {
   opacity: 0;
   animation-play-state: paused;
-}
-
-.flip_card_shine {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 4;
-  border-radius: inherit;
-  padding: var(--flip-shine-width, 2px);
-  -webkit-mask:
-    linear-gradient(var(--colors-primary) 0 0) content-box,
-    linear-gradient(var(--colors-primary) 0 0);
-  mask:
-    linear-gradient(var(--colors-primary) 0 0) content-box,
-    linear-gradient(var(--colors-primary) 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-.flip_card_shine::before {
-  content: '';
-  position: absolute;
-  inset: -100%;
-  background-image: radial-gradient(
-    transparent,
-    transparent,
-    var(--colors-primary),
-    var(--colors-tertiary),
-    var(--colors-secondary),
-    transparent,
-    transparent
-  );
-  animation: flip-card-shine var(--flip-shine-duration, 14s) infinite linear;
-  will-change: transform;
-}
-
-.flip_card_face.is-facing-away .flip_card_shine::before {
-  animation-play-state: paused;
-}
-
-@keyframes flip-card-shine {
-  0% {
-    transform: translate3d(-25%, -25%, 0);
-  }
-  50% {
-    transform: translate3d(25%, 25%, 0);
-  }
-  100% {
-    transform: translate3d(-25%, -25%, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flip_card_shine::before {
-    animation: none;
-    transform: none;
-  }
 }

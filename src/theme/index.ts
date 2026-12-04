@@ -65,7 +65,11 @@ export type {
 } from './flip-card-motion';
 export type { FlipCardKeyEvent, FlipCardRect } from './flip-card-motion';
 export { flipCardMotion } from './flip-card-motion';
-export { resolveFlipCardFinish } from './flip-card-finish';
+export {
+  buildFlipCardFaceSpec,
+  resolveFlipCardFinish,
+  resolveFlipCardRadius,
+} from './flip-card-finish';
 export { DEFAULT_GALAXY_PALETTE, type GalaxyGlContext } from './galaxy-shaders';
 export type { GalaxyCanvasHost, GalaxyForceMode } from './galaxy-shaders';
 export type { GalaxyPalette, GalaxyConfig, GalaxyVec3 } from './galaxy-shaders';
@@ -239,3 +243,5 @@ export type {
   HistogramSeries,
   ScrollingHistogramProps,
 } from './histogram-math';
+export { syncFancyBorderHost } from './fancy-border-style';
+export { brandIconRuntime, registerBrandIcon } from './brand-icons';

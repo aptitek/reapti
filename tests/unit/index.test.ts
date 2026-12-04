@@ -76,5 +76,14 @@ describe('src/theme and component barrel indices', () => {
     expect(typeof theme.histogramMath.buildSeriesPaths).toBe('function');
     expect(typeof molecules.AvatarOverflowCard).toBe('function');
     expect(typeof organisms.AvatarStack).toBe('function');
+    expect(typeof atoms.FancyBorder).toBe('function');
+    expect(typeof atoms.Icon).toBe('function');
+    expect(ui.FancyBorder).toBe(atoms.FancyBorder);
+    expect(ui.Icon).toBe(atoms.Icon);
+    expect(typeof theme.syncFancyBorderHost).toBe('function');
+    expect(typeof theme.brandIconRuntime.buildBrandSvg).toBe('function');
+    expect(typeof theme.registerBrandIcon).toBe('function');
+    expect(typeof theme.resolveFlipCardRadius).toBe('function');
+    expect(typeof theme.buildFlipCardFaceSpec).toBe('function');
   });
 });

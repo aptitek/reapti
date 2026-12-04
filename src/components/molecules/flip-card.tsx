@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Box } from 'styled-system/jsx';
 import { resolveA11yString } from '../../i18n/strings';
+import { FancyBorder } from '../atoms/fancy-border';
 import {
   flipCardMotion,
   type FlipCardClickEvent,
@@ -19,6 +20,7 @@ type FlipCardElement = ReactElement<{
   readonly onPointerLeave?: (e: HostEvt) => void;
 }>;
 type RootArgs = Readonly<{ p: FlipCardProps; flipped: boolean }>;
+type FaceSpec = ReturnType<typeof flipCardMotion.buildFaceSpec>;
 
 const resolveAria = (p: FlipCardProps) =>
   p.ariaLabel || resolveA11yString(p.locale, 'flipCardLabel');
@@ -30,36 +32,6 @@ const faceHidden = (away: boolean) => (away ? 'true' : undefined);
 const resolveTestId = (p: FlipCardProps) => p.dataTestId ?? 'flip-card';
 const leave = (p: FlipCardProps, e: HostEvt) =>
   flipCardMotion.handlePointerLeave(p, e.currentTarget);
-const pickSide = <T,>(side: 'front' | 'back', f: T, b: T): T =>
-  side === 'front' ? f : b;
-
-const resolveFaceFinish = (p: FlipCardProps, side: 'front' | 'back') =>
-  flipCardMotion.resolveFinishFlags(
-    side === 'back' ? (p.backFinish ?? p.finish) : p.finish
-  );
-
-function buildFaceSpec(
-  p: FlipCardProps,
-  side: 'front' | 'back',
-  flipped: boolean
-) {
-  const effects = resolveFaceFinish(p, side);
-  const explicitHolo = pickSide(side, p.showHolo, p.showHoloBack);
-  return {
-    side,
-    content: pickSide(side, p.frontContent, p.backContent),
-    facingAway: pickSide(side, flipped, !flipped),
-    elevation: p.elevation ?? 2,
-    showSheen: flipCardMotion.resolveCardFlags(p).showSheen,
-    showHolo: explicitHolo ?? effects.holo,
-    showFiligree: effects.filigree,
-    shineBorder: Boolean(p.shineBorder),
-    hasMask: Boolean(pickSide(side, p.holoMaskImage, p.holoMaskImageBack)),
-    testId: resolveTestId(p),
-  };
-}
-
-type FaceSpec = ReturnType<typeof buildFaceSpec>;
 
 const renderOverlay = (show: boolean, cls: string, tid: string): ReactNode =>
   show ? <Box className={cls} data-testid={tid} aria-hidden="true" /> : null;
@@ -75,19 +47,28 @@ const renderHolo = (s: FaceSpec): ReactNode =>
   ) : null;
 
 function renderCardFace(s: FaceSpec): ReactNode {
-  const p = `${s.testId}-${s.side}`;
+  const tid = `${s.testId}-${s.side}`;
+  const showSheen = flipCardMotion.resolveCardFlags(s.p).showSheen;
   return (
     <Box
       className={resolveFaceCls(s.side, s.facingAway)}
-      data-elevation={s.elevation}
-      data-testid={p}
+      data-elevation={s.p.elevation ?? 2}
+      data-testid={tid}
       aria-hidden={faceHidden(s.facingAway)}
     >
       {s.content}
       {renderHolo(s)}
-      {renderOverlay(s.showFiligree, 'flip_card_filigree', `${p}-filigree`)}
-      {renderOverlay(s.showSheen, 'flip_card_sheen', `${p}-sheen`)}
-      {renderOverlay(s.shineBorder, 'flip_card_shine', `${p}-shine`)}
+      {renderOverlay(s.showFiligree, 'flip_card_filigree', `${tid}-filigree`)}
+      {renderOverlay(showSheen, 'flip_card_sheen', `${tid}-sheen`)}
+      <FancyBorder
+        active={Boolean(s.p.shineBorder)}
+        paused={s.facingAway}
+        borderWidth={s.p.shineBorderWidth}
+        shineDuration={s.p.shineDuration}
+        colors={s.p.shineColors}
+        radius={flipCardMotion.resolveRadius(s.p.size)}
+        dataTestId={`${tid}-shine`}
+      />
     </Box>
   );
 }
@@ -97,9 +78,9 @@ const renderBody = (props: FlipCardProps, flipped: boolean): ReactNode => {
   return (
     <Box className="flip_card_tilt" data-testid={`${id}-tilt`}>
       <Box className="flip_card_flip" data-testid={`${id}-flip`}>
-        {renderCardFace(buildFaceSpec(props, 'front', flipped))}
+        {renderCardFace(flipCardMotion.buildFaceSpec(props, 'front', flipped))}
         {props.backContent
-          ? renderCardFace(buildFaceSpec(props, 'back', flipped))
+          ? renderCardFace(flipCardMotion.buildFaceSpec(props, 'back', flipped))
           : null}
       </Box>
     </Box>

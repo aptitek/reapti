@@ -1,6 +1,8 @@
 import { domUtils } from './dom-utils';
 import {
+  buildFlipCardFaceSpec,
   resolveFlipCardFinish,
+  resolveFlipCardRadius,
   type FlipCardClickEvent,
   type FlipCardElevation,
   type FlipCardFinish,
@@ -126,14 +128,6 @@ function applyFlipDom(
   toggleFace(host, '.flip_card_front', opt.flipped);
   toggleFace(host, '.flip_card_back', !opt.flipped);
 }
-const syncPositive = (
-  st: CardStyle,
-  prop: string,
-  val: readonly [number | undefined, string]
-) =>
-  (val[0] ?? 0) > 0
-    ? st.setProperty(prop, `${val[0]}${val[1]}`)
-    : clearVar(st, prop);
 const syncRatio = (st: CardStyle, r?: string | number) => {
   if (r !== undefined) st.setProperty('--flip-card-ratio', String(r));
 };
@@ -148,8 +142,6 @@ function syncCardHost(
   syncRatio(host.style, resolveRatio(p));
   syncMaskVar(host.style, '--holo-mask-image', p.holoMaskImage);
   syncMaskVar(host.style, '--holo-mask-image-back', p.holoMaskImageBack);
-  syncPositive(host.style, '--flip-shine-width', [p.shineBorderWidth, 'px']);
-  syncPositive(host.style, '--flip-shine-duration', [p.shineDuration, 's']);
 }
 function isInteractiveTarget(target: unknown, host: MaybeHost): boolean {
   const el = toDomEl(target);
@@ -200,6 +192,8 @@ const handlePointerLeave = (p: FlipCardProps, host: MaybeHost): void => {
 export const flipCardMotion = {
   resolveCardFlags,
   resolveFinishFlags,
+  resolveRadius: resolveFlipCardRadius,
+  buildFaceSpec: buildFlipCardFaceSpec,
   formatMaskValue,
   calculateOpticalState,
   isInteractiveTarget,

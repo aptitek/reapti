@@ -439,6 +439,7 @@
   },
   "dependencies": {
     "@m3e/react": "^2.13.7",
+    "@mdi/js": "^7.4.47",
     "i18next": "^26.7.2",
     "i18next-browser-languagedetector": "^8.3.1",
     "maplibre-gl": "^6.20.0",

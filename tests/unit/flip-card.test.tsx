@@ -39,7 +39,8 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     expect(html).toContain('data-shine-border="true"');
     expect(html).toContain('data-testid="trading-card-front-shine"');
     expect(html).toContain('data-testid="trading-card-back-shine"');
-    expect(html).toContain('class="flip_card_shine"');
+    expect(html).toContain('reapti-fancy-border__ring');
+    expect(html).toContain('data-fancy-border="overlay"');
     expect(html).toContain('class="flip_card_sheen"');
     expect(html).toContain('data-hovering="false"');
     expect(html).toContain('data-testid="trading-card"');

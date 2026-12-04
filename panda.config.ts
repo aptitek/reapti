@@ -24,6 +24,13 @@ export default defineConfig({
     breakpoints: md3Breakpoints,
     tokens: md3Tokens,
     semanticTokens: md3SemanticTokens,
+    keyframes: {
+      fancyBorderShine: {
+        '0%': { transform: 'translate3d(-25%, -25%, 0)' },
+        '50%': { transform: 'translate3d(25%, 25%, 0)' },
+        '100%': { transform: 'translate3d(-25%, -25%, 0)' },
+      },
+    },
     recipes: md3Recipes,
     slotRecipes: { ...md3SlotRecipes, ...md3UiSlotRecipes },
   },

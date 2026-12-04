@@ -77,7 +77,19 @@ import {
   resolveEditableImageString,
   easeOutCubic,
   ErrorBoundaryView,
+  FancyBorder,
   FlipCard,
+  Icon,
+  brandIconRuntime,
+  buildFlipCardFaceSpec,
+  dockerIcon,
+  fancyBorderRecipe,
+  githubIcon,
+  iconRecipe,
+  pythonIcon,
+  registerBrandIcon,
+  resolveFlipCardRadius,
+  syncFancyBorderHost,
   flipCardMotion,
   Galaxy,
   GALAXY_SHADERS,
@@ -203,8 +215,20 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(GALAXY_SHADERS.fragment).toContain('StarSpikes');
     expect(DEFAULT_GALAXY_PALETTE.starRed).toEqual([0.863, 0.196, 0.184]);
     expect(typeof FlipCard).toBe('function');
+    expect(typeof FancyBorder).toBe('function');
+    expect(typeof Icon).toBe('function');
+    expect(typeof syncFancyBorderHost).toBe('function');
+    expect(typeof brandIconRuntime.syncBrandIconHost).toBe('function');
+    expect(typeof registerBrandIcon).toBe('function');
+    expect(typeof dockerIcon).toBe('string');
+    expect(typeof pythonIcon).toBe('string');
+    expect(typeof githubIcon).toBe('string');
+    expect(fancyBorderRecipe.className).toBe('reapti-fancy-border');
+    expect(iconRecipe.className).toBe('reapti-icon');
     expect(typeof flipCardMotion.calculateOpticalState).toBe('function');
     expect(typeof resolveFlipCardFinish).toBe('function');
+    expect(typeof resolveFlipCardRadius).toBe('function');
+    expect(typeof buildFlipCardFaceSpec).toBe('function');
     expect(typeof BlackHole).toBe('function');
     expect(typeof drawAccretionRibbons).toBe('function');
     expect(typeof HoldButton).toBe('function');

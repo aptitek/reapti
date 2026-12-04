@@ -74,6 +74,7 @@
   --motion-expressive-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
   --motion-expressive-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
   --motion-expressive-default-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
+  --fancy-border-default-duration: 14s;
 
   /* Elevation (Synchronized with md3SemanticTokens.shadows) */
   --elevation-0: none;
@@ -95,6 +96,7 @@
   --border-hairline: 1px;
   --border-focus: 2px;
   --border-hold: 3px;
+  --reapti-icon-size: 24px;
   --blur-xs: 2px;
   --blur-sm: 5px;
   --size-zero: 0px;
